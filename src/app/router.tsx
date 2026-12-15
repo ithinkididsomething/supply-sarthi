@@ -16,6 +16,9 @@ import { ProductDetailPage } from '@/features/products/ProductDetailPage';
 import { ProductsPage } from '@/features/products/ProductsPage';
 import { OrganizationSettingsPage } from '@/features/settings/OrganizationSettingsPage';
 import { UserManagementPage } from '@/features/settings/UserManagementPage';
+import { ShipmentDetailPage } from '@/features/shipments/ShipmentDetailPage';
+import { ShipmentsPage } from '@/features/shipments/ShipmentsPage';
+import { VehiclesPage } from '@/features/vehicles/VehiclesPage';
 import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
 
 function ModulePlaceholder({ titleKey }: { titleKey: string }) {
@@ -127,7 +130,16 @@ const router = createBrowserRouter([
             path: 'logistics/shipments',
             element: (
               <RoleGuard permissions={['logistics:read']}>
-                <ModulePlaceholder titleKey="nav.shipments" />
+                <ShipmentsPage />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.shipments' },
+          },
+          {
+            path: 'logistics/shipments/:id',
+            element: (
+              <RoleGuard permissions={['logistics:read']}>
+                <ShipmentDetailPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.shipments' },
@@ -136,7 +148,7 @@ const router = createBrowserRouter([
             path: 'logistics/dispatch',
             element: (
               <RoleGuard permissions={['logistics:write']}>
-                <ModulePlaceholder titleKey="nav.dispatchManagement" />
+                <ShipmentsPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.dispatchManagement' },
@@ -145,7 +157,7 @@ const router = createBrowserRouter([
             path: 'logistics/vehicles',
             element: (
               <RoleGuard permissions={['logistics:read']}>
-                <ModulePlaceholder titleKey="nav.vehicles" />
+                <VehiclesPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.vehicles' },

@@ -17,6 +17,7 @@ import {
   fetchStockMovementsPage,
   inventoryKeys,
 } from '@/services/inventory.service';
+import { fetchProductShipments, shipmentKeys } from '@/services/shipment.service';
 
 type ProductTab = 'general' | 'batches' | 'stock' | 'movements' | 'shipments' | 'expiry';
 
@@ -56,6 +57,12 @@ export function ProductDetailPage() {
     queryKey: inventoryKeys.movements(orgId, 1, id, null),
     queryFn: () => fetchStockMovementsPage({ orgId, productId: id, page: 1, pageSize: 20 }),
     enabled: Boolean(orgId && id),
+  });
+
+  const shipmentsQuery = useQuery({
+    queryKey: shipmentKeys.byProduct(id),
+    queryFn: () => fetchProductShipments(id),
+    enabled: Boolean(id && tab === 'shipments'),
   });
 
   const createBatchMutation = useMutation({
@@ -248,7 +255,26 @@ export function ProductDetailPage() {
         </div>
       ) : null}
 
-      {tab === 'shipments' ? <EmptyState description={t('inventory.shipmentsComingSoon')} /> : null}
+      {tab === 'shipments' ? (
+        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          {(shipmentsQuery.data ?? []).length === 0 ? (
+            <EmptyState />
+          ) : (
+            <ul className="divide-y divide-[var(--color-border)] text-sm">
+              {(shipmentsQuery.data ?? []).map((link) => (
+                <li key={link.id} className="flex justify-between py-2">
+                  <span>{link.shipment?.shipment_number ?? link.id}</span>
+                  <span className="font-medium">
+                    {link.shipment
+                      ? t(`logistics.shipmentStatus.${link.shipment.shipment_status}`)
+                      : String(link.quantity)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
       {tab === 'expiry' ? <EmptyState description={t('inventory.expiryComingSoon')} /> : null}
     </div>
   );
