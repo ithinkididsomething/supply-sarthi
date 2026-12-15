@@ -229,3 +229,13 @@ A	src/services/inventory.service.ts
 ```
 
 ```
+
+## U-0012 · 2026-12-15 21:36 UTC · Phase 2 · docs(progress)
+- **Summary:** Phase 2 marked AWAITING_REVIEW in PROGRESS.md for Human Gate
+- **Commit:** [`a593cd9`](https://github.com/ithinkididsomething/supply-sarthi/commit/a593cd9) on `main`
+- **Verification:** skipped (docs-only change)
+- **Change size:** 1 file changed, 8 insertions(+), 1 deletion(-)
+- **Files:**
+```
+M	docs/PROGRESS.md
+```
