@@ -17,7 +17,7 @@
 | 3     | Logistics & Dispatch              | DONE   | 2026-12-16 |
 | 4     | Maps & Live Tracking              | DONE   | 2026-12-16 |
 | 5     | Dashboard, Reports & Localization | DONE   | 2026-12-16 |
-| 6     | Integration & Hardening           | IN_PROGRESS |           |
+| 6     | Integration & Hardening           | DONE   | 2026-12-16 |
 
 Status values: TODO | IN_PROGRESS | DONE | BLOCKED | AWAITING_REVIEW
 (A human sets AWAITING_REVIEW → DONE to release a gate.)
