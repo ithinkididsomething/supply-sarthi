@@ -21,3 +21,8 @@
 - Added `vehicles`, `shipments`, `shipment_items`, `shipment_allocations`, `shipment_status_history`, `shipment_allowed_transitions`, `assert_shipment_transition()`, and 11 transactional logistics RPCs.
 - Built `VehiclesPage`, `ShipmentsPage`, `ShipmentDetailPage` (lifecycle stepper, items, history, eligible-vehicle assignment, dispatch confirmation, cancel flow), and populated `ProductDetailPage` "Related shipments" tab.
 - Added 22 pgTAP assertions (`03_logistics.test.sql`), `scripts/concurrency/dispatch_race.sh` (competing reservation + parallel dispatch + ledger invariant), and Vitest logistics validation tests.
+
+## [Phase 4] - Maps & Live Tracking
+- Added `device_tokens`, `vehicle_current_locations`, `tracking_events`, `ingest_location_event()`, `purge_tracking_events()`, and RLS-enforced Realtime publication for `vehicle_current_locations` and `shipments`.
+- Built Edge Function `ingest-location` with Deno tests and `scripts/simulate-vehicle.ts`.
+- Built Leaflet map wrappers (`BaseMap`, `WarehouseMarker`, `VehicleMarker`, `DestinationMarker`, `RoutePolyline`), `freshness.ts`, `geocoding.ts`, `routing.ts`, and `LiveTrackingPage` with `SIMULATED` badge, freshness timer, history playback, and Realtime + polling fallback.

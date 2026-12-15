@@ -18,6 +18,7 @@ import { OrganizationSettingsPage } from '@/features/settings/OrganizationSettin
 import { UserManagementPage } from '@/features/settings/UserManagementPage';
 import { ShipmentDetailPage } from '@/features/shipments/ShipmentDetailPage';
 import { ShipmentsPage } from '@/features/shipments/ShipmentsPage';
+import { LiveTrackingPage } from '@/features/tracking/LiveTrackingPage';
 import { VehiclesPage } from '@/features/vehicles/VehiclesPage';
 import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
 
@@ -166,7 +167,7 @@ const router = createBrowserRouter([
             path: 'logistics/tracking',
             element: (
               <RoleGuard permissions={['logistics:read']}>
-                <ModulePlaceholder titleKey="nav.liveTracking" />
+                <LiveTrackingPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.liveTracking' },

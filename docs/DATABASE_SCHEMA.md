@@ -25,3 +25,8 @@
 - `shipment_allocations` (`id`, `organization_id`, `shipment_id`, `shipment_item_id`, `location_id`, `batch_id`, `quantity > 0`, `released`) — index `(shipment_id)`
 - `shipment_status_history` (`id`, `organization_id`, `shipment_id`, `from_status`, `to_status`, `changed_by`, `note`, `created_at`) — index `(shipment_id, created_at ASC)`
 - `shipment_allowed_transitions` (`from_status`, `to_status`, `PRIMARY KEY (from_status, to_status)`)
+
+## Phase 4 — Maps & Live Tracking (`20261216000004_phase4_tracking.sql`)
+- `device_tokens` (`id`, `organization_id`, `vehicle_id`, `token_hash UNIQUE`, `label`, `revoked_at`, `last_used_at`) — admin-only RLS; index `(vehicle_id)`
+- `vehicle_current_locations` (`vehicle_id PK`, `organization_id`, `shipment_id`, `latitude`, `longitude`, `accuracy`, `source`, `recorded_at`, `received_at`) — index `(organization_id)`
+- `tracking_events` (`id`, `organization_id`, `vehicle_id`, `shipment_id`, `latitude`, `longitude`, `accuracy`, `source`, `event_identifier`, `recorded_at`, `received_at`, `UNIQUE (vehicle_id, event_identifier)`) — indexes `(vehicle_id, recorded_at DESC)`, `(organization_id)`

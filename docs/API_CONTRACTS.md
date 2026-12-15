@@ -23,3 +23,8 @@
 - `assign_vehicle(p_shipment_id, p_vehicle_id)` → checks availability, no active conflict, and capacity
 - `dispatch_shipment(p_shipment_id, p_operation_id?)` → single transaction deducting `on_hand` & `reserved`, writing `dispatch` movements, updating status & `actual_dispatch`
 - `mark_in_transit`, `mark_delivery_failed`, `retry_delivery`, `deliver_shipment`, `cancel_shipment` (releases reservations & frees vehicle)
+
+## Phase 4 Tracking RPC & Edge Function
+- `ingest_location_event(p_vehicle_id, p_latitude, p_longitude, p_recorded_at, p_source, p_event_identifier, p_shipment_id?, p_accuracy?, p_device_token_hash?)` → atomic history append + monotonic current-location update
+- `purge_tracking_events(p_older_than_days)` → retention cleanup
+- Edge Function `POST /functions/v1/ingest-location` → device token or JWT auth, payload validation, per-vehicle rate limit (30/min)
