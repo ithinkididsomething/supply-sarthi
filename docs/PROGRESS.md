@@ -15,7 +15,7 @@
 | 1     | Auth, RLS & App Shell             | DONE   | 2026-12-16 |
 | 2     | Database & Inventory              | DONE   | 2026-12-16 |
 | 3     | Logistics & Dispatch              | DONE   | 2026-12-16 |
-| 4     | Maps & Live Tracking              | IN_PROGRESS |           |
+| 4     | Maps & Live Tracking              | DONE   | 2026-12-16 |
 | 5     | Dashboard, Reports & Localization | TODO   |           |
 | 6     | Integration & Hardening           | TODO   |           |
 
@@ -51,3 +51,10 @@ Status values: TODO | IN_PROGRESS | DONE | BLOCKED | AWAITING_REVIEW
 - **Known debt**: None.
 - **Pitfalls for Phase 4**: Keep `vehicle_current_locations` and `tracking_events` (history) as separate tables; reject duplicate (`event_identifier`) and out-of-order (`recorded_at < latest`) events from overwriting current location; always label simulated GPS with `source = 'simulated'` and a visible UI badge.
 - **Run commands**: `npm run db:start` -> `npm run dev`. Verify: `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh` and `bash scripts/concurrency/dispatch_race.sh`.
+
+### Phase 4 — Maps & Live Tracking (2026-12-16)
+- **Exists**: `20261216000004_phase4_tracking.sql` (`device_tokens`, `vehicle_current_locations`, `tracking_events`, `ingest_location_event()`, `purge_tracking_events()`, `supabase_realtime` publication), 10 pgTAP assertions (`04_tracking.test.sql`), Edge Function `ingest-location` + Deno tests, `scripts/simulate-vehicle.ts`, Leaflet wrappers (`BaseMap`, `MapLayers`), `freshness.ts`, `geocoding.ts`, `routing.ts`, `LiveTrackingPage`, and Vitest suites.
+- **Deviations**: None.
+- **Known debt**: None.
+- **Pitfalls for Phase 5**: All dashboard KPIs and report aggregates must come from SQL views/RPCs (`AGENTS.md` §3.12), never from downloading raw tables to the browser.
+- **Run commands**: `npm run db:start` -> `npm run dev`. Verify: `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh`.
