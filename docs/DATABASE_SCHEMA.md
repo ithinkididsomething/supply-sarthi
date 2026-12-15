@@ -17,3 +17,11 @@
 - `stock_movements` (`id`, `organization_id`, `operation_id`, `product_id`, `batch_id`, `quantity <> 0`, `movement_type`, `source_location_id`, `destination_location_id`, `reference_type`, `reference_id`, `reversed_movement_id`, `performed_by`, `reason`, `created_at`, `UNIQUE (organization_id, operation_id)`) — immutable via `BEFORE UPDATE OR DELETE` trigger; per-type location CHECKs; indexes `(organization_id, created_at DESC)`, `(product_id, created_at DESC)`, partial `(reversed_movement_id)`
 - `expected_receipts` (`id`, `organization_id`, `warehouse_id`, `product_id`, `batch_id`, `quantity > 0`, `status`, `expected_at`) — index `(organization_id, status)`
 - Views (`security_invoker = true`): `inventory_overview`, `location_occupancy`
+
+## Phase 3 — Logistics & Dispatch (`20261216000003_phase3_logistics.sql`)
+- `vehicles` (`id`, `organization_id`, `vehicle_number`, `vehicle_type`, `capacity > 0`, `operational_status`, `UNIQUE (organization_id, vehicle_number)`) — index `(organization_id)`
+- `shipments` (`id`, `organization_id`, `warehouse_id`, `vehicle_id`, `shipment_number`, `destination_address`, `destination_latitude`, `destination_longitude`, `shipment_status`, `scheduled_dispatch`, `actual_dispatch`, `delivered_at`, `created_by`, `UNIQUE (organization_id, shipment_number)`) — indexes `(organization_id, shipment_status, created_at DESC)`, `(vehicle_id)`
+- `shipment_items` (`id`, `organization_id`, `shipment_id`, `product_id`, `batch_id`, `quantity > 0`, `UNIQUE (shipment_id, batch_id, product_id)`) — indexes `(shipment_id)`, `(product_id)`
+- `shipment_allocations` (`id`, `organization_id`, `shipment_id`, `shipment_item_id`, `location_id`, `batch_id`, `quantity > 0`, `released`) — index `(shipment_id)`
+- `shipment_status_history` (`id`, `organization_id`, `shipment_id`, `from_status`, `to_status`, `changed_by`, `note`, `created_at`) — index `(shipment_id, created_at ASC)`
+- `shipment_allowed_transitions` (`from_status`, `to_status`, `PRIMARY KEY (from_status, to_status)`)

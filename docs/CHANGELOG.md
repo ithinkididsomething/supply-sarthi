@@ -16,3 +16,8 @@
 - Implemented transactional, `FOR UPDATE`-locked, `operation_id`-idempotent RPCs: `receive_stock`, `transfer_stock`, `adjust_stock`, `reverse_movement`.
 - Built `ProductsPage`, `ProductDetailPage`, `WarehousesPage`, `LocationsPage`, `LocationOccupancyPage`, `StockOverviewPage`, and `StockMovementsPage`.
 - Added 23 pgTAP assertions (`02_inventory.test.sql`), `scripts/concurrency/transfer_race.sh`, `scripts/concurrency/invariant_check.sql`, and Vitest inventory tests.
+
+## [Phase 3] - Logistics & Dispatch
+- Added `vehicles`, `shipments`, `shipment_items`, `shipment_allocations`, `shipment_status_history`, `shipment_allowed_transitions`, `assert_shipment_transition()`, and 11 transactional logistics RPCs.
+- Built `VehiclesPage`, `ShipmentsPage`, `ShipmentDetailPage` (lifecycle stepper, items, history, eligible-vehicle assignment, dispatch confirmation, cancel flow), and populated `ProductDetailPage` "Related shipments" tab.
+- Added 22 pgTAP assertions (`03_logistics.test.sql`), `scripts/concurrency/dispatch_race.sh` (competing reservation + parallel dispatch + ledger invariant), and Vitest logistics validation tests.

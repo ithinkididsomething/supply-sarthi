@@ -250,3 +250,34 @@ M	docs/PROGRESS.md
 M	README.md
 M	docs/PROGRESS.md
 ```
+
+## U-0014 · 2026-12-15 21:48 UTC · Phase 3 · feat(logistics)
+- **Summary:** Phase 3: vehicles, shipments, shipment_items, shipment_allocations, transition engine, dispatch RPCs, concurrency tests, and UI pages
+- **Commit:** [`3f3b6b2`](https://github.com/ithinkididsomething/supply-sarthi/commit/3f3b6b2) on `phase-3`
+- **Verification:** GREEN
+- **Change size:** 22 files changed, 2577 insertions(+), 7 deletions(-)
+- **Files:**
+```
+M	docs/API_CONTRACTS.md
+M	docs/CHANGELOG.md
+M	docs/DATABASE_SCHEMA.md
+M	docs/DECISIONS.md
+M	docs/PROGRESS.md
+A	docs/evidence/phase-3-review.md
+A	docs/evidence/phase-3.md
+A	docs/plans/phase-3.md
+A	scripts/concurrency/dispatch_race.sh
+M	src/app/router.tsx
+M	src/features/products/ProductDetailPage.tsx
+A	src/features/shipments/ShipmentDetailPage.tsx
+A	src/features/shipments/ShipmentsPage.tsx
+A	src/features/vehicles/VehiclesPage.tsx
+A	src/lib/validation/logistics.test.ts
+A	src/lib/validation/logistics.ts
+M	src/locales/en.json
+M	src/locales/hi.json
+A	src/services/shipment.service.ts
+A	src/services/vehicle.service.ts
+A	supabase/migrations/20261216000003_phase3_logistics.sql
+A	supabase/tests/03_logistics.test.sql
+```

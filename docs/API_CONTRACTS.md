@@ -13,3 +13,13 @@
 - `adjust_stock(p_location_id, p_batch_id, p_delta, p_operation_id, p_reason)` → `admin | warehouse_manager` only; mandatory reason
 - `reverse_movement(p_movement_id, p_operation_id, p_reason)` → `admin | warehouse_manager` only; prevents double reversal
 - `stock_movements_page(p_org_id, p_product_id?, p_movement_type?, p_limit, p_offset)` → server-paginated movements with `total_count`
+
+## Phase 3 Logistics & Dispatch RPCs (`SECURITY DEFINER`, `admin | warehouse_manager | logistics_staff`)
+- `assert_shipment_transition(p_from, p_to)` → table-driven transition validation
+- `create_shipment(p_warehouse_id, p_destination_address, p_dest_lat?, p_dest_lng?, p_scheduled_dispatch?)`
+- `add_shipment_item(p_shipment_id, p_product_id, p_batch_id, p_quantity)` (draft only)
+- `remove_shipment_item(p_shipment_id, p_item_id)` (draft only)
+- `mark_shipment_ready(p_shipment_id)` → reserves `stock_balances.quantity_reserved` & creates `shipment_allocations`
+- `assign_vehicle(p_shipment_id, p_vehicle_id)` → checks availability, no active conflict, and capacity
+- `dispatch_shipment(p_shipment_id, p_operation_id?)` → single transaction deducting `on_hand` & `reserved`, writing `dispatch` movements, updating status & `actual_dispatch`
+- `mark_in_transit`, `mark_delivery_failed`, `retry_delivery`, `deliver_shipment`, `cancel_shipment` (releases reservations & frees vehicle)
