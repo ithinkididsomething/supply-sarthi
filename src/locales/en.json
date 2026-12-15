@@ -35,7 +35,8 @@
     "profile": "User Profile",
     "accountSettings": "Account Settings",
     "logout": "Log out",
-    "language": "Language"
+    "language": "Language",
+    "noOrganization": "No Organization"
   },
   "status": {
     "healthy": "Healthy",
@@ -43,16 +44,103 @@
     "critical": "Critical",
     "inactive": "Inactive"
   },
+  "roles": {
+    "admin": "Admin",
+    "warehouse_manager": "Warehouse Manager",
+    "inventory_staff": "Inventory Staff",
+    "logistics_staff": "Logistics Staff",
+    "viewer": "Viewer"
+  },
+  "membershipStatus": {
+    "active": "Active",
+    "invited": "Invited",
+    "disabled": "Disabled"
+  },
+  "auth": {
+    "email": "Email address",
+    "password": "Password",
+    "fullName": "Full name",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "signUp": "Create account",
+    "signingUp": "Creating account...",
+    "forgotPassword": "Forgot password?",
+    "resetPasswordTitle": "Reset your password",
+    "resetPasswordAction": "Send reset link",
+    "resetPasswordSent": "If an account exists for that email, a reset link has been sent.",
+    "noAccount": "Need an account?",
+    "haveAccount": "Already have an account?",
+    "backToLogin": "Back to sign in",
+    "signupSuccess": "Account created. You can now sign in."
+  },
+  "onboarding": {
+    "title": "Create your organization",
+    "subtitle": "Set up your warehouse organization to start managing inventory and logistics.",
+    "orgNameLabel": "Organization name",
+    "orgNamePlaceholder": "Acme Logistics Pvt Ltd",
+    "orgCodeLabel": "Organization code (optional)",
+    "orgCodePlaceholder": "acme-logistics",
+    "submit": "Create organization",
+    "submitting": "Creating organization..."
+  },
+  "unauthorized": {
+    "title": "Access restricted",
+    "description": "Your current role does not have permission to view this page.",
+    "backHome": "Return to Overview"
+  },
+  "settings": {
+    "usersTitle": "User Management",
+    "usersDescription": "Manage organization members, roles, and access status.",
+    "memberName": "Member",
+    "memberEmail": "Email",
+    "memberRole": "Role",
+    "memberStatus": "Status",
+    "disableMember": "Disable",
+    "enableMember": "Activate",
+    "confirmDisableTitle": "Disable member access?",
+    "confirmDisableDescription": "This member will immediately lose access to this organization.",
+    "orgTitle": "Organization Settings",
+    "orgDescription": "View and update your organization details.",
+    "orgName": "Organization name",
+    "orgCode": "Organization code",
+    "saveOrg": "Save changes",
+    "orgSaved": "Organization updated."
+  },
+  "table": {
+    "searchPlaceholder": "Search records...",
+    "actions": "Actions",
+    "pageSummary": "Page {{page}} of {{totalPages}} ({{total}} total)",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
+  },
+  "states": {
+    "loading": "Loading...",
+    "emptyTitle": "No records found",
+    "emptyDescription": "There are no items matching your current view.",
+    "errorTitle": "Unable to load data"
+  },
+  "form": {
+    "requiredMark": "*"
+  },
   "pages": {
     "comingSoon": "Module ready for implementation in upcoming phase.",
     "authTitle": "Sign in to SUPPLY SARTHI",
     "authSubtitle": "Warehouse, inventory, and fleet operations portal"
   },
   "actions": {
-    "reload": "Reload page"
+    "reload": "Reload page",
+    "retry": "Try again",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
   },
   "errors": {
     "boundaryTitle": "Something went wrong",
-    "boundaryDescription": "An unexpected error occurred in the interface. Reload to continue."
+    "boundaryDescription": "An unexpected error occurred in the interface. Reload to continue.",
+    "validation": "Please check your input values and try again.",
+    "auth": "Authentication failed. Please sign in again.",
+    "permission": "You do not have permission to perform this action.",
+    "database": "A system error occurred while processing your request.",
+    "network": "Network error. Please check your connection and try again.",
+    "external": "An external service is temporarily unavailable."
   }
 }

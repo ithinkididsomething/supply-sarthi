@@ -12,7 +12,7 @@
 | Phase | Name                              | Status | Completed |
 |-------|-----------------------------------|--------|-----------|
 | 0     | Foundation                        | DONE   | 2026-12-16 |
-| 1     | Auth, RLS & App Shell             | TODO   |           |
+| 1     | Auth, RLS & App Shell             | IN_PROGRESS |           |
 | 2     | Database & Inventory              | TODO   |           |
 | 3     | Logistics & Dispatch              | TODO   |           |
 | 4     | Maps & Live Tracking              | TODO   |           |

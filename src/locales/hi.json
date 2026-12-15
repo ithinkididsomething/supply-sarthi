@@ -35,7 +35,8 @@
     "profile": "उपयोगकर्ता प्रोफ़ाइल",
     "accountSettings": "खाता सेटिंग्स",
     "logout": "लॉग आउट",
-    "language": "भाषा"
+    "language": "भाषा",
+    "noOrganization": "कोई संगठन नहीं"
   },
   "status": {
     "healthy": "स्वस्थ",
@@ -43,16 +44,103 @@
     "critical": "गंभीर",
     "inactive": "निष्क्रिय"
   },
+  "roles": {
+    "admin": "एडमिन",
+    "warehouse_manager": "वेयरहाउस मैनेजर",
+    "inventory_staff": "इन्वेंटरी स्टाफ",
+    "logistics_staff": "लॉजिस्टिक्स स्टाफ",
+    "viewer": "दर्शक"
+  },
+  "membershipStatus": {
+    "active": "सक्रिय",
+    "invited": "आमंत्रित",
+    "disabled": "निष्क्रिय"
+  },
+  "auth": {
+    "email": "ईमेल पता",
+    "password": "पासवर्ड",
+    "fullName": "पूरा नाम",
+    "signIn": "साइन इन करें",
+    "signingIn": "साइन इन हो रहा है...",
+    "signUp": "खाता बनाएं",
+    "signingUp": "खाता बन रहा है...",
+    "forgotPassword": "पासवर्ड भूल गए?",
+    "resetPasswordTitle": "पासवर्ड रीसेट करें",
+    "resetPasswordAction": "रीसेट लिंक भेजें",
+    "resetPasswordSent": "यदि इस ईमेल का खाता मौजूद है, तो रीसेट लिंक भेज दिया गया है।",
+    "noAccount": "खाता नहीं है?",
+    "haveAccount": "पहले से खाता है?",
+    "backToLogin": "साइन इन पर वापस जाएं",
+    "signupSuccess": "खाता बन गया। अब आप साइन इन कर सकते हैं।"
+  },
+  "onboarding": {
+    "title": "अपना संगठन बनाएं",
+    "subtitle": "इन्वेंटरी और लॉजिस्टिक्स प्रबंधन शुरू करने के लिए अपना वेयरहाउस संगठन सेट करें।",
+    "orgNameLabel": "संगठन का नाम",
+    "orgNamePlaceholder": "एक्मे लॉजिस्टिक्स",
+    "orgCodeLabel": "संगठन कोड (वैकल्पिक)",
+    "orgCodePlaceholder": "acme-logistics",
+    "submit": "संगठन बनाएं",
+    "submitting": "संगठन बन रहा है..."
+  },
+  "unauthorized": {
+    "title": "पहुंच प्रतिबंधित",
+    "description": "आपकी वर्तमान भूमिका को इस पृष्ठ को देखने की अनुमति नहीं है।",
+    "backHome": "अवलोकन पर लौटें"
+  },
+  "settings": {
+    "usersTitle": "उपयोगकर्ता प्रबंधन",
+    "usersDescription": "संगठन के सदस्यों, भूमिकाओं और स्थिति का प्रबंधन करें।",
+    "memberName": "सदस्य",
+    "memberEmail": "ईमेल",
+    "memberRole": "भूमिका",
+    "memberStatus": "स्थिति",
+    "disableMember": "निष्क्रिय करें",
+    "enableMember": "सक्रिय करें",
+    "confirmDisableTitle": "सदस्य पहुंच निष्क्रिय करें?",
+    "confirmDisableDescription": "यह सदस्य तुरंत इस संगठन तक पहुंच खो देगा।",
+    "orgTitle": "संगठन सेटिंग्स",
+    "orgDescription": "अपने संगठन का विवरण देखें और अपडेट करें।",
+    "orgName": "संगठन का नाम",
+    "orgCode": "संगठन कोड",
+    "saveOrg": "परिवर्तन सहेजें",
+    "orgSaved": "संगठन अपडेट किया गया।"
+  },
+  "table": {
+    "searchPlaceholder": "रिकॉर्ड खोजें...",
+    "actions": "कार्रवाई",
+    "pageSummary": "पृष्ठ {{page}} / {{totalPages}} (कुल {{total}})",
+    "previousPage": "पिछला पृष्ठ",
+    "nextPage": "अगला पृष्ठ"
+  },
+  "states": {
+    "loading": "लोड हो रहा है...",
+    "emptyTitle": "कोई रिकॉर्ड नहीं मिला",
+    "emptyDescription": "वर्तमान दृश्य से मेल खाने वाला कोई आइटम नहीं है।",
+    "errorTitle": "डेटा लोड करने में असमर्थ"
+  },
+  "form": {
+    "requiredMark": "*"
+  },
   "pages": {
     "comingSoon": "यह मॉड्यूल आगामी चरण में लागू किया जाएगा।",
     "authTitle": "सप्लाई सारथी में साइन इन करें",
     "authSubtitle": "वेयरहाउस, इन्वेंटरी और फ्लीट संचालन पोर्टल"
   },
   "actions": {
-    "reload": "पृष्ठ पुनः लोड करें"
+    "reload": "पृष्ठ पुनः लोड करें",
+    "retry": "पुनः प्रयास करें",
+    "confirm": "पुष्टि करें",
+    "cancel": "रद्द करें"
   },
   "errors": {
     "boundaryTitle": "कुछ गलत हो गया",
-    "boundaryDescription": "इंटरफ़ेस में एक अप्रत्याशित त्रुटि हुई। जारी रखने के लिए पुनः लोड करें।"
+    "boundaryDescription": "इंटरफ़ेस में एक अप्रत्याशित त्रुटि हुई। जारी रखने के लिए पुनः लोड करें।",
+    "validation": "कृपया अपने इनपुट जांचें और पुनः प्रयास करें।",
+    "auth": "प्रमाणीकरण विफल। कृपया फिर से साइन इन करें।",
+    "permission": "आपको यह कार्रवाई करने की अनुमति नहीं है।",
+    "database": "आपके अनुरोध को संसाधित करते समय एक सिस्टम त्रुटि हुई।",
+    "network": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें।",
+    "external": "एक बाहरी सेवा अस्थायी रूप से अनुपलब्ध है।"
   }
 }
