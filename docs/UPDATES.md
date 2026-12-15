@@ -281,3 +281,13 @@ A	src/services/vehicle.service.ts
 A	supabase/migrations/20261216000003_phase3_logistics.sql
 A	supabase/tests/03_logistics.test.sql
 ```
+
+## U-0015 · 2026-12-15 21:49 UTC · Phase 3 · release
+- **Summary:** Phase 3 (Logistics and Dispatch) merged to main, tagged phase-3-done, GitHub release published
+- **Commit:** [`fc46cd5`](https://github.com/ithinkididsomething/supply-sarthi/commit/fc46cd5) on `main`
+- **Verification:** GREEN
+- **Change size:** 23 files changed, 2608 insertions(+), 7 deletions(-)
+- **Files:**
+```
+
+```
