@@ -119,3 +119,13 @@ A	docs/evidence/phase-0.md
 ```
 
 ```
+
+## U-0006 · 2026-12-15 21:05 UTC · Phase 0 · docs(progress)
+- **Summary:** Phase 0 marked DONE in PROGRESS.md with handoff notes
+- **Commit:** [`8d5b463`](https://github.com/ithinkididsomething/supply-sarthi/commit/8d5b463) on `main`
+- **Verification:** skipped (docs-only change)
+- **Change size:** 1 file changed, 8 insertions(+), 1 deletion(-)
+- **Files:**
+```
+M	docs/PROGRESS.md
+```
