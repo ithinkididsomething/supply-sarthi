@@ -301,3 +301,13 @@ A	supabase/tests/03_logistics.test.sql
 ```
 M	docs/PROGRESS.md
 ```
+
+## U-0017 · 2026-12-15 21:59 UTC · Phase 3 · docs(progress)
+- **Summary:** Phase 3 approved and marked DONE in PROGRESS.md
+- **Commit:** [`8f5260c`](https://github.com/ithinkididsomething/supply-sarthi/commit/8f5260c) on `main`
+- **Verification:** skipped (docs-only change)
+- **Change size:** 1 file changed, 1 insertion(+), 1 deletion(-)
+- **Files:**
+```
+M	docs/PROGRESS.md
+```
