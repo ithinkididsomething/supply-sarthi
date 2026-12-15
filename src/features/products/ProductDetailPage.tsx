@@ -17,6 +17,7 @@ import {
   fetchStockMovementsPage,
   inventoryKeys,
 } from '@/services/inventory.service';
+import { fetchBatchExpiryStatuses, integrationKeys } from '@/services/integrations.service';
 import { fetchProductShipments, shipmentKeys } from '@/services/shipment.service';
 
 type ProductTab = 'general' | 'batches' | 'stock' | 'movements' | 'shipments' | 'expiry';
@@ -63,6 +64,12 @@ export function ProductDetailPage() {
     queryKey: shipmentKeys.byProduct(id),
     queryFn: () => fetchProductShipments(id),
     enabled: Boolean(id && tab === 'shipments'),
+  });
+
+  const expiryQuery = useQuery({
+    queryKey: integrationKeys.expiry(orgId),
+    queryFn: () => fetchBatchExpiryStatuses(orgId),
+    enabled: Boolean(orgId && tab === 'expiry'),
   });
 
   const createBatchMutation = useMutation({
@@ -275,7 +282,28 @@ export function ProductDetailPage() {
           )}
         </div>
       ) : null}
-      {tab === 'expiry' ? <EmptyState description={t('inventory.expiryComingSoon')} /> : null}
+      {tab === 'expiry' ? (
+        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          {(() => {
+            const batchIds = new Set((batchesQuery.data ?? []).map((b) => b.id));
+            const matching = (expiryQuery.data ?? []).filter((e) => batchIds.has(e.batch_id));
+            if (matching.length === 0) {
+              return <EmptyState />;
+            }
+            const formatExpiry = (status: string, days: number) => `${status} (${days}d)`;
+            return (
+              <ul className="divide-y divide-[var(--color-border)] text-sm">
+                {matching.map((e) => (
+                  <li key={e.batch_id} className="flex justify-between py-2">
+                    <span>{e.expiry_date ?? e.batch_id}</span>
+                    <span className="font-medium">{formatExpiry(e.status, e.days_remaining)}</span>
+                  </li>
+                ))}
+              </ul>
+            );
+          })()}
+        </div>
+      ) : null}
     </div>
   );
 }

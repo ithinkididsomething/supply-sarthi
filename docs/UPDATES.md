@@ -417,3 +417,38 @@ A	supabase/tests/05_analytics.test.sql
 ```
 M	docs/PROGRESS.md
 ```
+
+## U-0024 · 2026-12-15 22:30 UTC · Phase 6 · feat(phase-6)
+- **Summary:** Implement Phase 6 integration, detections queue, and hardening
+- **Commit:** [`1947a48`](https://github.com/ithinkididsomething/supply-sarthi/commit/1947a48) on `phase-6`
+- **Verification:** GREEN
+- **Change size:** 31 files changed, 1635 insertions(+), 15 deletions(-)
+- **Files:**
+```
+M	docs/API_CONTRACTS.md
+M	docs/CHANGELOG.md
+M	docs/DATABASE_SCHEMA.md
+M	docs/DECISIONS.md
+A	docs/DEMO.md
+A	docs/DEPLOYMENT.md
+M	docs/INTEGRATION_CONTRACTS.md
+M	docs/PROGRESS.md
+A	docs/evidence/phase-6-review.md
+A	docs/evidence/phase-6.md
+A	docs/plans/phase-6.md
+A	e2e/main.spec.ts
+M	package-lock.json
+M	package.json
+A	playwright.config.ts
+A	scripts/mock-cv-client.ts
+A	scripts/mock-expiry-client.ts
+M	src/app/layouts/AppLayout.tsx
+M	src/app/router.tsx
+A	src/features/inventory/DetectionsPage.test.tsx
+A	src/features/inventory/DetectionsPage.tsx
+M	src/features/products/ProductDetailPage.tsx
+M	src/locales/en.json
+M	src/locales/hi.json
+A	src/services/integrations.service.ts
+… and 6 more
+```

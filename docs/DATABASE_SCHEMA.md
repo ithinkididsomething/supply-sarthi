@@ -30,3 +30,8 @@
 - `device_tokens` (`id`, `organization_id`, `vehicle_id`, `token_hash UNIQUE`, `label`, `revoked_at`, `last_used_at`) — admin-only RLS; index `(vehicle_id)`
 - `vehicle_current_locations` (`vehicle_id PK`, `organization_id`, `shipment_id`, `latitude`, `longitude`, `accuracy`, `source`, `recorded_at`, `received_at`) — index `(organization_id)`
 - `tracking_events` (`id`, `organization_id`, `vehicle_id`, `shipment_id`, `latitude`, `longitude`, `accuracy`, `source`, `event_identifier`, `recorded_at`, `received_at`, `UNIQUE (vehicle_id, event_identifier)`) — indexes `(vehicle_id, recorded_at DESC)`, `(organization_id)`
+
+## Phase 6 — Integration & Final Hardening (`20261216000006_phase6_integrations.sql`)
+- `integration_clients` (`id`, `organization_id`, `name`, `client_type`, `token_hash UNIQUE`, `revoked_at`, `last_used_at`, `created_at`) — admin-only RLS; index `(organization_id)`
+- `cv_events` (`id`, `organization_id`, `event_id`, `source_client_id`, `product_id`, `batch_id`, `warehouse_id`, `location_id`, `direction`, `quantity > 0`, `confidence`, `status`, `detected_at`, `received_at`, `reviewed_by`, `reviewed_at`, `review_note`, `movement_id`, `payload`, `UNIQUE (organization_id, event_id)`) — indexes `(organization_id, status, received_at DESC)`, `(product_id)`
+- `batch_expiry_status` (`id`, `organization_id`, `batch_id`, `product_id`, `expiry_status`, `days_remaining`, `checked_at`, `source_client_id`, `UNIQUE (organization_id, batch_id)`) — index `(organization_id, expiry_status, checked_at DESC)`

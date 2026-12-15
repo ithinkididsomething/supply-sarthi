@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { LoginPage } from '@/app/auth/LoginPage';
@@ -8,6 +9,7 @@ import { UnauthorizedPage } from '@/app/auth/UnauthorizedPage';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { ProtectedRoute, RoleGuard } from '@/app/RouteGuards';
+import { LoadingState } from '@/components/feedback/StateViews';
 import { AlertsPage } from '@/features/alerts/AlertsPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { StockOverviewPage } from '@/features/inventory/StockOverviewPage';
@@ -16,14 +18,22 @@ import { LocationsPage } from '@/features/locations/LocationsPage';
 import { StockMovementsPage } from '@/features/movements/StockMovementsPage';
 import { ProductDetailPage } from '@/features/products/ProductDetailPage';
 import { ProductsPage } from '@/features/products/ProductsPage';
-import { ReportsPage } from '@/features/reports/ReportsPage';
 import { OrganizationSettingsPage } from '@/features/settings/OrganizationSettingsPage';
 import { UserManagementPage } from '@/features/settings/UserManagementPage';
 import { ShipmentDetailPage } from '@/features/shipments/ShipmentDetailPage';
 import { ShipmentsPage } from '@/features/shipments/ShipmentsPage';
-import { LiveTrackingPage } from '@/features/tracking/LiveTrackingPage';
 import { VehiclesPage } from '@/features/vehicles/VehiclesPage';
 import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
+
+const DetectionsPage = lazy(() =>
+  import('@/features/inventory/DetectionsPage').then((m) => ({ default: m.DetectionsPage })),
+);
+const ReportsPage = lazy(() =>
+  import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
+);
+const LiveTrackingPage = lazy(() =>
+  import('@/features/tracking/LiveTrackingPage').then((m) => ({ default: m.LiveTrackingPage })),
+);
 
 function ModulePlaceholder({ titleKey }: { titleKey: string }) {
   const { t } = useTranslation();
@@ -93,6 +103,17 @@ const router = createBrowserRouter([
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.stockMovements' },
+          },
+          {
+            path: 'inventory/detections',
+            element: (
+              <RoleGuard permissions={['inventory:read']}>
+                <Suspense fallback={<LoadingState />}>
+                  <DetectionsPage />
+                </Suspense>
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.detections' },
           },
           {
             path: 'inventory/products/detail',
@@ -170,7 +191,9 @@ const router = createBrowserRouter([
             path: 'logistics/tracking',
             element: (
               <RoleGuard permissions={['logistics:read']}>
-                <LiveTrackingPage />
+                <Suspense fallback={<LoadingState />}>
+                  <LiveTrackingPage />
+                </Suspense>
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.liveTracking' },
@@ -188,7 +211,9 @@ const router = createBrowserRouter([
             path: 'reports',
             element: (
               <RoleGuard permissions={['reports:read']}>
-                <ReportsPage />
+                <Suspense fallback={<LoadingState />}>
+                  <ReportsPage />
+                </Suspense>
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.reports' },

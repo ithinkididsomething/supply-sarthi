@@ -37,3 +37,11 @@
 - `low_stock(p_org_id, p_limit)`
 - `alerts_feed(p_org_id, p_limit)`
 - `global_search(p_org_id, p_query, p_limit)`
+
+## Phase 6 Integration RPCs & Edge Functions
+- `ingest_cv_event_record(p_event_id, p_org_id, p_sku, p_quantity, p_direction, p_warehouse_code, p_location_code, p_detected_at, ...)` → idempotent CV detection ingestion into `cv_events` (`pending_review` or `auto_rejected`)
+- `approve_cv_event(p_cv_event_id, p_note?)` → approves pending CV detection and posts inventory movement (`receive_stock` or `adjust_stock`)
+- `reject_cv_event(p_cv_event_id, p_note?)` → marks pending CV detection as `rejected`
+- `upsert_batch_expiry_status(p_org_id, p_sku, p_batch_number, p_expiry_status, p_days_remaining, p_checked_at, ...)` → upserts external expiry status per `(organization_id, batch_id)`
+- Edge Function `POST /functions/v1/ingest-cv-event` → integration client token auth, Zod payload validation, idempotent replay
+- Edge Function `POST /functions/v1/ingest-expiry-status` → integration client token auth, Zod payload validation, upserts `batch_expiry_status`
