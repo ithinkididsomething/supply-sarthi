@@ -239,3 +239,14 @@ A	src/services/inventory.service.ts
 ```
 M	docs/PROGRESS.md
 ```
+
+## U-0013 · 2026-12-15 21:38 UTC · Phase 2 · docs(readme-progress)
+- **Summary:** Updated README.md for SUPPLY SARTHI web application and marked Phase 2 DONE in PROGRESS.md
+- **Commit:** [`dbf31e5`](https://github.com/ithinkididsomething/supply-sarthi/commit/dbf31e5) on `main`
+- **Verification:** skipped (docs-only change)
+- **Change size:** 2 files changed, 79 insertions(+), 38 deletions(-)
+- **Files:**
+```
+M	README.md
+M	docs/PROGRESS.md
+```
