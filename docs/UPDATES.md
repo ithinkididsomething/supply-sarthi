@@ -291,3 +291,13 @@ A	supabase/tests/03_logistics.test.sql
 ```
 
 ```
+
+## U-0016 · 2026-12-15 21:49 UTC · Phase 3 · docs(progress)
+- **Summary:** Phase 3 marked AWAITING_REVIEW in PROGRESS.md for Human Gate
+- **Commit:** [`a77a617`](https://github.com/ithinkididsomething/supply-sarthi/commit/a77a617) on `main`
+- **Verification:** skipped (docs-only change)
+- **Change size:** 1 file changed, 8 insertions(+), 1 deletion(-)
+- **Files:**
+```
+M	docs/PROGRESS.md
+```
