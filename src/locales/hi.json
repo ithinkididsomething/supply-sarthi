@@ -9,6 +9,7 @@
     "allProducts": "सभी उत्पाद",
     "stockOverview": "स्टॉक अवलोकन",
     "stockMovements": "स्टॉक मूवमेंट",
+    "detections": "CV पहचान",
     "productDetails": "उत्पाद विवरण",
     "warehouse": "वेयरहाउस",
     "warehouseOverview": "वेयरहाउस अवलोकन",
@@ -285,6 +286,23 @@
     "inventorySummary": "वेयरहाउस अनुसार इन्वेंटरी",
     "shipmentSummary": "स्थिति अनुसार शिपमेंट",
     "exportCsv": "CSV निर्यात करें"
+  },
+  "integrations": {
+    "detectionsTitle": "CV पहचान कतार",
+    "detectionsDescription": "कंप्यूटर-विज़न स्टॉक पहचान की समीक्षा करें और स्वीकृत या अस्वीकृत करें।",
+    "eventType": "इवेंट प्रकार",
+    "direction": "दिशा",
+    "confidence": "विश्वास स्तर",
+    "lowConfidence": "कम",
+    "pendingReview": "समीक्षा लंबित",
+    "invalid": "अमान्य",
+    "approved": "स्वीकृत",
+    "rejected": "अस्वीकृत",
+    "viewPayload": "पेलोड",
+    "approve": "स्वीकृत करें",
+    "reject": "अस्वीकृत करें",
+    "rejectTitle": "CV पहचान अस्वीकृत करें?",
+    "rejectDescription": "अस्वीकृत इवेंट स्टॉक में बदलाव किए बिना संग्रहीत किए जाएंगे।"
   },
   "table": {
     "searchPlaceholder": "रिकॉर्ड खोजें...",

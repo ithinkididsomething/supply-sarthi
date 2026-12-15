@@ -9,6 +9,7 @@
     "allProducts": "All Products",
     "stockOverview": "Stock Overview",
     "stockMovements": "Stock Movements",
+    "detections": "CV Detections",
     "productDetails": "Product Details",
     "warehouse": "Warehouse",
     "warehouseOverview": "Warehouse Overview",
@@ -285,6 +286,23 @@
     "inventorySummary": "Inventory by Warehouse",
     "shipmentSummary": "Shipments by Status",
     "exportCsv": "Export CSV"
+  },
+  "integrations": {
+    "detectionsTitle": "CV Detections Queue",
+    "detectionsDescription": "Review, validate, and approve or reject computer-vision stock detections.",
+    "eventType": "Event Type",
+    "direction": "Direction",
+    "confidence": "Confidence",
+    "lowConfidence": "Low",
+    "pendingReview": "Pending Review",
+    "invalid": "Invalid",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "viewPayload": "Payload",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectTitle": "Reject CV detection?",
+    "rejectDescription": "Rejected events will be archived without modifying stock."
   },
   "table": {
     "searchPlaceholder": "Search records...",

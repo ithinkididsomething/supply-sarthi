@@ -31,3 +31,9 @@
 - Added `pg_trgm` GIN indexes and SQL analytics/search RPCs (`dashboard_kpis`, `stock_by_warehouse`, `movement_trend`, `shipment_status_counts`, `low_stock`, `alerts_feed`, `global_search`).
 - Built `DashboardPage` (KPI cards, Recharts charts, low stock, fleet mini-map), `AlertsPage`, `ReportsPage` (with capped CSV export), locale formatters, and full English/Hindi (`en`/`hi`) parity with persisted language preference.
 - Added 8 pgTAP assertions (`05_analytics.test.sql`), `i18n.test.ts`, and `scripts/seed-large.sql` (`EXPLAIN ANALYZE` benchmarks in `docs/PERFORMANCE.md`).
+
+## [Phase 6] - Integration & Final Hardening
+- Added `integration_clients`, `cv_events`, `batch_expiry_status`, transactional review RPCs (`ingest_cv_event_record`, `approve_cv_event`, `reject_cv_event`, `upsert_batch_expiry_status`), and extended `alerts_feed` with critical expiry and pending CV alerts.
+- Added Edge Functions `ingest-cv-event` (with Deno tests) and `ingest-expiry-status`, plus simulator scripts (`scripts/mock-cv-client.ts`, `scripts/mock-expiry-client.ts`).
+- Built `DetectionsPage` (`/inventory/detections`), integrated `batch_expiry_status` into `ProductDetailPage`, lazy-loaded heavy routes (`DetectionsPage`, `ReportsPage`, `LiveTrackingPage`), and added `vercel.json`, `docs/INTEGRATION_CONTRACTS.md`, `docs/DEPLOYMENT.md`, and `docs/DEMO.md`.
+- Added 10 pgTAP assertions (`06_integrations.test.sql`), Vitest detection tests (`DetectionsPage.test.tsx`), and Playwright E2E suite (`e2e/main.spec.ts`).

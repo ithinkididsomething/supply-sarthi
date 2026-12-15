@@ -54,6 +54,7 @@ const NAV_SECTIONS: NavSection[] = [
       { to: '/inventory/products', labelKey: 'nav.allProducts', permissions: ['inventory:read'] },
       { to: '/inventory/stock', labelKey: 'nav.stockOverview', permissions: ['inventory:read'] },
       { to: '/inventory/movements', labelKey: 'nav.stockMovements', permissions: ['inventory:read'] },
+      { to: '/inventory/detections', labelKey: 'nav.detections', permissions: ['inventory:read'] },
       {
         to: '/inventory/products/detail',
         labelKey: 'nav.productDetails',

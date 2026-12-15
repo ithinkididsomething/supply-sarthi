@@ -11,3 +11,4 @@ Append-only log of judgment calls made during development.
 | 2026-12-16 | 2 | Add `expected_receipts` table (`status`: `expected` / `received` / `cancelled`) | Distinguishes incoming stock from on-hand balances per Blueprint §6.4 and `phase-2.md`. |
 | 2026-12-16 | 3 | Always enable stock reservations on `mark_shipment_ready` via `shipment_allocations` | Guarantees concurrent shipments cannot over-allocate available stock before dispatch; reservations release cleanly on `cancel_shipment`. |
 | 2026-12-16 | 3 | Interpret `vehicles.capacity` as maximum total unit quantity (`SUM(shipment_items.quantity)`) when non-null | Provides deterministic server-side capacity validation in `assign_vehicle` without requiring per-SKU weight/volume metadata. |
+| 2026-12-16 | 6 | Hard-wire `CV_AUTO_APPROVE = false`; outbound CV approvals post via `adjust_stock` with mandatory reason | Enforces Blueprint §12.1 human-in-the-loop review and prevents unreviewed stock deductions. |
