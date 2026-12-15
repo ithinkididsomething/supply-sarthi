@@ -16,7 +16,7 @@
 | 2     | Database & Inventory              | DONE   | 2026-12-16 |
 | 3     | Logistics & Dispatch              | DONE   | 2026-12-16 |
 | 4     | Maps & Live Tracking              | DONE   | 2026-12-16 |
-| 5     | Dashboard, Reports & Localization | IN_PROGRESS |           |
+| 5     | Dashboard, Reports & Localization | DONE   | 2026-12-16 |
 | 6     | Integration & Hardening           | TODO   |           |
 
 Status values: TODO | IN_PROGRESS | DONE | BLOCKED | AWAITING_REVIEW
@@ -57,4 +57,11 @@ Status values: TODO | IN_PROGRESS | DONE | BLOCKED | AWAITING_REVIEW
 - **Deviations**: None.
 - **Known debt**: None.
 - **Pitfalls for Phase 5**: All dashboard KPIs and report aggregates must come from SQL views/RPCs (`AGENTS.md` §3.12), never from downloading raw tables to the browser.
+- **Run commands**: `npm run db:start` -> `npm run dev`. Verify: `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh`.
+
+### Phase 5 — Dashboard, Reports, Search & Localization (2026-12-16)
+- **Exists**: `20261216000005_phase5_analytics.sql` (`pg_trgm` GIN indexes, `dashboard_kpis`, `stock_by_warehouse`, `movement_trend`, `shipment_status_counts`, `low_stock`, `alerts_feed`, `global_search`, optimized `stock_movements_page`), 8 pgTAP assertions (`05_analytics.test.sql`), `scripts/seed-large.sql` + `docs/PERFORMANCE.md` (all benchmarked queries < 240 ms on 50k movements), `DashboardPage`, `AlertsPage`, `ReportsPage`, `formatters.ts`, persisted `en`/`hi` i18n with 100% key parity (`i18n.test.ts`).
+- **Deviations**: None.
+- **Known debt**: None.
+- **Pitfalls for Phase 6**: CV events NEVER touch `stock_balances` directly (`AGENTS.md` §3.7): validate → dedupe by `event_id` → `pending_review` → human approval via `approve_cv_event` RPC → `receive_stock`/`adjust_stock` movement.
 - **Run commands**: `npm run db:start` -> `npm run dev`. Verify: `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh`.
