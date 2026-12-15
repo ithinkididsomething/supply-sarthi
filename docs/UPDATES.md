@@ -97,3 +97,15 @@ A	supabase/migrations/.gitkeep
 A	supabase/seed.sql
 A	supabase/tests/.gitkeep
 ```
+
+## U-0004 · 2026-12-15 21:04 UTC · Phase 0 · docs(evidence)
+- **Summary:** Phase 0 evidence, hostile review, and config.jsonc decision
+- **Commit:** [`07882c6`](https://github.com/ithinkididsomething/supply-sarthi/commit/07882c6) on `phase-0`
+- **Verification:** skipped (docs-only change)
+- **Change size:** 3 files changed, 53 insertions(+)
+- **Files:**
+```
+M	docs/DECISIONS.md
+A	docs/evidence/phase-0-review.md
+A	docs/evidence/phase-0.md
+```
