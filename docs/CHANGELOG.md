@@ -10,3 +10,9 @@
 - Added `organizations`, `profiles`, `memberships`, `audit_logs`, `handle_new_user()` trigger, non-recursive `SECURITY DEFINER` RLS helpers, and admin/org RPCs (`create_organization`, `update_organization`, `set_member_role`, `set_member_status`, `log_audit`) with last-admin protection.
 - Added `scripts/audit-rls.sql` and `supabase/tests/01_auth_rls.test.sql` (18 pgTAP assertions).
 - Built `AuthProvider`, `ProtectedRoute`, `RoleGuard`, Login/Signup/ResetPassword/Onboarding/Unauthorized pages, role-aware `AppLayout`, `UserManagementPage`, `OrganizationSettingsPage`, `DataTable`, `ConfirmDialog`, `StateViews`, `PageHeader`, `FormField`, `permissions.ts`, and `errors.ts`.
+
+## [Phase 2] - Database & Inventory Foundation
+- Added `warehouses`, `locations` (cycle-free hierarchy), `products`, `batches`, `stock_balances`, immutable `stock_movements`, `expected_receipts`, `inventory_overview`, `location_occupancy`, and `stock_movements_page`.
+- Implemented transactional, `FOR UPDATE`-locked, `operation_id`-idempotent RPCs: `receive_stock`, `transfer_stock`, `adjust_stock`, `reverse_movement`.
+- Built `ProductsPage`, `ProductDetailPage`, `WarehousesPage`, `LocationsPage`, `LocationOccupancyPage`, `StockOverviewPage`, and `StockMovementsPage`.
+- Added 23 pgTAP assertions (`02_inventory.test.sql`), `scripts/concurrency/transfer_race.sh`, `scripts/concurrency/invariant_check.sql`, and Vitest inventory tests.

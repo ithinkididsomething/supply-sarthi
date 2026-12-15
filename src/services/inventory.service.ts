@@ -1,0 +1,268 @@
+import { supabase } from '@/lib/supabase/client';
+import type { Database, MovementType } from '@/lib/supabase/database.types';
+
+export type ProductRow = Database['public']['Tables']['products']['Row'];
+export type BatchRow = Database['public']['Tables']['batches']['Row'];
+export type StockMovementRow = Database['public']['Tables']['stock_movements']['Row'];
+export type InventoryOverviewRow = Database['public']['Views']['inventory_overview']['Row'];
+export type StockMovementPageRow =
+  Database['public']['Functions']['stock_movements_page']['Returns'][number];
+
+export const inventoryKeys = {
+  all: ['inventory'] as const,
+  products: (orgId: string, page: number, search: string) =>
+    ['inventory', 'products', orgId, page, search] as const,
+  productDetail: (productId: string) => ['inventory', 'product', productId] as const,
+  batches: (orgId: string, productId?: string) =>
+    ['inventory', 'batches', orgId, productId ?? 'all'] as const,
+  overview: (orgId: string, page: number, search: string) =>
+    ['inventory', 'overview', orgId, page, search] as const,
+  movements: (
+    orgId: string,
+    page: number,
+    productId: string | null,
+    movementType: MovementType | null,
+  ) => ['inventory', 'movements', orgId, page, productId ?? 'all', movementType ?? 'all'] as const,
+};
+
+export async function fetchProducts(
+  orgId: string,
+  page: number,
+  pageSize: number,
+  search?: string,
+): Promise<{ rows: ProductRow[]; total: number }> {
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+  let query = supabase
+    .from('products')
+    .select('*', { count: 'exact' })
+    .eq('organization_id', orgId)
+    .order('name', { ascending: true })
+    .range(from, to);
+
+  if (search && search.trim() !== '') {
+    const q = search.trim();
+    query = query.or(`name.ilike.%${q}%,sku.ilike.%${q}%`);
+  }
+
+  const { data, error, count } = await query;
+  if (error) {
+    throw error;
+  }
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export async function fetchProductById(id: string): Promise<ProductRow | null> {
+  const { data, error } = await supabase.from('products').select('*').eq('id', id).maybeSingle();
+  if (error) {
+    throw error;
+  }
+  return data;
+}
+
+export async function createProduct(input: {
+  organization_id: string;
+  sku: string;
+  name: string;
+  category?: string;
+  description?: string;
+  unit_of_measurement?: string;
+  barcode?: string | null;
+  reorder_level?: number | null;
+}): Promise<ProductRow> {
+  const { data, error } = await supabase.from('products').insert(input).select('*').single();
+  if (error) {
+    throw error;
+  }
+  return data;
+}
+
+export async function updateProduct(
+  id: string,
+  input: {
+    name?: string;
+    category?: string;
+    description?: string;
+    unit_of_measurement?: string;
+    barcode?: string | null;
+    reorder_level?: number | null;
+    is_active?: boolean;
+  },
+): Promise<ProductRow> {
+  const { data, error } = await supabase
+    .from('products')
+    .update(input)
+    .eq('id', id)
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data;
+}
+
+export async function fetchBatches(orgId: string, productId?: string): Promise<BatchRow[]> {
+  let query = supabase
+    .from('batches')
+    .select('*')
+    .eq('organization_id', orgId)
+    .order('created_at', { ascending: false });
+
+  if (productId) {
+    query = query.eq('product_id', productId);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    throw error;
+  }
+  return data ?? [];
+}
+
+export async function createBatch(input: {
+  organization_id: string;
+  product_id: string;
+  batch_number: string;
+  manufacturing_date?: string | null;
+  expiry_date?: string | null;
+}): Promise<BatchRow> {
+  const { data, error } = await supabase.from('batches').insert(input).select('*').single();
+  if (error) {
+    throw error;
+  }
+  return data;
+}
+
+export async function fetchInventoryOverview(
+  orgId: string,
+  page: number,
+  pageSize: number,
+  search?: string,
+): Promise<{ rows: InventoryOverviewRow[]; total: number }> {
+  const from = (page - 1) * pageSize;
+  const to = from + pageSize - 1;
+  let query = supabase
+    .from('inventory_overview')
+    .select('*', { count: 'exact' })
+    .eq('organization_id', orgId)
+    .order('product_name', { ascending: true })
+    .range(from, to);
+
+  if (search && search.trim() !== '') {
+    const q = search.trim();
+    query = query.or(`product_name.ilike.%${q}%,sku.ilike.%${q}%,batch_number.ilike.%${q}%`);
+  }
+
+  const { data, error, count } = await query;
+  if (error) {
+    throw error;
+  }
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+export async function fetchStockMovementsPage(params: {
+  orgId: string;
+  productId?: string | null;
+  movementType?: MovementType | null;
+  page: number;
+  pageSize: number;
+}): Promise<{ rows: StockMovementPageRow[]; total: number }> {
+  const { data, error } = await supabase.rpc('stock_movements_page', {
+    p_org_id: params.orgId,
+    p_product_id: params.productId ?? null,
+    p_movement_type: params.movementType ?? null,
+    p_limit: params.pageSize,
+    p_offset: (params.page - 1) * params.pageSize,
+  });
+
+  if (error) {
+    throw error;
+  }
+  const rows = data ?? [];
+  const total = rows[0]?.total_count ?? 0;
+  return { rows, total: Number(total) };
+}
+
+export async function receiveStock(input: {
+  productId: string;
+  batchId: string;
+  locationId: string;
+  quantity: number;
+  operationId: string;
+  reason?: string;
+}): Promise<StockMovementRow> {
+  const { data, error } = await supabase.rpc('receive_stock', {
+    p_product_id: input.productId,
+    p_batch_id: input.batchId,
+    p_location_id: input.locationId,
+    p_quantity: input.quantity,
+    p_operation_id: input.operationId,
+    p_reason: input.reason ?? '',
+  });
+
+  if (error) {
+    throw error;
+  }
+  return data;
+}
+
+export async function transferStock(input: {
+  sourceLocationId: string;
+  destinationLocationId: string;
+  batchId: string;
+  quantity: number;
+  operationId: string;
+  reason?: string;
+}): Promise<StockMovementRow> {
+  const { data, error } = await supabase.rpc('transfer_stock', {
+    p_source_location_id: input.sourceLocationId,
+    p_destination_location_id: input.destinationLocationId,
+    p_batch_id: input.batchId,
+    p_quantity: input.quantity,
+    p_operation_id: input.operationId,
+    p_reason: input.reason ?? '',
+  });
+
+  if (error) {
+    throw error;
+  }
+  return data;
+}
+
+export async function adjustStock(input: {
+  locationId: string;
+  batchId: string;
+  delta: number;
+  operationId: string;
+  reason: string;
+}): Promise<StockMovementRow> {
+  const { data, error } = await supabase.rpc('adjust_stock', {
+    p_location_id: input.locationId,
+    p_batch_id: input.batchId,
+    p_delta: input.delta,
+    p_operation_id: input.operationId,
+    p_reason: input.reason,
+  });
+
+  if (error) {
+    throw error;
+  }
+  return data;
+}
+
+export async function reverseMovement(input: {
+  movementId: string;
+  operationId: string;
+  reason: string;
+}): Promise<StockMovementRow> {
+  const { data, error } = await supabase.rpc('reverse_movement', {
+    p_movement_id: input.movementId,
+    p_operation_id: input.operationId,
+    p_reason: input.reason,
+  });
+
+  if (error) {
+    throw error;
+  }
+  return data;
+}

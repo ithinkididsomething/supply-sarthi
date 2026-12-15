@@ -184,3 +184,38 @@ A	src/components/tables/DataTable.test.tsx
 ```
 M	docs/PROGRESS.md
 ```
+
+## U-0010 · 2026-12-15 21:34 UTC · Phase 2 · feat(inventory)
+- **Summary:** Phase 2: warehouses, locations, products, batches, stock_balances, immutable stock_movements, expected_receipts, transactional RPCs, concurrency tests, and UI pages
+- **Commit:** [`864df61`](https://github.com/ithinkididsomething/supply-sarthi/commit/864df61) on `phase-2`
+- **Verification:** GREEN
+- **Change size:** 28 files changed, 4087 insertions(+), 41 deletions(-)
+- **Files:**
+```
+M	docs/API_CONTRACTS.md
+M	docs/CHANGELOG.md
+M	docs/DATABASE_SCHEMA.md
+M	docs/DECISIONS.md
+M	docs/PROGRESS.md
+A	docs/evidence/phase-2-review.md
+A	docs/evidence/phase-2.md
+A	docs/plans/phase-2.md
+A	scripts/concurrency/invariant_check.sql
+A	scripts/concurrency/transfer_race.sh
+M	src/app/router.tsx
+A	src/features/inventory/InventoryJourney.test.tsx
+A	src/features/inventory/StockOverviewPage.tsx
+A	src/features/locations/LocationOccupancyPage.tsx
+A	src/features/locations/LocationsPage.tsx
+A	src/features/movements/StockMovementsPage.tsx
+A	src/features/products/ProductDetailPage.tsx
+A	src/features/products/ProductsPage.tsx
+A	src/features/warehouse/WarehousesPage.tsx
+M	src/lib/supabase/database.types.ts
+A	src/lib/validation/inventory.test.ts
+A	src/lib/validation/inventory.ts
+M	src/locales/en.json
+M	src/locales/hi.json
+A	src/services/inventory.service.ts
+… and 3 more
+```
