@@ -252,6 +252,40 @@
       "polling": "पोलिंग फ़ॉलबैक"
     }
   },
+  "dashboard": {
+    "title": "संचालन अवलोकन",
+    "description": "रीयल-टाइम वेयरहाउस स्टॉक, शिपमेंट स्थिति और फ्लीट गतिविधि।",
+    "stockByWarehouse": "वेयरहाउस अनुसार स्टॉक",
+    "movementTrend": "14-दिन मूवमेंट ट्रेंड",
+    "shipmentOverview": "शिपमेंट स्थिति अवलोकन",
+    "lowStock": "कम स्टॉक अलर्ट",
+    "liveMiniMap": "फ्लीट मिनी-मैप",
+    "kpis": {
+      "totalProducts": "सक्रिय उत्पाद",
+      "totalUnits": "कुल उपलब्ध इकाइयां",
+      "availableUnits": "उपलब्ध इकाइयां",
+      "incomingUnits": "आगामी इकाइयां",
+      "outgoingUnits": "आरक्षित / जावक",
+      "activeShipments": "सक्रिय शिपमेंट",
+      "activeVehicles": "सक्रिय वाहन",
+      "recentMovements": "मूवमेंट (24 घंटे)"
+    }
+  },
+  "alerts": {
+    "title": "परिचालन अलर्ट",
+    "description": "कम स्टॉक स्तर, विफल डिलीवरी और पुरानी वाहन स्थिति।",
+    "severity": "गंभीरता",
+    "type": "अलर्ट प्रकार",
+    "detail": "विवरण"
+  },
+  "reports": {
+    "title": "परिचालन रिपोर्ट",
+    "description": "समेकित वेयरहाउस और शिपमेंट विश्लेषण तथा CSV निर्यात।",
+    "selectType": "रिपोर्ट प्रकार",
+    "inventorySummary": "वेयरहाउस अनुसार इन्वेंटरी",
+    "shipmentSummary": "स्थिति अनुसार शिपमेंट",
+    "exportCsv": "CSV निर्यात करें"
+  },
   "table": {
     "searchPlaceholder": "रिकॉर्ड खोजें...",
     "actions": "कार्रवाई",

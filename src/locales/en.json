@@ -252,6 +252,40 @@
       "polling": "Polling Fallback"
     }
   },
+  "dashboard": {
+    "title": "Operations Overview",
+    "description": "Real-time warehouse stock, shipment lifecycle, and fleet activity.",
+    "stockByWarehouse": "Stock by Warehouse",
+    "movementTrend": "14-Day Movement Trend",
+    "shipmentOverview": "Shipment Status Overview",
+    "lowStock": "Low Stock Alerts",
+    "liveMiniMap": "Fleet Mini-Map",
+    "kpis": {
+      "totalProducts": "Active Products",
+      "totalUnits": "Total Units On Hand",
+      "availableUnits": "Available Units",
+      "incomingUnits": "Incoming Units",
+      "outgoingUnits": "Reserved / Outgoing",
+      "activeShipments": "Active Shipments",
+      "activeVehicles": "Active Vehicles",
+      "recentMovements": "Movements (24h)"
+    }
+  },
+  "alerts": {
+    "title": "Operational Alerts",
+    "description": "Low stock thresholds, failed deliveries, and stale vehicle telemetry.",
+    "severity": "Severity",
+    "type": "Alert Type",
+    "detail": "Details"
+  },
+  "reports": {
+    "title": "Operational Reports",
+    "description": "Aggregated warehouse and shipment analytics with capped CSV export.",
+    "selectType": "Report type",
+    "inventorySummary": "Inventory by Warehouse",
+    "shipmentSummary": "Shipments by Status",
+    "exportCsv": "Export CSV"
+  },
   "table": {
     "searchPlaceholder": "Search records...",
     "actions": "Actions",

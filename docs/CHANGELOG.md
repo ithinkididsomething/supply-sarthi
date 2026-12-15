@@ -26,3 +26,8 @@
 - Added `device_tokens`, `vehicle_current_locations`, `tracking_events`, `ingest_location_event()`, `purge_tracking_events()`, and RLS-enforced Realtime publication for `vehicle_current_locations` and `shipments`.
 - Built Edge Function `ingest-location` with Deno tests and `scripts/simulate-vehicle.ts`.
 - Built Leaflet map wrappers (`BaseMap`, `WarehouseMarker`, `VehicleMarker`, `DestinationMarker`, `RoutePolyline`), `freshness.ts`, `geocoding.ts`, `routing.ts`, and `LiveTrackingPage` with `SIMULATED` badge, freshness timer, history playback, and Realtime + polling fallback.
+
+## [Phase 5] - Dashboard, Reports, Search & Localization
+- Added `pg_trgm` GIN indexes and SQL analytics/search RPCs (`dashboard_kpis`, `stock_by_warehouse`, `movement_trend`, `shipment_status_counts`, `low_stock`, `alerts_feed`, `global_search`).
+- Built `DashboardPage` (KPI cards, Recharts charts, low stock, fleet mini-map), `AlertsPage`, `ReportsPage` (with capped CSV export), locale formatters, and full English/Hindi (`en`/`hi`) parity with persisted language preference.
+- Added 8 pgTAP assertions (`05_analytics.test.sql`), `i18n.test.ts`, and `scripts/seed-large.sql` (`EXPLAIN ANALYZE` benchmarks in `docs/PERFORMANCE.md`).
