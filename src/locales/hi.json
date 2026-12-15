@@ -1,0 +1,58 @@
+{
+  "app": {
+    "name": "सप्लाई सारथी",
+    "tagline": "स्मार्ट वेयरहाउस और इन्वेंटरी प्रबंधन"
+  },
+  "nav": {
+    "overview": "अवलोकन",
+    "inventory": "इन्वेंटरी",
+    "allProducts": "सभी उत्पाद",
+    "stockOverview": "स्टॉक अवलोकन",
+    "stockMovements": "स्टॉक मूवमेंट",
+    "productDetails": "उत्पाद विवरण",
+    "warehouse": "वेयरहाउस",
+    "warehouseOverview": "वेयरहाउस अवलोकन",
+    "storageLocations": "भंडारण स्थान",
+    "locationOccupancy": "स्थान उपयोग",
+    "logistics": "लॉजिस्टिक्स",
+    "shipments": "शिपमेंट",
+    "dispatchManagement": "डिस्पैच प्रबंधन",
+    "vehicles": "वाहन",
+    "liveTracking": "लाइव ट्रैकिंग",
+    "alerts": "अलर्ट",
+    "reports": "रिपोर्ट",
+    "settings": "सेटिंग्स",
+    "organizationSettings": "संगठन सेटिंग्स",
+    "userManagement": "उपयोगकर्ता प्रबंधन",
+    "rolesAndPermissions": "भूमिकाएं और अनुमतियां",
+    "applicationPreferences": "एप्लिकेशन प्राथमिकताएं",
+    "openMenu": "नेविगेशन मेनू खोलें",
+    "closeMenu": "नेविगेशन मेनू बंद करें"
+  },
+  "topbar": {
+    "searchPlaceholder": "उत्पाद, शिपमेंट, वाहन खोजें...",
+    "notifications": "सूचनाएं",
+    "profile": "उपयोगकर्ता प्रोफ़ाइल",
+    "accountSettings": "खाता सेटिंग्स",
+    "logout": "लॉग आउट",
+    "language": "भाषा"
+  },
+  "status": {
+    "healthy": "स्वस्थ",
+    "pending": "लंबित",
+    "critical": "गंभीर",
+    "inactive": "निष्क्रिय"
+  },
+  "pages": {
+    "comingSoon": "यह मॉड्यूल आगामी चरण में लागू किया जाएगा।",
+    "authTitle": "सप्लाई सारथी में साइन इन करें",
+    "authSubtitle": "वेयरहाउस, इन्वेंटरी और फ्लीट संचालन पोर्टल"
+  },
+  "actions": {
+    "reload": "पृष्ठ पुनः लोड करें"
+  },
+  "errors": {
+    "boundaryTitle": "कुछ गलत हो गया",
+    "boundaryDescription": "इंटरफ़ेस में एक अप्रत्याशित त्रुटि हुई। जारी रखने के लिए पुनः लोड करें।"
+  }
+}
