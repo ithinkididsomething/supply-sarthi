@@ -311,3 +311,38 @@ M	docs/PROGRESS.md
 ```
 M	docs/PROGRESS.md
 ```
+
+## U-0018 · 2026-12-15 22:05 UTC · Phase 4 · feat(tracking)
+- **Summary:** Phase 4: tracking tables, ingest_location_event, Edge Function, simulator, Leaflet components, freshness/geocoding/routing, LiveTrackingPage
+- **Commit:** [`8a5e27d`](https://github.com/ithinkididsomething/supply-sarthi/commit/8a5e27d) on `phase-4`
+- **Verification:** GREEN
+- **Change size:** 27 files changed, 1845 insertions(+), 493 deletions(-)
+- **Files:**
+```
+M	docs/API_CONTRACTS.md
+M	docs/CHANGELOG.md
+M	docs/DATABASE_SCHEMA.md
+M	docs/PROGRESS.md
+M	docs/TRACKING_ARCHITECTURE.md
+A	docs/evidence/phase-4-review.md
+A	docs/evidence/phase-4.md
+A	docs/plans/phase-4.md
+M	package-lock.json
+M	package.json
+A	scripts/simulate-vehicle.ts
+M	src/app/router.tsx
+A	src/components/maps/BaseMap.tsx
+A	src/components/maps/MapLayers.tsx
+A	src/features/tracking/LiveTrackingPage.test.tsx
+A	src/features/tracking/LiveTrackingPage.tsx
+A	src/lib/tracking/freshness.test.ts
+A	src/lib/tracking/freshness.ts
+A	src/lib/tracking/geocoding.ts
+A	src/lib/tracking/routing.ts
+M	src/locales/en.json
+M	src/locales/hi.json
+A	src/services/tracking.service.ts
+A	supabase/functions/ingest-location/index.ts
+A	supabase/functions/ingest-location/index_test.ts
+… and 2 more
+```
