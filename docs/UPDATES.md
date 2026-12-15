@@ -346,3 +346,13 @@ A	supabase/functions/ingest-location/index.ts
 A	supabase/functions/ingest-location/index_test.ts
 … and 2 more
 ```
+
+## U-0019 · 2026-12-15 22:06 UTC · Phase 4 · release
+- **Summary:** Phase 4 (Maps and Live Tracking) merged to main, tagged phase-4-done, GitHub release published
+- **Commit:** [`3d6be05`](https://github.com/ithinkididsomething/supply-sarthi/commit/3d6be05) on `main`
+- **Verification:** GREEN
+- **Change size:** 28 files changed, 1880 insertions(+), 493 deletions(-)
+- **Files:**
+```
+
+```
