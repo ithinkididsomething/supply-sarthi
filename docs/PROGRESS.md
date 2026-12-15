@@ -14,7 +14,7 @@
 | 0     | Foundation                        | DONE   | 2026-12-16 |
 | 1     | Auth, RLS & App Shell             | DONE   | 2026-12-16 |
 | 2     | Database & Inventory              | DONE   | 2026-12-16 |
-| 3     | Logistics & Dispatch              | IN_PROGRESS |           |
+| 3     | Logistics & Dispatch              | AWAITING_REVIEW | 2026-12-16 |
 | 4     | Maps & Live Tracking              | TODO   |           |
 | 5     | Dashboard, Reports & Localization | TODO   |           |
 | 6     | Integration & Hardening           | TODO   |           |
@@ -44,3 +44,10 @@ Status values: TODO | IN_PROGRESS | DONE | BLOCKED | AWAITING_REVIEW
 - **Known debt**: None.
 - **Pitfalls for Phase 3**: Shipment dispatch (`Phase 3`) must reserve/deduct `stock_balances` using `FOR UPDATE` in the same deterministic lock order (`LEAST`/`GREATEST` or ordered `(location_id, batch_id)`) and write `stock_movements` (`movement_type = 'dispatch'`).
 - **Run commands**: `npm run db:start` -> `npm run dev`. Verify: `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh` and `bash scripts/concurrency/transfer_race.sh`.
+
+### Phase 3 — Logistics & Dispatch (2026-12-16, AWAITING_REVIEW)
+- **Exists**: `20261216000003_phase3_logistics.sql` (`vehicles`, `shipments`, `shipment_items`, `shipment_allocations`, `shipment_status_history`, `shipment_allowed_transitions`, `assert_shipment_transition()`, and 11 transactional RPCs), 22 pgTAP assertions (`03_logistics.test.sql`), `scripts/concurrency/dispatch_race.sh` (competing reservation + parallel dispatch + ledger invariant), `VehiclesPage`, `ShipmentsPage`, `ShipmentDetailPage`, `ProductDetailPage` Related Shipments tab, and `logistics.test.ts`.
+- **Deviations**: `shipment_allocations` reserves exact `(location_id, batch_id, quantity)` slices on `mark_shipment_ready`; `vehicles.capacity` is checked against `SUM(shipment_items.quantity)`.
+- **Known debt**: None.
+- **Pitfalls for Phase 4**: Keep `vehicle_current_locations` and `tracking_events` (history) as separate tables; reject duplicate (`event_identifier`) and out-of-order (`recorded_at < latest`) events from overwriting current location; always label simulated GPS with `source = 'simulated'` and a visible UI badge.
+- **Run commands**: `npm run db:start` -> `npm run dev`. Verify: `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh` and `bash scripts/concurrency/dispatch_race.sh`.
