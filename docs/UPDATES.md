@@ -36,3 +36,38 @@ A	scripts/repo-init.sh
 A	scripts/secret-scan.sh
 A	scripts/verify.sh
 ```
+
+## U-0002 · 2026-12-15 20:25 UTC · Phase 0 · feat(foundation)
+- **Summary:** Phase 0 slices 1-3: Vite + React 19 + TS 5.9 + Tailwind v4 + i18next + TanStack Query + AppLayout/AuthLayout + smoke tests
+- **Commit:** [`036982c`](https://github.com/ithinkididsomething/supply-sarthi/commit/036982c) on `phase-0`
+- **Verification:** GREEN
+- **Change size:** 56 files changed, 8174 insertions(+), 1 deletion(-)
+- **Files:**
+```
+A	.env.example
+A	.prettierrc
+A	docs/DECISIONS.md
+M	docs/PROGRESS.md
+A	docs/plans/phase-0.md
+A	eslint.config.js
+A	index.html
+A	package-lock.json
+A	package.json
+A	src/app/App.tsx
+A	src/app/layouts/AppLayout.test.tsx
+A	src/app/layouts/AppLayout.tsx
+A	src/app/layouts/AuthLayout.tsx
+A	src/app/providers.tsx
+A	src/app/router.tsx
+A	src/components/charts/.gitkeep
+A	src/components/feedback/ErrorBoundary.tsx
+A	src/components/feedback/StatusBadge.test.tsx
+A	src/components/feedback/StatusBadge.tsx
+A	src/components/forms/.gitkeep
+A	src/components/maps/.gitkeep
+A	src/components/navigation/.gitkeep
+A	src/components/tables/.gitkeep
+A	src/components/ui/.gitkeep
+A	src/features/alerts/.gitkeep
+… and 31 more
+```
