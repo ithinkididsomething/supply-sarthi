@@ -452,3 +452,13 @@ M	src/locales/hi.json
 A	src/services/integrations.service.ts
 … and 6 more
 ```
+
+## U-0025 · 2026-12-15 22:31 UTC · Phase 6 · release
+- **Summary:** Phase 6 (Integration and Hardening) merged to main, tagged phase-6-done, GitHub release published
+- **Commit:** [`1727375`](https://github.com/ithinkididsomething/supply-sarthi/commit/1727375) on `main`
+- **Verification:** GREEN
+- **Change size:** 32 files changed, 1670 insertions(+), 15 deletions(-)
+- **Files:**
+```
+
+```
