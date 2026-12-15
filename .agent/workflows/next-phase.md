@@ -1,0 +1,13 @@
+---
+description: Build, verify, debug, push and record the next unfinished phase end to end, then hand off.
+---
+// turbo-all
+1. Read `AGENTS.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, the latest handoff note and the tail of `docs/UPDATES.md`. Pick the lowest-numbered phase whose status is TODO or IN_PROGRESS. If a phase is AWAITING_REVIEW or BLOCKED, STOP and report. If all phases are DONE, run `/final-audit` instead.
+2. Set that phase IN_PROGRESS in PROGRESS.md. If this is Phase 0 and no `origin` remote exists, follow the phase-0 prompt step 0 (`scripts/repo-init.sh`: new repo, public, first push). Then `git checkout main && git pull --ff-only` and `git checkout -b phase-N` (or switch to it if it exists).
+3. Read `docs/prompts/phase-N.md` and the blueprint sections it lists. Write `docs/plans/phase-N.md` (slices in order, migrations, functions, components, tests, risks). Check the plan against AGENTS.md sections 3–4 and fix violations yourself. Do not wait for human approval unless the phase prompt says so. Checkpoint it: `bash scripts/checkpoint.sh N "docs(plan)" "phase N plan" "<one-line summary>"`.
+4. BUILD in slices, in this order: migrations → pgTAP tests → server functions → their tests → UI → UI tests. After EACH slice: run `bash scripts/verify.sh`; if red, run `/debug-loop`; when green, record it with `bash scripts/checkpoint.sh N "<type(scope)>" "<message>" "<what changed and why>"`. Every update is pushed to GitHub and recorded in `docs/UPDATES.md` by that script. Never use raw git commit/push.
+5. ACCEPT: execute every acceptance criterion in the phase prompt for real. Record command + output summary in `docs/evidence/phase-N.md`. Any unmet criterion → `/debug-loop` or finish the missing work. Checkpoint the evidence.
+6. REVIEW: re-read your full diff (`git diff main...HEAD`) as a hostile reviewer. Check AGENTS.md section 3 rule-by-rule, blueprint compliance, missing RLS/indexes/constraints, missing loading/error/empty states, hardcoded strings, secrets (the repo is public), weakened tests. Write `docs/evidence/phase-N-review.md`, fix every finding, `bash scripts/verify.sh`, checkpoint.
+7. DOCUMENT: update the /docs files this phase touches and `docs/CHANGELOG.md` (curated phase summary). Checkpoint.
+8. FINISH: `bash scripts/finish-phase.sh N "<Phase name>"` (merge to main, push, tag `phase-N-done`, GitHub Release, record). Then set status DONE (or AWAITING_REVIEW if N is in HUMAN_GATES) with the date and append the handoff note in PROGRESS.md, and checkpoint that on `main` with type `docs(progress)`.
+9. Report a short summary: what was built, evidence, decisions, debt, release URL, the range of UPDATES IDs for this phase. If invoked on its own, STOP here.
