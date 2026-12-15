@@ -109,3 +109,13 @@ M	docs/DECISIONS.md
 A	docs/evidence/phase-0-review.md
 A	docs/evidence/phase-0.md
 ```
+
+## U-0005 · 2026-12-15 21:05 UTC · Phase 0 · release
+- **Summary:** Phase 0 (Foundation) merged to main, tagged phase-0-done, GitHub release published
+- **Commit:** [`e8b44b1`](https://github.com/ithinkididsomething/supply-sarthi/commit/e8b44b1) on `main`
+- **Verification:** GREEN
+- **Change size:** 76 files changed, 8989 insertions(+), 1 deletion(-)
+- **Files:**
+```
+
+```
