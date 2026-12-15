@@ -1,7 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { LoginPage } from '@/app/auth/LoginPage';
+import { OnboardingPage } from '@/app/auth/OnboardingPage';
+import { ResetPasswordPage } from '@/app/auth/ResetPasswordPage';
+import { SignupPage } from '@/app/auth/SignupPage';
+import { UnauthorizedPage } from '@/app/auth/UnauthorizedPage';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
+import { ProtectedRoute, RoleGuard } from '@/app/RouteGuards';
+import { OrganizationSettingsPage } from '@/features/settings/OrganizationSettingsPage';
+import { UserManagementPage } from '@/features/settings/UserManagementPage';
 
 function ModulePlaceholder({ titleKey }: { titleKey: string }) {
   const { t } = useTranslation();
@@ -15,108 +23,191 @@ function ModulePlaceholder({ titleKey }: { titleKey: string }) {
 
 const router = createBrowserRouter([
   {
-    path: '/',
-    element: <AppLayout />,
+    element: <ProtectedRoute requireOrg={false} />,
     children: [
       {
-        index: true,
-        element: <ModulePlaceholder titleKey="nav.overview" />,
-        handle: { titleKey: 'nav.overview' },
+        path: '/onboarding',
+        element: <AuthLayout />,
+        children: [{ index: true, element: <OnboardingPage /> }],
       },
+    ],
+  },
+  {
+    element: <ProtectedRoute requireOrg />,
+    children: [
       {
-        path: 'inventory/products',
-        element: <ModulePlaceholder titleKey="nav.allProducts" />,
-        handle: { titleKey: 'nav.allProducts' },
-      },
-      {
-        path: 'inventory/stock',
-        element: <ModulePlaceholder titleKey="nav.stockOverview" />,
-        handle: { titleKey: 'nav.stockOverview' },
-      },
-      {
-        path: 'inventory/movements',
-        element: <ModulePlaceholder titleKey="nav.stockMovements" />,
-        handle: { titleKey: 'nav.stockMovements' },
-      },
-      {
-        path: 'inventory/products/detail',
-        element: <ModulePlaceholder titleKey="nav.productDetails" />,
-        handle: { titleKey: 'nav.productDetails' },
-      },
-      {
-        path: 'warehouse/overview',
-        element: <ModulePlaceholder titleKey="nav.warehouseOverview" />,
-        handle: { titleKey: 'nav.warehouseOverview' },
-      },
-      {
-        path: 'warehouse/locations',
-        element: <ModulePlaceholder titleKey="nav.storageLocations" />,
-        handle: { titleKey: 'nav.storageLocations' },
-      },
-      {
-        path: 'warehouse/occupancy',
-        element: <ModulePlaceholder titleKey="nav.locationOccupancy" />,
-        handle: { titleKey: 'nav.locationOccupancy' },
-      },
-      {
-        path: 'logistics/shipments',
-        element: <ModulePlaceholder titleKey="nav.shipments" />,
-        handle: { titleKey: 'nav.shipments' },
-      },
-      {
-        path: 'logistics/dispatch',
-        element: <ModulePlaceholder titleKey="nav.dispatchManagement" />,
-        handle: { titleKey: 'nav.dispatchManagement' },
-      },
-      {
-        path: 'logistics/vehicles',
-        element: <ModulePlaceholder titleKey="nav.vehicles" />,
-        handle: { titleKey: 'nav.vehicles' },
-      },
-      {
-        path: 'logistics/tracking',
-        element: <ModulePlaceholder titleKey="nav.liveTracking" />,
-        handle: { titleKey: 'nav.liveTracking' },
-      },
-      {
-        path: 'alerts',
-        element: <ModulePlaceholder titleKey="nav.alerts" />,
-        handle: { titleKey: 'nav.alerts' },
-      },
-      {
-        path: 'reports',
-        element: <ModulePlaceholder titleKey="nav.reports" />,
-        handle: { titleKey: 'nav.reports' },
-      },
-      {
-        path: 'settings/organization',
-        element: <ModulePlaceholder titleKey="nav.organizationSettings" />,
-        handle: { titleKey: 'nav.organizationSettings' },
-      },
-      {
-        path: 'settings/users',
-        element: <ModulePlaceholder titleKey="nav.userManagement" />,
-        handle: { titleKey: 'nav.userManagement' },
-      },
-      {
-        path: 'settings/roles',
-        element: <ModulePlaceholder titleKey="nav.rolesAndPermissions" />,
-        handle: { titleKey: 'nav.rolesAndPermissions' },
-      },
-      {
-        path: 'settings/preferences',
-        element: <ModulePlaceholder titleKey="nav.applicationPreferences" />,
-        handle: { titleKey: 'nav.applicationPreferences' },
+        path: '/',
+        element: <AppLayout />,
+        children: [
+          {
+            index: true,
+            element: <ModulePlaceholder titleKey="nav.overview" />,
+            handle: { titleKey: 'nav.overview' },
+          },
+          {
+            path: 'inventory/products',
+            element: (
+              <RoleGuard permissions={['inventory:read']}>
+                <ModulePlaceholder titleKey="nav.allProducts" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.allProducts' },
+          },
+          {
+            path: 'inventory/stock',
+            element: (
+              <RoleGuard permissions={['inventory:read']}>
+                <ModulePlaceholder titleKey="nav.stockOverview" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.stockOverview' },
+          },
+          {
+            path: 'inventory/movements',
+            element: (
+              <RoleGuard permissions={['inventory:read']}>
+                <ModulePlaceholder titleKey="nav.stockMovements" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.stockMovements' },
+          },
+          {
+            path: 'inventory/products/detail',
+            element: (
+              <RoleGuard permissions={['inventory:read']}>
+                <ModulePlaceholder titleKey="nav.productDetails" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.productDetails' },
+          },
+          {
+            path: 'warehouse/overview',
+            element: (
+              <RoleGuard permissions={['warehouse:read']}>
+                <ModulePlaceholder titleKey="nav.warehouseOverview" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.warehouseOverview' },
+          },
+          {
+            path: 'warehouse/locations',
+            element: (
+              <RoleGuard permissions={['warehouse:read']}>
+                <ModulePlaceholder titleKey="nav.storageLocations" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.storageLocations' },
+          },
+          {
+            path: 'warehouse/occupancy',
+            element: (
+              <RoleGuard permissions={['warehouse:read']}>
+                <ModulePlaceholder titleKey="nav.locationOccupancy" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.locationOccupancy' },
+          },
+          {
+            path: 'logistics/shipments',
+            element: (
+              <RoleGuard permissions={['logistics:read']}>
+                <ModulePlaceholder titleKey="nav.shipments" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.shipments' },
+          },
+          {
+            path: 'logistics/dispatch',
+            element: (
+              <RoleGuard permissions={['logistics:write']}>
+                <ModulePlaceholder titleKey="nav.dispatchManagement" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.dispatchManagement' },
+          },
+          {
+            path: 'logistics/vehicles',
+            element: (
+              <RoleGuard permissions={['logistics:read']}>
+                <ModulePlaceholder titleKey="nav.vehicles" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.vehicles' },
+          },
+          {
+            path: 'logistics/tracking',
+            element: (
+              <RoleGuard permissions={['logistics:read']}>
+                <ModulePlaceholder titleKey="nav.liveTracking" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.liveTracking' },
+          },
+          {
+            path: 'alerts',
+            element: (
+              <RoleGuard permissions={['alerts:read']}>
+                <ModulePlaceholder titleKey="nav.alerts" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.alerts' },
+          },
+          {
+            path: 'reports',
+            element: (
+              <RoleGuard permissions={['reports:read']}>
+                <ModulePlaceholder titleKey="nav.reports" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.reports' },
+          },
+          {
+            path: 'settings/organization',
+            element: (
+              <RoleGuard permissions={['settings:org:write']}>
+                <OrganizationSettingsPage />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.organizationSettings' },
+          },
+          {
+            path: 'settings/users',
+            element: (
+              <RoleGuard permissions={['settings:users:read']}>
+                <UserManagementPage />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.userManagement' },
+          },
+          {
+            path: 'settings/roles',
+            element: (
+              <RoleGuard permissions={['settings:users:read']}>
+                <ModulePlaceholder titleKey="nav.rolesAndPermissions" />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.rolesAndPermissions' },
+          },
+          {
+            path: 'settings/preferences',
+            element: <ModulePlaceholder titleKey="nav.applicationPreferences" />,
+            handle: { titleKey: 'nav.applicationPreferences' },
+          },
+          {
+            path: 'unauthorized',
+            element: <UnauthorizedPage />,
+            handle: { titleKey: 'unauthorized.title' },
+          },
+        ],
       },
     ],
   },
   {
     element: <AuthLayout />,
     children: [
-      {
-        path: '/login',
-        element: <ModulePlaceholder titleKey="pages.authTitle" />,
-      },
+      { path: '/login', element: <LoginPage /> },
+      { path: '/signup', element: <SignupPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
     ],
   },
 ]);

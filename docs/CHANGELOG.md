@@ -5,3 +5,8 @@
 - Scaffolded Vite + React 19 + TypeScript (`strict`, `noUncheckedIndexedAccess`) + Tailwind CSS v4 + TanStack Query + React Router + i18next (`en` full, `hi` stub).
 - Created Blueprint §4.4 `src/` structure, semantic design tokens (`src/styles/tokens.css`), `StatusBadge`, `ErrorBoundary`, `AppLayout`, and `AuthLayout`.
 - Configured ESLint (`react/jsx-no-literals`), Prettier, Vitest + Testing Library, GitHub Actions CI, and local Supabase setup.
+
+## [Phase 1] - Authentication, RLS & Application Shell
+- Added `organizations`, `profiles`, `memberships`, `audit_logs`, `handle_new_user()` trigger, non-recursive `SECURITY DEFINER` RLS helpers, and admin/org RPCs (`create_organization`, `update_organization`, `set_member_role`, `set_member_status`, `log_audit`) with last-admin protection.
+- Added `scripts/audit-rls.sql` and `supabase/tests/01_auth_rls.test.sql` (18 pgTAP assertions).
+- Built `AuthProvider`, `ProtectedRoute`, `RoleGuard`, Login/Signup/ResetPassword/Onboarding/Unauthorized pages, role-aware `AppLayout`, `UserManagementPage`, `OrganizationSettingsPage`, `DataTable`, `ConfirmDialog`, `StateViews`, `PageHeader`, `FormField`, `permissions.ts`, and `errors.ts`.

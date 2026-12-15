@@ -129,3 +129,38 @@ A	docs/evidence/phase-0.md
 ```
 M	docs/PROGRESS.md
 ```
+
+## U-0007 · 2026-12-15 21:18 UTC · Phase 1 · feat(auth-rls)
+- **Summary:** Phase 1: auth/org/membership/audit schema, non-recursive RLS, pgTAP, audit-rls, AuthProvider, route guards, DataTable, UserManagement, OrgSettings
+- **Commit:** [`70056ff`](https://github.com/ithinkididsomething/supply-sarthi/commit/70056ff) on `phase-1`
+- **Verification:** GREEN
+- **Change size:** 41 files changed, 3548 insertions(+), 143 deletions(-)
+- **Files:**
+```
+M	docs/AUTHENTICATION_AND_SECURITY.md
+M	docs/CHANGELOG.md
+M	docs/PROGRESS.md
+M	docs/TESTING.md
+A	docs/evidence/phase-1-review.md
+A	docs/evidence/phase-1.md
+A	docs/plans/phase-1.md
+A	scripts/audit-rls.sql
+A	src/app/AuthProvider.tsx
+A	src/app/RouteGuards.test.tsx
+A	src/app/RouteGuards.tsx
+A	src/app/auth/AuthFlow.test.tsx
+A	src/app/auth/LoginPage.tsx
+A	src/app/auth/OnboardingPage.tsx
+A	src/app/auth/ResetPasswordPage.tsx
+A	src/app/auth/SignupPage.tsx
+A	src/app/auth/UnauthorizedPage.tsx
+M	src/app/layouts/AppLayout.tsx
+M	src/app/providers.tsx
+M	src/app/router.tsx
+A	src/components/feedback/ConfirmDialog.tsx
+A	src/components/feedback/StateViews.tsx
+A	src/components/forms/FormField.tsx
+A	src/components/navigation/PageHeader.tsx
+A	src/components/tables/DataTable.test.tsx
+… and 16 more
+```

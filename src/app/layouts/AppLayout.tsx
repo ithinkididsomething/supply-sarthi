@@ -16,13 +16,16 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet, useMatches } from 'react-router-dom';
+import { NavLink, Outlet, useMatches, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/app/AuthProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
+import { hasAnyPermission, type Permission } from '@/lib/permissions';
 import { cn } from '@/lib/utils/cn';
 
 interface NavChild {
   to: string;
   labelKey: string;
+  permissions: readonly Permission[];
 }
 
 interface NavSection {
@@ -30,54 +33,113 @@ interface NavSection {
   labelKey: string;
   to?: string;
   icon: typeof LayoutDashboard;
+  permissions: readonly Permission[];
   children?: NavChild[];
 }
 
 const NAV_SECTIONS: NavSection[] = [
-  { id: 'overview', labelKey: 'nav.overview', to: '/', icon: LayoutDashboard },
+  {
+    id: 'overview',
+    labelKey: 'nav.overview',
+    to: '/',
+    icon: LayoutDashboard,
+    permissions: ['dashboard:read'],
+  },
   {
     id: 'inventory',
     labelKey: 'nav.inventory',
     icon: Boxes,
+    permissions: ['inventory:read'],
     children: [
-      { to: '/inventory/products', labelKey: 'nav.allProducts' },
-      { to: '/inventory/stock', labelKey: 'nav.stockOverview' },
-      { to: '/inventory/movements', labelKey: 'nav.stockMovements' },
-      { to: '/inventory/products/detail', labelKey: 'nav.productDetails' },
+      { to: '/inventory/products', labelKey: 'nav.allProducts', permissions: ['inventory:read'] },
+      { to: '/inventory/stock', labelKey: 'nav.stockOverview', permissions: ['inventory:read'] },
+      { to: '/inventory/movements', labelKey: 'nav.stockMovements', permissions: ['inventory:read'] },
+      {
+        to: '/inventory/products/detail',
+        labelKey: 'nav.productDetails',
+        permissions: ['inventory:read'],
+      },
     ],
   },
   {
     id: 'warehouse',
     labelKey: 'nav.warehouse',
     icon: Warehouse,
+    permissions: ['warehouse:read'],
     children: [
-      { to: '/warehouse/overview', labelKey: 'nav.warehouseOverview' },
-      { to: '/warehouse/locations', labelKey: 'nav.storageLocations' },
-      { to: '/warehouse/occupancy', labelKey: 'nav.locationOccupancy' },
+      {
+        to: '/warehouse/overview',
+        labelKey: 'nav.warehouseOverview',
+        permissions: ['warehouse:read'],
+      },
+      {
+        to: '/warehouse/locations',
+        labelKey: 'nav.storageLocations',
+        permissions: ['warehouse:read'],
+      },
+      {
+        to: '/warehouse/occupancy',
+        labelKey: 'nav.locationOccupancy',
+        permissions: ['warehouse:read'],
+      },
     ],
   },
   {
     id: 'logistics',
     labelKey: 'nav.logistics',
     icon: Truck,
+    permissions: ['logistics:read'],
     children: [
-      { to: '/logistics/shipments', labelKey: 'nav.shipments' },
-      { to: '/logistics/dispatch', labelKey: 'nav.dispatchManagement' },
-      { to: '/logistics/vehicles', labelKey: 'nav.vehicles' },
-      { to: '/logistics/tracking', labelKey: 'nav.liveTracking' },
+      { to: '/logistics/shipments', labelKey: 'nav.shipments', permissions: ['logistics:read'] },
+      {
+        to: '/logistics/dispatch',
+        labelKey: 'nav.dispatchManagement',
+        permissions: ['logistics:write'],
+      },
+      { to: '/logistics/vehicles', labelKey: 'nav.vehicles', permissions: ['logistics:read'] },
+      { to: '/logistics/tracking', labelKey: 'nav.liveTracking', permissions: ['logistics:read'] },
     ],
   },
-  { id: 'alerts', labelKey: 'nav.alerts', to: '/alerts', icon: AlertTriangle },
-  { id: 'reports', labelKey: 'nav.reports', to: '/reports', icon: BarChart3 },
+  {
+    id: 'alerts',
+    labelKey: 'nav.alerts',
+    to: '/alerts',
+    icon: AlertTriangle,
+    permissions: ['alerts:read'],
+  },
+  {
+    id: 'reports',
+    labelKey: 'nav.reports',
+    to: '/reports',
+    icon: BarChart3,
+    permissions: ['reports:read'],
+  },
   {
     id: 'settings',
     labelKey: 'nav.settings',
     icon: Settings,
+    permissions: ['settings:org:write', 'settings:users:read', 'dashboard:read'],
     children: [
-      { to: '/settings/organization', labelKey: 'nav.organizationSettings' },
-      { to: '/settings/users', labelKey: 'nav.userManagement' },
-      { to: '/settings/roles', labelKey: 'nav.rolesAndPermissions' },
-      { to: '/settings/preferences', labelKey: 'nav.applicationPreferences' },
+      {
+        to: '/settings/organization',
+        labelKey: 'nav.organizationSettings',
+        permissions: ['settings:org:write'],
+      },
+      {
+        to: '/settings/users',
+        labelKey: 'nav.userManagement',
+        permissions: ['settings:users:read'],
+      },
+      {
+        to: '/settings/roles',
+        labelKey: 'nav.rolesAndPermissions',
+        permissions: ['settings:users:read'],
+      },
+      {
+        to: '/settings/preferences',
+        labelKey: 'nav.applicationPreferences',
+        permissions: ['dashboard:read'],
+      },
     ],
   },
 ];
@@ -88,6 +150,8 @@ interface RouteHandle {
 
 export function AppLayout() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const { activeOrg, activeRole, profile, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const matches = useMatches();
   const activeHandle = [...matches]
@@ -101,9 +165,21 @@ export function AppLayout() {
     void i18n.changeLanguage(nextLang);
   };
 
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/login', { replace: true });
+  };
+
+  const visibleSections = NAV_SECTIONS.filter((section) => {
+    if (!activeRole) {
+      return true;
+    }
+    return hasAnyPermission(activeRole, section.permissions);
+  });
+
   const renderNavContent = (onNavigate?: () => void) => (
     <nav aria-label={t('app.name')} className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
-      {NAV_SECTIONS.map((section) => {
+      {visibleSections.map((section) => {
         const Icon = section.icon;
         if (section.to) {
           return (
@@ -127,6 +203,15 @@ export function AppLayout() {
           );
         }
 
+        const visibleChildren =
+          section.children?.filter(
+            (child) => !activeRole || hasAnyPermission(activeRole, child.permissions),
+          ) ?? [];
+
+        if (visibleChildren.length === 0) {
+          return null;
+        }
+
         return (
           <div key={section.id} className="space-y-1">
             <div className="flex items-center gap-2 px-3 py-1 text-xs font-semibold tracking-wider text-slate-300 uppercase">
@@ -134,7 +219,7 @@ export function AppLayout() {
               <span>{t(section.labelKey)}</span>
             </div>
             <div className="space-y-0.5 pl-4">
-              {section.children?.map((child) => (
+              {visibleChildren.map((child) => (
                 <NavLink
                   key={child.to}
                   to={child.to}
@@ -160,16 +245,20 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
-      {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col bg-[var(--color-primary)] text-[var(--color-primary-foreground)] lg:flex">
         <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
           <span className="text-sm font-bold tracking-wide">{t('app.name')}</span>
           <StatusBadge status="healthy" label={t('status.healthy')} />
         </div>
+        {activeOrg ? (
+          <div className="border-b border-white/10 px-4 py-2 text-xs text-slate-200">
+            <div className="truncate font-medium text-white">{activeOrg.name}</div>
+            {activeRole ? <div className="text-slate-300">{t(`roles.${activeRole}`)}</div> : null}
+          </div>
+        ) : null}
         {renderNavContent()}
       </aside>
 
-      {/* Mobile sheet drawer */}
       {mobileMenuOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
           <div
@@ -194,7 +283,6 @@ export function AppLayout() {
         </div>
       ) : null}
 
-      {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-between gap-4 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 lg:px-6">
           <div className="flex items-center gap-3">
@@ -246,18 +334,20 @@ export function AppLayout() {
             <NavLink
               to="/settings/preferences"
               aria-label={t('topbar.accountSettings')}
+              title={profile?.email ?? t('topbar.profile')}
               className="rounded-md p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
             >
               <User className="h-4 w-4" aria-hidden="true" />
             </NavLink>
 
-            <NavLink
-              to="/login"
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
               aria-label={t('topbar.logout')}
               className="rounded-md p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
-            </NavLink>
+            </button>
           </div>
         </header>
 
