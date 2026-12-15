@@ -13,7 +13,7 @@
 |-------|-----------------------------------|--------|-----------|
 | 0     | Foundation                        | DONE   | 2026-12-16 |
 | 1     | Auth, RLS & App Shell             | DONE   | 2026-12-16 |
-| 2     | Database & Inventory              | AWAITING_REVIEW | 2026-12-16 |
+| 2     | Database & Inventory              | DONE   | 2026-12-16 |
 | 3     | Logistics & Dispatch              | TODO   |           |
 | 4     | Maps & Live Tracking              | TODO   |           |
 | 5     | Dashboard, Reports & Localization | TODO   |           |

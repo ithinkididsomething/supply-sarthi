@@ -1,61 +1,102 @@
-# SUPPLY SARTHI — Antigravity Agent Pack
+# SUPPLY SARTHI
 
-Autonomous build loop: **plan → build → verify → debug → accept → review → document → push → record → next phase.**
-Includes the blueprint (`docs/BLUEPRINT.md`), the rules (`AGENTS.md`), one prompt per phase (`docs/prompts/`), loop workflows (`.agent/workflows/`) and helper scripts (`scripts/`).
-
-## Setup (one time)
-1. Unzip into an empty project folder (keep the hidden `.agent/` folder).
-2. Install: Node 20+, Docker Desktop (running), Supabase CLI, Git, **GitHub CLI (`gh`)**. On Windows use **Git Bash or WSL** as the agent's shell (the scripts are bash).
-3. **Log in to GitHub once, yourself:** `gh auth login` (HTTPS, grant the `repo` scope). The agent never sees your password; it uses your logged-in `gh`.
-4. Optional: edit `docs/PROGRESS.md` → `REPO_NAME` (default `supply-sarthi`), `REPO_VISIBILITY` (default `public`), `HUMAN_GATES`.
-5. Antigravity settings: allow terminal auto-run (Auto/Turbo) with a DENY list: `rm -rf /`, `rm -rf ~`, `supabase db push`, `supabase link`, `git push --force`, `git push -f`, `gh repo delete`. Put NO production keys in the environment.
-6. Open the Agent Manager, create an agent on the folder, send: `/build-all`
-
-The agent's first act (Phase 0, step 0) is `scripts/repo-init.sh`: it creates a **new public GitHub repo**, pushes the pack + blueprint, and records it. Folder names / `// turbo-all` behaviour can change between Antigravity releases; if `/build-all` doesn't appear, check the app's current Workflows docs.
-
-## The update record (every update is logged)
-All commits go through `scripts/checkpoint.sh`, which: secret-scans → runs `verify.sh` → commits → pushes (never force) → appends an entry to **`docs/UPDATES.md`** → pushes that entry. Each entry has an ID (U-0001…), UTC time, phase, type, summary, commit link, verification result and files changed. It runs after every green slice, every bug fix and every docs update. Each phase ends with `scripts/finish-phase.sh`: merge to `main`, tag `phase-N-done`, and a **GitHub Release** whose notes are that phase's entries. `docs/CHANGELOG.md` is the curated per-phase summary.
-
-## Commands
-- `/build-all` run every remaining phase, stop at human gates or blockers
-- `/next-phase` run one phase (safer the first time)
-- `/debug-loop` fix a red `verify.sh` (max 5 attempts, then `docs/BLOCKERS.md`)
-- `/final-audit` whole-system audit → `docs/FINAL_REPORT.md`
-- Resume after any stop, crash or quota limit: run `/build-all` again (state lives in `docs/PROGRESS.md`).
-- Gates: the agent stops after Phases 2 and 3 (stock + dispatch integrity). Review `docs/evidence/`, then change that phase's status from AWAITING_REVIEW to DONE and re-run `/build-all`. `HUMAN_GATES: []` = fully autonomous.
-- BLOCKED: read `docs/BLOCKERS.md`, decide/fix, set the phase back to IN_PROGRESS, re-run.
-
-## Public-repo safety
-The repo is public, so `scripts/secret-scan.sh` blocks any checkpoint containing key/token/password patterns (it fails closed). Use only local Supabase and fake seed data. `.env` is git-ignored; only `.env.example` is committed. Before the first push, skim `docs/BLUEPRINT.md` and remove anything you don't want public (it names teammate Taha), or set `REPO_VISIBILITY: private`.
-
-## Limits
-- The loop proves what the tests prove. Review plans, the Phase 2/3 SQL functions and the RLS policies yourself.
-- It cannot create your hosted Supabase project, deploy, or provide real GPS hardware; Taha's CV/expiry systems are stood in for by mock clients and a versioned contract.
-- Long runs can hit quotas/context limits, so each phase starts with a context reset from files.
+**SUPPLY SARTHI** is a multi-tenant smart warehouse, inventory, and logistics operations web application built with React, TypeScript, Tailwind CSS, and Supabase (PostgreSQL, Auth, Row Level Security, Realtime, and Edge Functions).
 
 ---
 
-## Running the App Locally (Development)
+## Key Capabilities
+
+- **Multi-Tenant Organization & RBAC**
+  - Organization onboarding and workspace isolation enforced at the PostgreSQL Row Level Security (RLS) layer.
+  - Five role tiers (`admin`, `warehouse_manager`, `inventory_staff`, `logistics_staff`, `viewer`) with server-side permission checks and last-admin protection.
+- **Warehouse & Storage Hierarchy**
+  - Multi-warehouse management with geographic coordinates and hierarchical storage locations (`zone` → `aisle` → `rack` → `shelf` → `bin`) protected against cycles and cross-warehouse links.
+  - Real-time location capacity and utilization views.
+- **Inventory & Immutable Stock Ledger**
+  - Product catalog, SKU/barcode indexing, batch & expiry tracking, and incoming expected receipts.
+  - Transactional stock operations (`receive`, `transfer`, `adjust`, `reverse`) with deterministic row locking (`FOR UPDATE`), `operation_id` idempotency, and an immutable `stock_movements` ledger.
+- **Logistics, Dispatch & Live Tracking**
+  - Vehicle fleet management and shipment lifecycle state machine (`Draft` → `Ready` → `Assigned` → `Dispatched` → `In Transit` → `Delivered` / `Delivery Failed` / `Cancelled`) with stock reservation and dispatch deduction.
+  - Interactive Leaflet fleet tracking with separated current/history location telemetry, freshness indicators (`Live` / `Delayed` / `Stale` / `Offline`), and explicit simulated-GPS labeling.
+- **Localization & Enterprise UI**
+  - English (`en`) and Hindi (`hi`) interface support via `i18next` with zero hardcoded UI strings.
+  - Reusable server-paginated `DataTable`, semantic status badges, and scoped error handling.
+
+---
+
+## Tech Stack
+
+- **Frontend:** React 19, TypeScript (`strict`, `noUncheckedIndexedAccess`), Vite, Tailwind CSS v4, TanStack Query, React Router, `i18next`, Leaflet / `react-leaflet`, Recharts, Lucide Icons
+- **Backend & Database:** Supabase (PostgreSQL, Auth, Realtime, Storage, Edge Functions, RLS)
+- **Testing & Quality:** Vitest, Testing Library, `pgTAP` (`supabase test db`), Playwright, ESLint (`react/jsx-no-literals`), Prettier
+
+---
+
+## Local Development
 
 ### Prerequisites
-- Node.js 20+
-- Docker Desktop (running)
-- Supabase CLI
 
-### Commands
+- **Node.js** 20+
+- **Docker Desktop** (running)
+- **Supabase CLI**
+
+### Setup & Run
+
 ```bash
 # 1. Install dependencies
 npm install
 
-# 2. Start local Supabase (Postgres, Auth, Realtime, Storage)
+# 2. Start the local Supabase stack (Postgres, Auth, Realtime, Storage)
 npm run db:start
 
-# 3. Copy .env.example to .env and paste the local anon key printed by `supabase status`
+# 3. Configure local environment variables
 cp .env.example .env
+# Copy the local ANON_KEY printed by `supabase status` into .env
 
-# 4. Run frontend dev server
+# 4. Start the Vite development server
 npm run dev
-
-# 5. Run full quality gate (typecheck, lint, unit tests, build, DB reset/tests, secret scan)
-bash scripts/verify.sh
 ```
+
+### Local Demo Accounts (`supabase/seed.sql`)
+
+All local seed accounts use password `DemoPass123!` (local Docker development only):
+
+| Email | Organization | Role |
+|---|---|---|
+| `admin@alpha.local` | Supply Sarthi Alpha | `admin` |
+| `manager@alpha.local` | Supply Sarthi Alpha | `warehouse_manager` |
+| `inventory@alpha.local` | Supply Sarthi Alpha | `inventory_staff` |
+| `logistics@alpha.local` | Supply Sarthi Alpha | `logistics_staff` |
+| `viewer@alpha.local` | Supply Sarthi Alpha | `viewer` |
+| `admin@beta.local` | Supply Sarthi Beta | `admin` |
+
+---
+
+## Verification & Scripts
+
+```bash
+npm run typecheck    # TypeScript strict check
+npm run lint         # ESLint (including react/jsx-no-literals)
+npm run test         # Vitest unit & component tests
+npm run build        # Production build
+npm run db:reset     # Reset local DB, apply migrations & seed.sql
+npm run test:db      # Run pgTAP database & RLS tests
+npm run db:types     # Regenerate TypeScript types from local Postgres
+
+# Full quality gate (typecheck, lint, unit tests, build, DB reset, pgTAP, RLS audit, secret scan)
+VERIFY_REQUIRE_DB=1 bash scripts/verify.sh
+```
+
+---
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
+- [API Contracts](docs/API_CONTRACTS.md)
+- [Authentication & Security](docs/AUTHENTICATION_AND_SECURITY.md)
+- [Tracking Architecture](docs/TRACKING_ARCHITECTURE.md)
+- [Integration Contracts](docs/INTEGRATION_CONTRACTS.md)
+- [Testing Strategy](docs/TESTING.md)
+- [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
+- [Changelog](docs/CHANGELOG.md)
