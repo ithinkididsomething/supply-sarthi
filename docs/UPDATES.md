@@ -36,3 +36,76 @@ A	scripts/repo-init.sh
 A	scripts/secret-scan.sh
 A	scripts/verify.sh
 ```
+
+## U-0002 · 2026-12-15 20:25 UTC · Phase 0 · feat(foundation)
+- **Summary:** Phase 0 slices 1-3: Vite + React 19 + TS 5.9 + Tailwind v4 + i18next + TanStack Query + AppLayout/AuthLayout + smoke tests
+- **Commit:** [`036982c`](https://github.com/ithinkididsomething/supply-sarthi/commit/036982c) on `phase-0`
+- **Verification:** GREEN
+- **Change size:** 56 files changed, 8174 insertions(+), 1 deletion(-)
+- **Files:**
+```
+A	.env.example
+A	.prettierrc
+A	docs/DECISIONS.md
+M	docs/PROGRESS.md
+A	docs/plans/phase-0.md
+A	eslint.config.js
+A	index.html
+A	package-lock.json
+A	package.json
+A	src/app/App.tsx
+A	src/app/layouts/AppLayout.test.tsx
+A	src/app/layouts/AppLayout.tsx
+A	src/app/layouts/AuthLayout.tsx
+A	src/app/providers.tsx
+A	src/app/router.tsx
+A	src/components/charts/.gitkeep
+A	src/components/feedback/ErrorBoundary.tsx
+A	src/components/feedback/StatusBadge.test.tsx
+A	src/components/feedback/StatusBadge.tsx
+A	src/components/forms/.gitkeep
+A	src/components/maps/.gitkeep
+A	src/components/navigation/.gitkeep
+A	src/components/tables/.gitkeep
+A	src/components/ui/.gitkeep
+A	src/features/alerts/.gitkeep
+… and 31 more
+```
+
+## U-0003 · 2026-12-15 21:02 UTC · Phase 0 · chore(supabase-ci-docs)
+- **Summary:** Phase 0 slices 4-5: supabase init/config.toml, CI workflow, and Blueprint §21 documentation
+- **Commit:** [`7bcfc69`](https://github.com/ithinkididsomething/supply-sarthi/commit/7bcfc69) on `phase-0`
+- **Verification:** GREEN
+- **Change size:** 17 files changed, 689 insertions(+)
+- **Files:**
+```
+A	.github/workflows/ci.yml
+M	README.md
+A	docs/API_CONTRACTS.md
+A	docs/ARCHITECTURE.md
+A	docs/AUTHENTICATION_AND_SECURITY.md
+A	docs/CHANGELOG.md
+A	docs/DATABASE_SCHEMA.md
+A	docs/IMPLEMENTATION_PLAN.md
+A	docs/INTEGRATION_CONTRACTS.md
+A	docs/TESTING.md
+A	docs/TRACKING_ARCHITECTURE.md
+A	supabase/.gitignore
+A	supabase/README.md
+A	supabase/config.jsonc
+A	supabase/migrations/.gitkeep
+A	supabase/seed.sql
+A	supabase/tests/.gitkeep
+```
+
+## U-0004 · 2026-12-15 21:04 UTC · Phase 0 · docs(evidence)
+- **Summary:** Phase 0 evidence, hostile review, and config.jsonc decision
+- **Commit:** [`07882c6`](https://github.com/ithinkididsomething/supply-sarthi/commit/07882c6) on `phase-0`
+- **Verification:** skipped (docs-only change)
+- **Change size:** 3 files changed, 53 insertions(+)
+- **Files:**
+```
+M	docs/DECISIONS.md
+A	docs/evidence/phase-0-review.md
+A	docs/evidence/phase-0.md
+```

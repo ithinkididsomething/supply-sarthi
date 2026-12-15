@@ -32,3 +32,30 @@ The repo is public, so `scripts/secret-scan.sh` blocks any checkpoint containing
 - The loop proves what the tests prove. Review plans, the Phase 2/3 SQL functions and the RLS policies yourself.
 - It cannot create your hosted Supabase project, deploy, or provide real GPS hardware; Taha's CV/expiry systems are stood in for by mock clients and a versioned contract.
 - Long runs can hit quotas/context limits, so each phase starts with a context reset from files.
+
+---
+
+## Running the App Locally (Development)
+
+### Prerequisites
+- Node.js 20+
+- Docker Desktop (running)
+- Supabase CLI
+
+### Commands
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Start local Supabase (Postgres, Auth, Realtime, Storage)
+npm run db:start
+
+# 3. Copy .env.example to .env and paste the local anon key printed by `supabase status`
+cp .env.example .env
+
+# 4. Run frontend dev server
+npm run dev
+
+# 5. Run full quality gate (typecheck, lint, unit tests, build, DB reset/tests, secret scan)
+bash scripts/verify.sh
+```

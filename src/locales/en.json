@@ -1,0 +1,58 @@
+{
+  "app": {
+    "name": "SUPPLY SARTHI",
+    "tagline": "Smart Warehouse & Inventory Management"
+  },
+  "nav": {
+    "overview": "Overview",
+    "inventory": "Inventory",
+    "allProducts": "All Products",
+    "stockOverview": "Stock Overview",
+    "stockMovements": "Stock Movements",
+    "productDetails": "Product Details",
+    "warehouse": "Warehouse",
+    "warehouseOverview": "Warehouse Overview",
+    "storageLocations": "Storage Locations",
+    "locationOccupancy": "Location Occupancy",
+    "logistics": "Logistics",
+    "shipments": "Shipments",
+    "dispatchManagement": "Dispatch Management",
+    "vehicles": "Vehicles",
+    "liveTracking": "Live Tracking",
+    "alerts": "Alerts",
+    "reports": "Reports",
+    "settings": "Settings",
+    "organizationSettings": "Organization Settings",
+    "userManagement": "User Management",
+    "rolesAndPermissions": "Roles and Permissions",
+    "applicationPreferences": "Application Preferences",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu"
+  },
+  "topbar": {
+    "searchPlaceholder": "Search products, shipments, vehicles...",
+    "notifications": "Notifications",
+    "profile": "User Profile",
+    "accountSettings": "Account Settings",
+    "logout": "Log out",
+    "language": "Language"
+  },
+  "status": {
+    "healthy": "Healthy",
+    "pending": "Pending",
+    "critical": "Critical",
+    "inactive": "Inactive"
+  },
+  "pages": {
+    "comingSoon": "Module ready for implementation in upcoming phase.",
+    "authTitle": "Sign in to SUPPLY SARTHI",
+    "authSubtitle": "Warehouse, inventory, and fleet operations portal"
+  },
+  "actions": {
+    "reload": "Reload page"
+  },
+  "errors": {
+    "boundaryTitle": "Something went wrong",
+    "boundaryDescription": "An unexpected error occurred in the interface. Reload to continue."
+  }
+}

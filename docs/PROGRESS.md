@@ -11,7 +11,7 @@
 ## Phases
 | Phase | Name                              | Status | Completed |
 |-------|-----------------------------------|--------|-----------|
-| 0     | Foundation                        | TODO   |           |
+| 0     | Foundation                        | IN_PROGRESS |           |
 | 1     | Auth, RLS & App Shell             | TODO   |           |
 | 2     | Database & Inventory              | TODO   |           |
 | 3     | Logistics & Dispatch              | TODO   |           |
