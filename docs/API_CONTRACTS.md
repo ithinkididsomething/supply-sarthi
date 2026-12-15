@@ -28,3 +28,12 @@
 - `ingest_location_event(p_vehicle_id, p_latitude, p_longitude, p_recorded_at, p_source, p_event_identifier, p_shipment_id?, p_accuracy?, p_device_token_hash?)` → atomic history append + monotonic current-location update
 - `purge_tracking_events(p_older_than_days)` → retention cleanup
 - Edge Function `POST /functions/v1/ingest-location` → device token or JWT auth, payload validation, per-vehicle rate limit (30/min)
+
+## Phase 5 Analytics & Search RPCs
+- `dashboard_kpis(p_org_id, p_warehouse_id?)`
+- `stock_by_warehouse(p_org_id)`
+- `movement_trend(p_org_id, p_days)`
+- `shipment_status_counts(p_org_id)`
+- `low_stock(p_org_id, p_limit)`
+- `alerts_feed(p_org_id, p_limit)`
+- `global_search(p_org_id, p_query, p_limit)`

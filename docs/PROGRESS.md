@@ -16,7 +16,7 @@
 | 2     | Database & Inventory              | DONE   | 2026-12-16 |
 | 3     | Logistics & Dispatch              | DONE   | 2026-12-16 |
 | 4     | Maps & Live Tracking              | DONE   | 2026-12-16 |
-| 5     | Dashboard, Reports & Localization | TODO   |           |
+| 5     | Dashboard, Reports & Localization | IN_PROGRESS |           |
 | 6     | Integration & Hardening           | TODO   |           |
 
 Status values: TODO | IN_PROGRESS | DONE | BLOCKED | AWAITING_REVIEW

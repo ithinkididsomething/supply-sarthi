@@ -8,12 +8,15 @@ import { UnauthorizedPage } from '@/app/auth/UnauthorizedPage';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { ProtectedRoute, RoleGuard } from '@/app/RouteGuards';
+import { AlertsPage } from '@/features/alerts/AlertsPage';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { StockOverviewPage } from '@/features/inventory/StockOverviewPage';
 import { LocationOccupancyPage } from '@/features/locations/LocationOccupancyPage';
 import { LocationsPage } from '@/features/locations/LocationsPage';
 import { StockMovementsPage } from '@/features/movements/StockMovementsPage';
 import { ProductDetailPage } from '@/features/products/ProductDetailPage';
 import { ProductsPage } from '@/features/products/ProductsPage';
+import { ReportsPage } from '@/features/reports/ReportsPage';
 import { OrganizationSettingsPage } from '@/features/settings/OrganizationSettingsPage';
 import { UserManagementPage } from '@/features/settings/UserManagementPage';
 import { ShipmentDetailPage } from '@/features/shipments/ShipmentDetailPage';
@@ -52,7 +55,7 @@ const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <ModulePlaceholder titleKey="nav.overview" />,
+            element: <DashboardPage />,
             handle: { titleKey: 'nav.overview' },
           },
           {
@@ -176,7 +179,7 @@ const router = createBrowserRouter([
             path: 'alerts',
             element: (
               <RoleGuard permissions={['alerts:read']}>
-                <ModulePlaceholder titleKey="nav.alerts" />
+                <AlertsPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.alerts' },
@@ -185,7 +188,7 @@ const router = createBrowserRouter([
             path: 'reports',
             element: (
               <RoleGuard permissions={['reports:read']}>
-                <ModulePlaceholder titleKey="nav.reports" />
+                <ReportsPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.reports' },
