@@ -71,3 +71,29 @@ A	src/components/ui/.gitkeep
 A	src/features/alerts/.gitkeep
 … and 31 more
 ```
+
+## U-0003 · 2026-12-15 21:02 UTC · Phase 0 · chore(supabase-ci-docs)
+- **Summary:** Phase 0 slices 4-5: supabase init/config.toml, CI workflow, and Blueprint §21 documentation
+- **Commit:** [`7bcfc69`](https://github.com/ithinkididsomething/supply-sarthi/commit/7bcfc69) on `phase-0`
+- **Verification:** GREEN
+- **Change size:** 17 files changed, 689 insertions(+)
+- **Files:**
+```
+A	.github/workflows/ci.yml
+M	README.md
+A	docs/API_CONTRACTS.md
+A	docs/ARCHITECTURE.md
+A	docs/AUTHENTICATION_AND_SECURITY.md
+A	docs/CHANGELOG.md
+A	docs/DATABASE_SCHEMA.md
+A	docs/IMPLEMENTATION_PLAN.md
+A	docs/INTEGRATION_CONTRACTS.md
+A	docs/TESTING.md
+A	docs/TRACKING_ARCHITECTURE.md
+A	supabase/.gitignore
+A	supabase/README.md
+A	supabase/config.jsonc
+A	supabase/migrations/.gitkeep
+A	supabase/seed.sql
+A	supabase/tests/.gitkeep
+```
