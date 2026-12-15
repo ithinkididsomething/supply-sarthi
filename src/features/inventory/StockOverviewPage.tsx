@@ -1,0 +1,368 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type FormEvent, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/app/AuthProvider';
+import { FormField } from '@/components/forms/FormField';
+import { PageHeader } from '@/components/navigation/PageHeader';
+import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
+import { mapAppError } from '@/lib/errors';
+import { hasPermission } from '@/lib/permissions';
+import {
+  generateOperationId,
+  validateNonZeroDelta,
+  validatePositiveQty,
+  validateReason,
+} from '@/lib/validation/inventory';
+import {
+  adjustStock,
+  fetchBatches,
+  fetchInventoryOverview,
+  fetchProducts,
+  inventoryKeys,
+  type InventoryOverviewRow,
+  receiveStock,
+  transferStock,
+} from '@/services/inventory.service';
+import { fetchLocations, warehouseKeys } from '@/services/warehouse.service';
+
+type ActiveAction = 'receive' | 'transfer' | 'adjust' | null;
+
+export function StockOverviewPage() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const { activeOrg, activeRole } = useAuth();
+  const orgId = activeOrg?.id ?? '';
+  const canWrite = hasPermission(activeRole, 'inventory:write');
+  const canAdjust = activeRole === 'admin' || activeRole === 'warehouse_manager';
+
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [action, setAction] = useState<ActiveAction>(null);
+  const operationIdRef = useRef<string>(generateOperationId());
+
+  const [productId, setProductId] = useState('');
+  const [batchId, setBatchId] = useState('');
+  const [locationId, setLocationId] = useState('');
+  const [destLocationId, setDestLocationId] = useState('');
+  const [qty, setQty] = useState('');
+  const [reason, setReason] = useState('');
+  const [formErrorKey, setFormErrorKey] = useState<string | null>(null);
+
+  const overviewQuery = useQuery({
+    queryKey: inventoryKeys.overview(orgId, page, search),
+    queryFn: () => fetchInventoryOverview(orgId, page, 20, search),
+    enabled: Boolean(orgId),
+  });
+
+  const productsQuery = useQuery({
+    queryKey: inventoryKeys.products(orgId, 1, ''),
+    queryFn: () => fetchProducts(orgId, 1, 100),
+    enabled: Boolean(orgId && action),
+  });
+
+  const batchesQuery = useQuery({
+    queryKey: inventoryKeys.batches(orgId, productId || undefined),
+    queryFn: () => fetchBatches(orgId, productId || undefined),
+    enabled: Boolean(orgId && action),
+  });
+
+  const locationsQuery = useQuery({
+    queryKey: warehouseKeys.locations(orgId),
+    queryFn: () => fetchLocations(orgId),
+    enabled: Boolean(orgId && action),
+  });
+
+  const openAction = (next: ActiveAction) => {
+    operationIdRef.current = generateOperationId();
+    setFormErrorKey(null);
+    setAction(next);
+  };
+
+  const invalidateInventory = () => {
+    void queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
+    void queryClient.invalidateQueries({ queryKey: warehouseKeys.all });
+  };
+
+  const receiveMutation = useMutation({
+    mutationFn: () =>
+      receiveStock({
+        productId: productId || productsQuery.data?.rows[0]?.id || '',
+        batchId: batchId || batchesQuery.data?.[0]?.id || '',
+        locationId: locationId || locationsQuery.data?.[0]?.id || '',
+        quantity: Number(qty),
+        operationId: operationIdRef.current,
+        reason,
+      }),
+    onSuccess: () => {
+      setAction(null);
+      setQty('');
+      setReason('');
+      invalidateInventory();
+    },
+    onError: (err) => setFormErrorKey(mapAppError(err).messageKey),
+  });
+
+  const transferMutation = useMutation({
+    mutationFn: () =>
+      transferStock({
+        sourceLocationId: locationId || locationsQuery.data?.[0]?.id || '',
+        destinationLocationId: destLocationId || locationsQuery.data?.[1]?.id || '',
+        batchId: batchId || batchesQuery.data?.[0]?.id || '',
+        quantity: Number(qty),
+        operationId: operationIdRef.current,
+        reason,
+      }),
+    onSuccess: () => {
+      setAction(null);
+      setQty('');
+      setReason('');
+      invalidateInventory();
+    },
+    onError: (err) => setFormErrorKey(mapAppError(err).messageKey),
+  });
+
+  const adjustMutation = useMutation({
+    mutationFn: () =>
+      adjustStock({
+        locationId: locationId || locationsQuery.data?.[0]?.id || '',
+        batchId: batchId || batchesQuery.data?.[0]?.id || '',
+        delta: Number(qty),
+        operationId: operationIdRef.current,
+        reason: reason.trim(),
+      }),
+    onSuccess: () => {
+      setAction(null);
+      setQty('');
+      setReason('');
+      invalidateInventory();
+    },
+    onError: (err) => setFormErrorKey(mapAppError(err).messageKey),
+  });
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setFormErrorKey(null);
+    const num = Number(qty);
+    if (action === 'adjust') {
+      const err = validateNonZeroDelta(num) ?? validateReason(reason);
+      if (err) {
+        setFormErrorKey(err);
+        return;
+      }
+      adjustMutation.mutate();
+      return;
+    }
+
+    const err = validatePositiveQty(num);
+    if (err) {
+      setFormErrorKey(err);
+      return;
+    }
+    if (action === 'receive') {
+      receiveMutation.mutate();
+    } else if (action === 'transfer') {
+      transferMutation.mutate();
+    }
+  };
+
+  const columns: DataTableColumn<InventoryOverviewRow>[] = [
+    { key: 'sku', header: t('inventory.sku'), render: (r) => r.sku },
+    { key: 'product', header: t('inventory.name'), render: (r) => r.product_name },
+    { key: 'warehouse', header: t('inventory.warehouse'), render: (r) => r.warehouse_name },
+    { key: 'location', header: t('inventory.location'), render: (r) => r.location_code },
+    { key: 'batch', header: t('inventory.batchNumber'), render: (r) => r.batch_number },
+    { key: 'onHand', header: t('inventory.onHand'), render: (r) => String(r.quantity_on_hand) },
+    { key: 'reserved', header: t('inventory.reserved'), render: (r) => String(r.quantity_reserved) },
+    {
+      key: 'available',
+      header: t('inventory.available'),
+      render: (r) => String(r.quantity_available),
+    },
+    { key: 'incoming', header: t('inventory.incoming'), render: (r) => String(r.quantity_incoming) },
+  ];
+
+  const formatProductOption = (sku: string, name: string) => `${sku} - ${name}`;
+  const formatLocationOption = (locCode: string, locName: string) => `${locCode} (${locName})`;
+
+  return (
+    <div>
+      <PageHeader
+        title={t('inventory.stockTitle')}
+        description={t('inventory.stockDescription')}
+        actions={
+          canWrite ? (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => openAction('receive')}
+                className="rounded-md bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white"
+              >
+                {t('inventory.receiveStock')}
+              </button>
+              <button
+                type="button"
+                onClick={() => openAction('transfer')}
+                className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium"
+              >
+                {t('inventory.transferStock')}
+              </button>
+              {canAdjust ? (
+                <button
+                  type="button"
+                  onClick={() => openAction('adjust')}
+                  className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium"
+                >
+                  {t('inventory.adjustStock')}
+                </button>
+              ) : null}
+            </div>
+          ) : null
+        }
+      />
+
+      {action ? (
+        <form
+          onSubmit={handleSubmit}
+          className="mb-6 grid gap-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:grid-cols-3"
+        >
+          {formErrorKey ? (
+            <div role="alert" className="text-sm text-[var(--color-critical)] sm:col-span-3">
+              {t(formErrorKey)}
+            </div>
+          ) : null}
+
+          {action === 'receive' ? (
+            <FormField id="op-prod" label={t('inventory.name')} required>
+              <select
+                id="op-prod"
+                value={productId || productsQuery.data?.rows[0]?.id || ''}
+                onChange={(e) => setProductId(e.target.value)}
+                className="h-9 w-full rounded-md border border-[var(--color-border)] px-2.5 text-sm"
+              >
+                {(productsQuery.data?.rows ?? []).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {formatProductOption(p.sku, p.name)}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          ) : null}
+
+          <FormField id="op-batch" label={t('inventory.batch')} required>
+            <select
+              id="op-batch"
+              value={batchId || batchesQuery.data?.[0]?.id || ''}
+              onChange={(e) => setBatchId(e.target.value)}
+              className="h-9 w-full rounded-md border border-[var(--color-border)] px-2.5 text-sm"
+            >
+              {(batchesQuery.data ?? []).map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.batch_number}
+                </option>
+              ))}
+            </select>
+          </FormField>
+
+          <FormField
+            id="op-loc"
+            label={action === 'transfer' ? t('inventory.sourceLocation') : t('inventory.location')}
+            required
+          >
+            <select
+              id="op-loc"
+              value={locationId || locationsQuery.data?.[0]?.id || ''}
+              onChange={(e) => setLocationId(e.target.value)}
+              className="h-9 w-full rounded-md border border-[var(--color-border)] px-2.5 text-sm"
+            >
+              {(locationsQuery.data ?? []).map((l) => (
+                <option key={l.id} value={l.id}>
+                  {formatLocationOption(l.location_code, l.location_name)}
+                </option>
+              ))}
+            </select>
+          </FormField>
+
+          {action === 'transfer' ? (
+            <FormField id="op-dest" label={t('inventory.destinationLocation')} required>
+              <select
+                id="op-dest"
+                value={destLocationId || locationsQuery.data?.[1]?.id || ''}
+                onChange={(e) => setDestLocationId(e.target.value)}
+                className="h-9 w-full rounded-md border border-[var(--color-border)] px-2.5 text-sm"
+              >
+                {(locationsQuery.data ?? []).map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {formatLocationOption(l.location_code, l.location_name)}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          ) : null}
+
+          <FormField
+            id="op-qty"
+            label={action === 'adjust' ? t('inventory.delta') : t('inventory.quantity')}
+            required
+          >
+            <input
+              id="op-qty"
+              type="number"
+              step="any"
+              required
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+              className="h-9 w-full rounded-md border border-[var(--color-border)] px-2.5 text-sm"
+            />
+          </FormField>
+
+          <FormField id="op-reason" label={t('inventory.reason')} required={action === 'adjust'}>
+            <input
+              id="op-reason"
+              required={action === 'adjust'}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              className="h-9 w-full rounded-md border border-[var(--color-border)] px-2.5 text-sm"
+            />
+          </FormField>
+
+          <div className="flex justify-end gap-2 sm:col-span-3">
+            <button
+              type="button"
+              onClick={() => setAction(null)}
+              className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm"
+            >
+              {t('actions.cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={
+                receiveMutation.isPending || transferMutation.isPending || adjustMutation.isPending
+              }
+              className="rounded-md bg-[var(--color-primary)] px-3.5 py-1.5 text-sm font-medium text-white"
+            >
+              {t('actions.confirm')}
+            </button>
+          </div>
+        </form>
+      ) : null}
+
+      <DataTable
+        rows={overviewQuery.data?.rows ?? []}
+        columns={columns}
+        getRowId={(r) => `${r.location_id}-${r.batch_id}`}
+        isLoading={overviewQuery.isLoading}
+        errorMessage={overviewQuery.error ? t(mapAppError(overviewQuery.error).messageKey) : undefined}
+        onRetry={() => void overviewQuery.refetch()}
+        searchValue={search}
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
+        page={page}
+        pageSize={20}
+        totalCount={overviewQuery.data?.total ?? 0}
+        onPageChange={setPage}
+      />
+    </div>
+  );
+}

@@ -1,12 +1,19 @@
 # SUPPLY SARTHI — Database Schema
 
-> Status: Phase 0 (Skeleton — no business tables created yet).
-> Schema changes are applied exclusively via versioned SQL migrations in `supabase/migrations/`.
+> Maintained via versioned migrations in `supabase/migrations/`. All `public` tables have RLS enabled (`scripts/audit-rls.sql`).
 
-## Planned Domains
-- **Phase 1**: `organizations`, `profiles`, `organization_members`, `roles` / `permissions`, `audit_logs`
-- **Phase 2**: `products`, `warehouses`, `storage_locations`, `stock_balances`, `stock_movements`
-- **Phase 3**: `vehicles`, `shipments`, `shipment_items`, `shipment_events`
-- **Phase 4**: `vehicle_current_locations`, `vehicle_location_history`
-- **Phase 5**: Dashboard KPI views & reporting RPCs
-- **Phase 6**: `cv_detection_events`, `alerts`
+## Phase 1 — Auth & Organizations (`20261216000001_phase1_auth_rls.sql`)
+- `organizations` (`id`, `name`, `organization_code UNIQUE`, `created_at`, `updated_at`)
+- `profiles` (`id`, `auth_user_id UNIQUE -> auth.users`, `full_name`, `email`, `phone`, `created_at`, `updated_at`)
+- `memberships` (`id`, `organization_id -> organizations`, `user_id -> profiles`, `role app_role`, `status membership_status`, `UNIQUE (organization_id, user_id)`) — indexes on `organization_id`, `user_id`
+- `audit_logs` (`id`, `organization_id`, `user_id`, `action`, `entity_type`, `entity_id`, `details jsonb`, `created_at`) — index `(organization_id, created_at DESC)`
+
+## Phase 2 — Inventory & Warehouses (`20261216000002_phase2_inventory.sql`)
+- `warehouses` (`id`, `organization_id`, `name`, `warehouse_code`, `address`, `latitude`, `longitude`, `status`, `UNIQUE (organization_id, warehouse_code)`) — index `(organization_id)`
+- `locations` (`id`, `organization_id`, `warehouse_id`, `parent_location_id`, `location_code`, `location_name`, `location_type`, `capacity >= 0`, `status`, `UNIQUE (warehouse_id, location_code)`) — trigger prevents cross-warehouse parents & cycles; indexes `(organization_id)`, `(warehouse_id, location_code)`, `(parent_location_id)`
+- `products` (`id`, `organization_id`, `sku`, `name`, `category`, `description`, `unit_of_measurement`, `barcode`, `image_url`, `reorder_level >= 0`, `is_active`, `UNIQUE (organization_id, sku)`) — indexes `(organization_id, sku)` for SKU lookup, partial `(organization_id, barcode)` for barcode scan
+- `batches` (`id`, `organization_id`, `product_id`, `batch_number`, `manufacturing_date`, `expiry_date`, `UNIQUE (product_id, batch_number)`, `CHECK expiry_date >= manufacturing_date`) — indexes `(organization_id, batch_number)`, `(product_id)`
+- `stock_balances` (`id`, `organization_id`, `warehouse_id`, `location_id`, `product_id`, `batch_id`, `quantity_on_hand >= 0`, `quantity_reserved >= 0`, `CHECK reserved <= on_hand`, `UNIQUE (location_id, batch_id)`) — direct client writes revoked; indexes `(organization_id, product_id)`, `(warehouse_id, location_id)`
+- `stock_movements` (`id`, `organization_id`, `operation_id`, `product_id`, `batch_id`, `quantity <> 0`, `movement_type`, `source_location_id`, `destination_location_id`, `reference_type`, `reference_id`, `reversed_movement_id`, `performed_by`, `reason`, `created_at`, `UNIQUE (organization_id, operation_id)`) — immutable via `BEFORE UPDATE OR DELETE` trigger; per-type location CHECKs; indexes `(organization_id, created_at DESC)`, `(product_id, created_at DESC)`, partial `(reversed_movement_id)`
+- `expected_receipts` (`id`, `organization_id`, `warehouse_id`, `product_id`, `batch_id`, `quantity > 0`, `status`, `expected_at`) — index `(organization_id, status)`
+- Views (`security_invoker = true`): `inventory_overview`, `location_occupancy`

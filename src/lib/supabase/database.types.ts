@@ -8,6 +8,18 @@ export type AppRole =
   | 'viewer';
 
 export type MembershipStatus = 'active' | 'invited' | 'disabled';
+export type WarehouseStatus = 'active' | 'inactive';
+export type LocationType = 'zone' | 'aisle' | 'rack' | 'shelf' | 'bin';
+export type LocationStatus = 'active' | 'inactive' | 'full';
+export type MovementType =
+  | 'receipt'
+  | 'putaway'
+  | 'transfer'
+  | 'dispatch'
+  | 'return'
+  | 'adjustment'
+  | 'damage'
+  | 'correction';
 
 export interface Database {
   public: {
@@ -94,22 +106,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [
-          {
-            foreignKeyName: 'memberships_organization_id_fkey';
-            columns: ['organization_id'];
-            isOneToOne: false;
-            referencedRelation: 'organizations';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'memberships_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
+        Relationships: [];
       };
       audit_logs: {
         Row: {
@@ -144,8 +141,250 @@ export interface Database {
         };
         Relationships: [];
       };
+      warehouses: {
+        Row: {
+          id: string;
+          organization_id: string;
+          name: string;
+          warehouse_code: string;
+          address: string;
+          latitude: number | null;
+          longitude: number | null;
+          status: WarehouseStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          name: string;
+          warehouse_code: string;
+          address?: string;
+          latitude?: number | null;
+          longitude?: number | null;
+          status?: WarehouseStatus;
+        };
+        Update: {
+          name?: string;
+          warehouse_code?: string;
+          address?: string;
+          latitude?: number | null;
+          longitude?: number | null;
+          status?: WarehouseStatus;
+        };
+        Relationships: [];
+      };
+      locations: {
+        Row: {
+          id: string;
+          organization_id: string;
+          warehouse_id: string;
+          parent_location_id: string | null;
+          location_code: string;
+          location_name: string;
+          location_type: LocationType;
+          capacity: number | null;
+          status: LocationStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          warehouse_id: string;
+          parent_location_id?: string | null;
+          location_code: string;
+          location_name: string;
+          location_type?: LocationType;
+          capacity?: number | null;
+          status?: LocationStatus;
+        };
+        Update: {
+          parent_location_id?: string | null;
+          location_code?: string;
+          location_name?: string;
+          location_type?: LocationType;
+          capacity?: number | null;
+          status?: LocationStatus;
+        };
+        Relationships: [];
+      };
+      products: {
+        Row: {
+          id: string;
+          organization_id: string;
+          sku: string;
+          name: string;
+          category: string;
+          description: string;
+          unit_of_measurement: string;
+          barcode: string | null;
+          image_url: string | null;
+          reorder_level: number | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          sku: string;
+          name: string;
+          category?: string;
+          description?: string;
+          unit_of_measurement?: string;
+          barcode?: string | null;
+          image_url?: string | null;
+          reorder_level?: number | null;
+          is_active?: boolean;
+        };
+        Update: {
+          sku?: string;
+          name?: string;
+          category?: string;
+          description?: string;
+          unit_of_measurement?: string;
+          barcode?: string | null;
+          image_url?: string | null;
+          reorder_level?: number | null;
+          is_active?: boolean;
+        };
+        Relationships: [];
+      };
+      batches: {
+        Row: {
+          id: string;
+          organization_id: string;
+          product_id: string;
+          batch_number: string;
+          manufacturing_date: string | null;
+          expiry_date: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          product_id: string;
+          batch_number: string;
+          manufacturing_date?: string | null;
+          expiry_date?: string | null;
+        };
+        Update: {
+          batch_number?: string;
+          manufacturing_date?: string | null;
+          expiry_date?: string | null;
+        };
+        Relationships: [];
+      };
+      stock_balances: {
+        Row: {
+          id: string;
+          organization_id: string;
+          warehouse_id: string;
+          location_id: string;
+          product_id: string;
+          batch_id: string;
+          quantity_on_hand: number;
+          quantity_reserved: number;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      stock_movements: {
+        Row: {
+          id: string;
+          organization_id: string;
+          operation_id: string;
+          product_id: string;
+          batch_id: string;
+          quantity: number;
+          movement_type: MovementType;
+          source_location_id: string | null;
+          destination_location_id: string | null;
+          reference_type: string | null;
+          reference_id: string | null;
+          reversed_movement_id: string | null;
+          performed_by: string | null;
+          reason: string;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      expected_receipts: {
+        Row: {
+          id: string;
+          organization_id: string;
+          warehouse_id: string;
+          product_id: string;
+          batch_id: string | null;
+          quantity: number;
+          status: 'expected' | 'received' | 'cancelled';
+          expected_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          warehouse_id: string;
+          product_id: string;
+          batch_id?: string | null;
+          quantity: number;
+          status?: 'expected' | 'received' | 'cancelled';
+          expected_at?: string | null;
+        };
+        Update: {
+          status?: 'expected' | 'received' | 'cancelled';
+          quantity?: number;
+          expected_at?: string | null;
+        };
+        Relationships: [];
+      };
     };
-    Views: Record<string, never>;
+    Views: {
+      inventory_overview: {
+        Row: {
+          organization_id: string;
+          warehouse_id: string;
+          warehouse_name: string;
+          location_id: string;
+          location_code: string;
+          product_id: string;
+          sku: string;
+          product_name: string;
+          reorder_level: number | null;
+          batch_id: string;
+          batch_number: string;
+          expiry_date: string | null;
+          quantity_on_hand: number;
+          quantity_reserved: number;
+          quantity_available: number;
+          quantity_incoming: number;
+        };
+        Relationships: [];
+      };
+      location_occupancy: {
+        Row: {
+          location_id: string;
+          organization_id: string;
+          warehouse_id: string;
+          warehouse_name: string;
+          location_code: string;
+          location_name: string;
+          location_type: LocationType;
+          capacity: number | null;
+          status: LocationStatus;
+          total_on_hand: number;
+          occupancy_pct: number | null;
+        };
+        Relationships: [];
+      };
+    };
     Functions: {
       create_organization: {
         Args: { p_name: string; p_code?: string | null };
@@ -173,10 +412,84 @@ export interface Database {
         };
         Returns: string;
       };
+      receive_stock: {
+        Args: {
+          p_product_id: string;
+          p_batch_id: string;
+          p_location_id: string;
+          p_quantity: number;
+          p_operation_id: string;
+          p_reason?: string;
+          p_reference_type?: string | null;
+          p_reference_id?: string | null;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      transfer_stock: {
+        Args: {
+          p_source_location_id: string;
+          p_destination_location_id: string;
+          p_batch_id: string;
+          p_quantity: number;
+          p_operation_id: string;
+          p_reason?: string;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      adjust_stock: {
+        Args: {
+          p_location_id: string;
+          p_batch_id: string;
+          p_delta: number;
+          p_operation_id: string;
+          p_reason: string;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      reverse_movement: {
+        Args: {
+          p_movement_id: string;
+          p_operation_id: string;
+          p_reason: string;
+        };
+        Returns: Database['public']['Tables']['stock_movements']['Row'];
+      };
+      stock_movements_page: {
+        Args: {
+          p_org_id: string;
+          p_product_id?: string | null;
+          p_movement_type?: MovementType | null;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: Array<{
+          id: string;
+          operation_id: string;
+          product_id: string;
+          sku: string;
+          product_name: string;
+          batch_id: string;
+          batch_number: string;
+          quantity: number;
+          movement_type: MovementType;
+          source_location_id: string | null;
+          source_location_code: string | null;
+          destination_location_id: string | null;
+          destination_location_code: string | null;
+          reversed_movement_id: string | null;
+          reason: string;
+          created_at: string;
+          total_count: number;
+        }>;
+      };
     };
     Enums: {
       app_role: AppRole;
       membership_status: MembershipStatus;
+      warehouse_status: WarehouseStatus;
+      location_type: LocationType;
+      location_status: LocationStatus;
+      movement_type: MovementType;
     };
     CompositeTypes: Record<string, never>;
   };

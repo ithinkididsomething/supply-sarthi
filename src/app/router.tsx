@@ -8,8 +8,15 @@ import { UnauthorizedPage } from '@/app/auth/UnauthorizedPage';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { ProtectedRoute, RoleGuard } from '@/app/RouteGuards';
+import { StockOverviewPage } from '@/features/inventory/StockOverviewPage';
+import { LocationOccupancyPage } from '@/features/locations/LocationOccupancyPage';
+import { LocationsPage } from '@/features/locations/LocationsPage';
+import { StockMovementsPage } from '@/features/movements/StockMovementsPage';
+import { ProductDetailPage } from '@/features/products/ProductDetailPage';
+import { ProductsPage } from '@/features/products/ProductsPage';
 import { OrganizationSettingsPage } from '@/features/settings/OrganizationSettingsPage';
 import { UserManagementPage } from '@/features/settings/UserManagementPage';
+import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
 
 function ModulePlaceholder({ titleKey }: { titleKey: string }) {
   const { t } = useTranslation();
@@ -48,16 +55,25 @@ const router = createBrowserRouter([
             path: 'inventory/products',
             element: (
               <RoleGuard permissions={['inventory:read']}>
-                <ModulePlaceholder titleKey="nav.allProducts" />
+                <ProductsPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.allProducts' },
           },
           {
+            path: 'inventory/products/:id',
+            element: (
+              <RoleGuard permissions={['inventory:read']}>
+                <ProductDetailPage />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.productDetails' },
+          },
+          {
             path: 'inventory/stock',
             element: (
               <RoleGuard permissions={['inventory:read']}>
-                <ModulePlaceholder titleKey="nav.stockOverview" />
+                <StockOverviewPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.stockOverview' },
@@ -66,7 +82,7 @@ const router = createBrowserRouter([
             path: 'inventory/movements',
             element: (
               <RoleGuard permissions={['inventory:read']}>
-                <ModulePlaceholder titleKey="nav.stockMovements" />
+                <StockMovementsPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.stockMovements' },
@@ -75,7 +91,7 @@ const router = createBrowserRouter([
             path: 'inventory/products/detail',
             element: (
               <RoleGuard permissions={['inventory:read']}>
-                <ModulePlaceholder titleKey="nav.productDetails" />
+                <ProductsPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.productDetails' },
@@ -84,7 +100,7 @@ const router = createBrowserRouter([
             path: 'warehouse/overview',
             element: (
               <RoleGuard permissions={['warehouse:read']}>
-                <ModulePlaceholder titleKey="nav.warehouseOverview" />
+                <WarehousesPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.warehouseOverview' },
@@ -93,7 +109,7 @@ const router = createBrowserRouter([
             path: 'warehouse/locations',
             element: (
               <RoleGuard permissions={['warehouse:read']}>
-                <ModulePlaceholder titleKey="nav.storageLocations" />
+                <LocationsPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.storageLocations' },
@@ -102,7 +118,7 @@ const router = createBrowserRouter([
             path: 'warehouse/occupancy',
             element: (
               <RoleGuard permissions={['warehouse:read']}>
-                <ModulePlaceholder titleKey="nav.locationOccupancy" />
+                <LocationOccupancyPage />
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.locationOccupancy' },
