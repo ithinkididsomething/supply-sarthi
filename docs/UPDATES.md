@@ -164,3 +164,13 @@ A	src/components/navigation/PageHeader.tsx
 A	src/components/tables/DataTable.test.tsx
 … and 16 more
 ```
+
+## U-0008 · 2026-12-15 21:20 UTC · Phase 1 · release
+- **Summary:** Phase 1 (Auth, RLS and App Shell) merged to main, tagged phase-1-done, GitHub release published
+- **Commit:** [`4b66545`](https://github.com/ithinkididsomething/supply-sarthi/commit/4b66545) on `main`
+- **Verification:** GREEN
+- **Change size:** 42 files changed, 3583 insertions(+), 143 deletions(-)
+- **Files:**
+```
+
+```
