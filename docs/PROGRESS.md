@@ -12,7 +12,7 @@
 | Phase | Name                              | Status | Completed |
 |-------|-----------------------------------|--------|-----------|
 | 0     | Foundation                        | DONE   | 2026-12-16 |
-| 1     | Auth, RLS & App Shell             | IN_PROGRESS |           |
+| 1     | Auth, RLS & App Shell             | DONE   | 2026-12-16 |
 | 2     | Database & Inventory              | TODO   |           |
 | 3     | Logistics & Dispatch              | TODO   |           |
 | 4     | Maps & Live Tracking              | TODO   |           |
@@ -30,3 +30,10 @@ Status values: TODO | IN_PROGRESS | DONE | BLOCKED | AWAITING_REVIEW
 - **Known debt**: None.
 - **Pitfalls for Phase 1**: Always put `C:\Program Files\Docker\Docker\resources\bin` and `%LOCALAPPDATA%\Programs\supabase` on `PATH` when running `verify.sh` or `supabase` commands in subshells. Never put `service_role` in frontend code.
 - **Run commands**: `npm run db:start` -> copy `.env.example` to `.env` with local anon key -> `npm run dev`. Verify: `bash scripts/verify.sh`.
+
+### Phase 1 — Auth, RLS & App Shell (2026-12-16)
+- **Exists**: `20261216000001_phase1_auth_rls.sql` (`organizations`, `profiles`, `memberships`, `audit_logs`, `handle_new_user()` trigger, non-recursive `SECURITY DEFINER` helpers, `create_organization`, `update_organization`, `set_member_role`, `set_member_status`, `log_audit` with last-admin protection), `scripts/audit-rls.sql`, `supabase/tests/01_auth_rls.test.sql` (18 pgTAP assertions), `supabase/seed.sql` (2 orgs, 6 local demo users), `AuthProvider`, `ProtectedRoute`, `RoleGuard`, Login/Signup/ResetPassword/Onboarding/Unauthorized pages, role-aware `AppLayout`, `UserManagementPage`, `OrganizationSettingsPage`, `DataTable`, `ConfirmDialog`, `StateViews`, `PageHeader`, `FormField`, `permissions.ts`, `errors.ts`.
+- **Deviations**: `src/lib/supabase/client.ts` uses a placeholder fallback anon key when `VITE_SUPABASE_ANON_KEY` is unset so unit tests can import modules without a `.env` file.
+- **Known debt**: None.
+- **Pitfalls for Phase 2**: Docker Desktop on this host may exit between sessions; ensure Docker Desktop + `supabase start` are running before `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh`. Keep all stock mutations inside single transactions + `stock_movements` rows with deterministic `FOR UPDATE` locking and `operation_id` idempotency.
+- **Run commands**: `npm run db:start` -> `npm run dev`. Verify: `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh`.
