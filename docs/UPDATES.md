@@ -366,3 +366,34 @@ A	supabase/functions/ingest-location/index_test.ts
 ```
 M	docs/PROGRESS.md
 ```
+
+## U-0021 · 2026-12-15 22:16 UTC · Phase 5 · feat(analytics)
+- **Summary:** Phase 5: pg_trgm indexes, analytics/search RPCs, DashboardPage, AlertsPage, ReportsPage, en/hi parity, and 50k-row performance optimization
+- **Commit:** [`fd1df88`](https://github.com/ithinkididsomething/supply-sarthi/commit/fd1df88) on `phase-5`
+- **Verification:** GREEN
+- **Change size:** 22 files changed, 1743 insertions(+), 6 deletions(-)
+- **Files:**
+```
+M	docs/API_CONTRACTS.md
+M	docs/CHANGELOG.md
+A	docs/PERFORMANCE.md
+M	docs/PROGRESS.md
+A	docs/evidence/phase-5-review.md
+A	docs/evidence/phase-5.md
+A	docs/plans/phase-5.md
+M	package-lock.json
+M	package.json
+A	scripts/seed-large.sql
+M	src/app/router.tsx
+A	src/features/alerts/AlertsPage.tsx
+A	src/features/dashboard/DashboardPage.tsx
+A	src/features/reports/ReportsPage.tsx
+A	src/lib/i18n.test.ts
+M	src/lib/i18n.ts
+A	src/lib/utils/formatters.ts
+M	src/locales/en.json
+M	src/locales/hi.json
+A	src/services/analytics.service.ts
+A	supabase/migrations/20261216000005_phase5_analytics.sql
+A	supabase/tests/05_analytics.test.sql
+```
