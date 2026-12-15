@@ -233,6 +233,25 @@
       "cancelled": "Cancelled"
     }
   },
+  "tracking": {
+    "title": "Live Fleet Tracking",
+    "description": "Real-time vehicle positions, freshness states, and route estimates.",
+    "vehiclesList": "Tracked Vehicles",
+    "simulatedBadge": "SIMULATED",
+    "etaEstimate": "Estimated route (estimate): ",
+    "historyPlayback": "History playback",
+    "freshness": {
+      "live": "Live",
+      "delayed": "Delayed",
+      "stale": "Stale",
+      "offline": "Offline"
+    },
+    "connection": {
+      "connected": "Realtime Connected",
+      "reconnecting": "Reconnecting...",
+      "polling": "Polling Fallback"
+    }
+  },
   "table": {
     "searchPlaceholder": "Search records...",
     "actions": "Actions",
