@@ -13,7 +13,7 @@
 |-------|-----------------------------------|--------|-----------|
 | 0     | Foundation                        | DONE   | 2026-12-16 |
 | 1     | Auth, RLS & App Shell             | DONE   | 2026-12-16 |
-| 2     | Database & Inventory              | IN_PROGRESS |           |
+| 2     | Database & Inventory              | AWAITING_REVIEW | 2026-12-16 |
 | 3     | Logistics & Dispatch              | TODO   |           |
 | 4     | Maps & Live Tracking              | TODO   |           |
 | 5     | Dashboard, Reports & Localization | TODO   |           |
@@ -37,3 +37,10 @@ Status values: TODO | IN_PROGRESS | DONE | BLOCKED | AWAITING_REVIEW
 - **Known debt**: None.
 - **Pitfalls for Phase 2**: Docker Desktop on this host may exit between sessions; ensure Docker Desktop + `supabase start` are running before `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh`. Keep all stock mutations inside single transactions + `stock_movements` rows with deterministic `FOR UPDATE` locking and `operation_id` idempotency.
 - **Run commands**: `npm run db:start` -> `npm run dev`. Verify: `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh`.
+
+### Phase 2 — Database & Inventory Foundation (2026-12-16, AWAITING_REVIEW)
+- **Exists**: `20261216000002_phase2_inventory.sql` (`warehouses`, cycle-free `locations`, `products`, `batches`, `stock_balances`, immutable `stock_movements`, `expected_receipts`, `inventory_overview`, `location_occupancy`, `stock_movements_page`, and transactional `FOR UPDATE` + `operation_id`-idempotent RPCs `receive_stock`, `transfer_stock`, `adjust_stock`, `reverse_movement`), 23 pgTAP assertions (`02_inventory.test.sql`), concurrency & 200-op ledger invariant (`scripts/concurrency/transfer_race.sh`, `invariant_check.sql`), `ProductsPage`, `ProductDetailPage`, `WarehousesPage`, `LocationsPage`, `LocationOccupancyPage`, `StockOverviewPage`, `StockMovementsPage`, and Vitest journey/validation tests.
+- **Deviations**: Denormalized `organization_id` onto `locations`, `batches`, and `stock_balances` (enforced by triggers/FKs) for single-table RLS; added `expected_receipts` per §6.4.
+- **Known debt**: None.
+- **Pitfalls for Phase 3**: Shipment dispatch (`Phase 3`) must reserve/deduct `stock_balances` using `FOR UPDATE` in the same deterministic lock order (`LEAST`/`GREATEST` or ordered `(location_id, batch_id)`) and write `stock_movements` (`movement_type = 'dispatch'`).
+- **Run commands**: `npm run db:start` -> `npm run dev`. Verify: `VERIFY_REQUIRE_DB=1 bash scripts/verify.sh` and `bash scripts/concurrency/transfer_race.sh`.
