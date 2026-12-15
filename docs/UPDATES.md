@@ -356,3 +356,13 @@ A	supabase/functions/ingest-location/index_test.ts
 ```
 
 ```
+
+## U-0020 · 2026-12-15 22:06 UTC · Phase 4 · docs(progress)
+- **Summary:** Phase 4 marked DONE in PROGRESS.md with handoff notes
+- **Commit:** [`df43371`](https://github.com/ithinkididsomething/supply-sarthi/commit/df43371) on `main`
+- **Verification:** skipped (docs-only change)
+- **Change size:** 1 file changed, 8 insertions(+), 1 deletion(-)
+- **Files:**
+```
+M	docs/PROGRESS.md
+```
