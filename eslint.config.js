@@ -13,6 +13,7 @@ export default tseslint.config(
       'supabase/.temp',
       'supabase/.branches',
       'cv_service/.venv',
+      'android',
     ],
   },
   js.configs.recommended,
