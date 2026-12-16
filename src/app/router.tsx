@@ -12,30 +12,24 @@ import { ProtectedRoute, RoleGuard } from '@/app/RouteGuards';
 import { LoadingState } from '@/components/feedback/StateViews';
 import { AlertsPage } from '@/features/alerts/AlertsPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { DetectionsPage } from '@/features/inventory/DetectionsPage';
 import { StockOverviewPage } from '@/features/inventory/StockOverviewPage';
 import { LocationOccupancyPage } from '@/features/locations/LocationOccupancyPage';
 import { LocationsPage } from '@/features/locations/LocationsPage';
 import { StockMovementsPage } from '@/features/movements/StockMovementsPage';
 import { ProductDetailPage } from '@/features/products/ProductDetailPage';
 import { ProductsPage } from '@/features/products/ProductsPage';
+import { ReportsPage } from '@/features/reports/ReportsPage';
 import { OrganizationSettingsPage } from '@/features/settings/OrganizationSettingsPage';
 import { UserManagementPage } from '@/features/settings/UserManagementPage';
 import { ShipmentDetailPage } from '@/features/shipments/ShipmentDetailPage';
 import { ShipmentsPage } from '@/features/shipments/ShipmentsPage';
+import { LiveTrackingPage } from '@/features/tracking/LiveTrackingPage';
 import { VehiclesPage } from '@/features/vehicles/VehiclesPage';
 import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
 
-const DetectionsPage = lazy(() =>
-  import('@/features/inventory/DetectionsPage').then((m) => ({ default: m.DetectionsPage })),
-);
 const CvCapturePage = lazy(() =>
   import('@/features/capture/CvCapturePage').then((m) => ({ default: m.CvCapturePage })),
-);
-const ReportsPage = lazy(() =>
-  import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
-);
-const LiveTrackingPage = lazy(() =>
-  import('@/features/tracking/LiveTrackingPage').then((m) => ({ default: m.LiveTrackingPage })),
 );
 
 function ModulePlaceholder({ titleKey }: { titleKey: string }) {

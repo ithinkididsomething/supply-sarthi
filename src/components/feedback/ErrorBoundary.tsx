@@ -19,6 +19,16 @@ class ErrorBoundaryBase extends Component<ErrorBoundaryProps, ErrorBoundaryState
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    const msg = error?.message ?? '';
+    const isChunkError =
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      error?.name === 'ChunkLoadError';
+    if (isChunkError && !sessionStorage.getItem('ss_chunk_reloaded')) {
+      sessionStorage.setItem('ss_chunk_reloaded', '1');
+      window.location.reload();
+      return;
+    }
     console.error('Uncaught UI error:', error, info);
   }
 
