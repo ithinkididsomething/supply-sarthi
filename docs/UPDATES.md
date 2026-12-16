@@ -473,3 +473,38 @@ A	src/services/integrations.service.ts
 A	docs/FINAL_REPORT.md
 M	docs/PROGRESS.md
 ```
+
+## U-0027 · 2026-12-16 09:05 UTC · Phase cv-7 · feat(cv)
+- **Summary:** Added FastAPI CV service (barcode, packaging OCR, confidence gate/eval, expiry engine, scale reader, fruit ripeness heuristic), React CvCapturePage + DetectionsPage Edit & Approve drawer, Vite /cv-api proxy, hardened email auth UX, updated .env.example templates, and CV plans/evidence docs (ci.yml saved as docs/CV_CI_PROPOSAL.patch pending workflow token scope).
+- **Commit:** [`34c2aea`](https://github.com/ithinkididsomething/supply-sarthi/commit/34c2aea) on `backend-added`
+- **Verification:** GREEN
+- **Change size:** 84 files changed, 8709 insertions(+), 42 deletions(-)
+- **Files:**
+```
+M	.env.example
+M	AGENTS.md
+A	cv_service/.env.example
+A	cv_service/.gitignore
+A	cv_service/README.md
+A	cv_service/app/__init__.py
+A	cv_service/app/auth.py
+A	cv_service/app/barcode.py
+A	cv_service/app/confidence.py
+A	cv_service/app/config.py
+A	cv_service/app/contracts.py
+A	cv_service/app/errors.py
+A	cv_service/app/evaluation.py
+A	cv_service/app/expiry.py
+A	cv_service/app/fruit_ripeness.py
+A	cv_service/app/logging_config.py
+A	cv_service/app/main.py
+A	cv_service/app/packaging_ocr.py
+A	cv_service/app/scale_reader.py
+A	cv_service/app/supabase_client.py
+A	cv_service/app/web_lookup.py
+A	cv_service/pyproject.toml
+A	cv_service/requirements.txt
+A	cv_service/scripts/evaluate_cv.py
+A	cv_service/tests/__init__.py
+… and 59 more
+```
