@@ -28,6 +28,9 @@ import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
 const DetectionsPage = lazy(() =>
   import('@/features/inventory/DetectionsPage').then((m) => ({ default: m.DetectionsPage })),
 );
+const CvCapturePage = lazy(() =>
+  import('@/features/capture/CvCapturePage').then((m) => ({ default: m.CvCapturePage })),
+);
 const ReportsPage = lazy(() =>
   import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
 );
@@ -103,6 +106,17 @@ const router = createBrowserRouter([
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.stockMovements' },
+          },
+          {
+            path: 'inventory/scan',
+            element: (
+              <RoleGuard permissions={['inventory:write']}>
+                <Suspense fallback={<LoadingState />}>
+                  <CvCapturePage />
+                </Suspense>
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.cvCapture' },
           },
           {
             path: 'inventory/detections',

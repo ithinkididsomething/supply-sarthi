@@ -8,6 +8,7 @@ import { ProtectedRoute } from '@/app/RouteGuards';
 import type { AuthContextValue } from '@/app/AuthProvider';
 
 const signInMock = vi.fn().mockResolvedValue({ id: 'u1' });
+const resendConfirmationMock = vi.fn().mockResolvedValue(undefined);
 const createOrgMock = vi.fn().mockResolvedValue({ id: 'org-1', name: 'Alpha', organization_code: 'alpha' });
 
 vi.mock('@/services/auth.service', async (importOriginal) => {
@@ -16,6 +17,8 @@ vi.mock('@/services/auth.service', async (importOriginal) => {
     ...actual,
     signInWithPassword: (...args: Parameters<typeof actual.signInWithPassword>) =>
       signInMock(...args),
+    resendConfirmationEmail: (...args: Parameters<typeof actual.resendConfirmationEmail>) =>
+      resendConfirmationMock(...args),
   };
 });
 
@@ -115,5 +118,45 @@ describe('Login -> Onboarding -> Dashboard flow', () => {
     await waitFor(() => {
       expect(screen.getByText('Dashboard Placeholder')).toBeInTheDocument();
     });
+  });
+
+  it('shows clear email-not-confirmed guidance and resends confirmation email', async () => {
+    authState = {
+      ...authState,
+      user: null,
+      activeOrg: null,
+      activeRole: null,
+      memberships: [],
+      authCallbackErrorKey: 'errors.linkExpired',
+    };
+    signInMock.mockRejectedValueOnce({ status: 400, code: 'email_not_confirmed' });
+    const user = userEvent.setup();
+    const router = createMemoryRouter([{ path: '/login', element: <LoginPage /> }], {
+      initialEntries: ['/login'],
+    });
+    render(<RouterProvider router={router} />);
+
+    expect(
+      screen.getByText('That sign-in or confirmation link has expired or was already used.'),
+    ).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/Email address/i), 'demo@example.com');
+    await user.type(screen.getByLabelText(/Password/i), 'StrongPass123!');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          'Please confirm your email address first (check Inbox/Spam) before signing in.',
+        ),
+      ).toBeInTheDocument(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Resend confirmation email' }));
+    await waitFor(() =>
+      expect(resendConfirmationMock).toHaveBeenCalledWith('demo@example.com'),
+    );
+    expect(
+      screen.getByText('Confirmation email sent. Check your inbox and Spam folder.'),
+    ).toBeInTheDocument();
   });
 });

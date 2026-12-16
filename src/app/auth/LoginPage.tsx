@@ -1,21 +1,50 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/app/AuthProvider';
 import { FormField } from '@/components/forms/FormField';
 import { mapAppError } from '@/lib/errors';
-import { signInWithPassword } from '@/services/auth.service';
+import { resendConfirmationEmail, signInWithPassword } from '@/services/auth.service';
 
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user, authCallbackErrorKey, clearAuthCallbackError } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [resendSent, setResendSent] = useState(false);
+  const [resending, setResending] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
+
+  const activeErrorKey = errorKey ?? authCallbackErrorKey ?? null;
+
+  const handleResendConfirmation = async () => {
+    const trimmed = email.trim();
+    if (!trimmed) {
+      return;
+    }
+    setResending(true);
+    setResendSent(false);
+    try {
+      await resendConfirmationEmail(trimmed);
+      setResendSent(true);
+    } catch (err) {
+      setErrorKey(mapAppError(err).messageKey);
+    } finally {
+      setResending(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorKey(null);
+    setResendSent(false);
+    clearAuthCallbackError?.();
     setSubmitting(true);
     try {
       await signInWithPassword(email.trim(), password);
@@ -29,13 +58,29 @@ export function LoginPage() {
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-      {errorKey ? (
+      {activeErrorKey ? (
         <div
           role="alert"
-          className="rounded-md border border-[var(--color-critical-border)] bg-[var(--color-critical-bg)] px-3 py-2 text-sm text-[var(--color-critical)]"
+          className="space-y-2 rounded-md border border-[var(--color-critical-border)] bg-[var(--color-critical-bg)] px-3 py-2 text-sm text-[var(--color-critical)]"
         >
-          {t(errorKey)}
+          <p>{t(activeErrorKey)}</p>
+          {activeErrorKey === 'errors.emailNotConfirmed' && email.trim() ? (
+            <button
+              type="button"
+              disabled={resending}
+              onClick={() => void handleResendConfirmation()}
+              className="text-xs font-semibold underline disabled:opacity-50"
+            >
+              {resending ? t('auth.resendingConfirmation') : t('auth.resendConfirmation')}
+            </button>
+          ) : null}
         </div>
+      ) : null}
+
+      {resendSent ? (
+        <p className="rounded-md border border-[var(--color-success-border)] bg-[var(--color-success-bg)] px-3 py-2 text-sm text-[var(--color-success)]">
+          {t('auth.confirmationResent')}
+        </p>
       ) : null}
 
       <FormField id="login-email" label={t('auth.email')} required>

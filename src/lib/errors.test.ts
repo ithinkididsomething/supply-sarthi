@@ -18,6 +18,34 @@ describe('mapAppError', () => {
     });
   });
 
+  it('maps specific Supabase auth error codes clearly', () => {
+    expect(mapAppError({ status: 400, code: 'email_not_confirmed' })).toEqual({
+      category: 'auth',
+      messageKey: 'errors.emailNotConfirmed',
+      code: 'email_not_confirmed',
+    });
+    expect(mapAppError({ status: 400, code: 'invalid_credentials' })).toEqual({
+      category: 'auth',
+      messageKey: 'errors.invalidCredentials',
+      code: 'invalid_credentials',
+    });
+    expect(mapAppError({ status: 429, code: 'over_email_send_rate_limit' })).toEqual({
+      category: 'external',
+      messageKey: 'errors.rateLimit',
+      code: 'over_email_send_rate_limit',
+    });
+    expect(mapAppError({ status: 400, code: 'email_address_invalid' })).toEqual({
+      category: 'validation',
+      messageKey: 'errors.invalidEmail',
+      code: 'email_address_invalid',
+    });
+    expect(mapAppError({ status: 403, code: 'otp_expired' })).toEqual({
+      category: 'auth',
+      messageKey: 'errors.linkExpired',
+      code: 'otp_expired',
+    });
+  });
+
   it('maps permission errors', () => {
     expect(mapAppError({ code: '42501', message: 'permission_denied' })).toEqual({
       category: 'permission',

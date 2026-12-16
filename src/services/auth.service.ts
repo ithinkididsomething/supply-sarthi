@@ -12,6 +12,19 @@ export async function getSession(): Promise<Session | null> {
   return data.session;
 }
 
+export async function resendConfirmationEmail(email: string): Promise<void> {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: {
+      emailRedirectTo: `${window.location.origin}/login`,
+    },
+  });
+  if (error) {
+    throw error;
+  }
+}
+
 export async function signInWithPassword(email: string, password: string): Promise<User> {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {

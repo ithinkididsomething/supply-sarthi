@@ -25,7 +25,9 @@ export async function handleExpiryRequest(req: Request): Promise<Response> {
     typeof body.status !== 'string' ||
     !VALID_STATUS.has(body.status) ||
     typeof body.days_remaining !== 'number' ||
-    typeof body.computed_at !== 'string'
+    !Number.isInteger(body.days_remaining) ||
+    typeof body.computed_at !== 'string' ||
+    Number.isNaN(Date.parse(body.computed_at))
   ) {
     return Response.json({ error: 'Invalid expiry contract payload' }, { status: 400 });
   }

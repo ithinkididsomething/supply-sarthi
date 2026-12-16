@@ -11,7 +11,7 @@ React + TypeScript (strict) + Vite + Tailwind + shadcn/ui · TanStack Query · r
 Supabase (Postgres, Auth, Realtime, Storage, Edge Functions, RLS) · Leaflet/react-leaflet · Recharts ·
 Vitest + Testing Library · pgTAP (`supabase test db`) · Playwright (E2E) · Deno tests for Edge Functions.
 Architecture: modular monolith, feature-based `src/` layout from blueprint §4.4.
-Use the LOCAL Supabase stack (Docker). Never connect to a hosted/production project.
+Use the LOCAL Supabase stack (Docker) OR a dedicated free-tier dev/test Supabase project (never a production project or real customer data). Keep CV model compute on the local PC CPU/GPU. Never commit `.env` or secret keys.
 
 ## 3. Non-negotiable engineering rules
 1. Frontend is never the authority for stock quantities, permissions or shipment transitions. Enforce in Postgres (constraints, RLS, transactional functions) or Edge Functions.
@@ -68,5 +68,11 @@ Phase cycle: PLAN → BUILD (in slices) → VERIFY → DEBUG (loop) → ACCEPT �
 - Handoff note (append to PROGRESS.md): what exists, deviations, known debt, pitfalls for the next phase, exact commands to run the app.
 - Shell is bash (Git Bash or WSL on Windows). Never force-push, rewrite history, or change the remote.
 
-## 9. Out of scope
-Computer-vision model and expiry-calculation logic belong to teammate Taha. Build only the integration endpoints, data contracts, mock clients and UI that consume their outputs.
+## 9. Out of scope (amended)
+The CV model and expiry-calculation logic belong to Taha and live in `cv_service/`
+(Python/FastAPI, separate from the web app). They are governed by
+`docs/CV_CONTEXT.md` (and `.agent/skills/supply-sarthi-cv/SKILL.md` if present).
+The web-app side remains integration endpoints, contracts, mock clients and UI that
+consume CV outputs. Rule 3.7 is unchanged: CV events never touch stock directly.
+Section 2 (fixed stack) applies to the web app; `cv_service/` dependencies are pinned
+and logged in `docs/CV_CONTEXT.md`.
