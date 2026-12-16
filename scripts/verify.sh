@@ -46,6 +46,41 @@ fi
 stage no-service-role-in-frontend bash -c '! grep -rIniE "service_role|SERVICE_ROLE" src 2>/dev/null'
 stage no-committed-env bash -c '! git ls-files 2>/dev/null | grep -E "(^|/)\.env($|\.)" | grep -v "\.env\.example$"'
 
+# CV service (Python/FastAPI) checks
+if [ -f cv_service/pyproject.toml ]; then
+  CV_RUFF=""; CV_PYTEST=""
+  for cand in cv_service/.venv/Scripts/ruff.exe cv_service/.venv/bin/ruff; do
+    [ -x "$cand" ] && CV_RUFF="$cand" && break
+  done
+  [ -z "$CV_RUFF" ] && command -v ruff >/dev/null 2>&1 && CV_RUFF="ruff"
+
+  for cand in cv_service/.venv/Scripts/pytest.exe cv_service/.venv/bin/pytest; do
+    [ -x "$cand" ] && CV_PYTEST="$cand" && break
+  done
+  [ -z "$CV_PYTEST" ] && command -v pytest >/dev/null 2>&1 && CV_PYTEST="pytest"
+
+  if [ -n "$CV_RUFF" ] && [ -n "$CV_PYTEST" ]; then
+    abs_cmd() {
+      if [ -f "$1" ]; then
+        printf '%s/%s' "$(cd "$(dirname "$1")" && pwd)" "$(basename "$1")"
+      else
+        command -v "$1"
+      fi
+    }
+    CV_RUFF_ABS="$(abs_cmd "$CV_RUFF")"
+    CV_PYTEST_ABS="$(abs_cmd "$CV_PYTEST")"
+    stage cv-ruff-lint bash -c "cd cv_service && \"$CV_RUFF_ABS\" check ."
+    stage cv-ruff-format bash -c "cd cv_service && \"$CV_RUFF_ABS\" format --check ."
+    stage cv-pytest bash -c "cd cv_service && \"$CV_PYTEST_ABS\" -v"
+  else
+    if [ "${VERIFY_REQUIRE_CV:-0}" = "1" ]; then
+      echo "✘ ENVIRONMENT: cv_service ruff/pytest unavailable, but CV verification is required."; exit 2
+    fi
+    SKIPPED+=("cv-service (ruff/pytest unavailable)")
+  fi
+  stage no-service-role-in-cv bash -c '! grep -rIniE "service_role|SERVICE_ROLE" cv_service/app cv_service/tests 2>/dev/null'
+fi
+
 if [ "${VERIFY_E2E:-0}" = "1" ]; then
   if has_script test:e2e; then stage e2e npm run test:e2e --silent; else SKIPPED+=("e2e(no script)"); fi
 fi

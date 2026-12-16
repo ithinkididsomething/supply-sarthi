@@ -16,7 +16,8 @@ import {
   integrationKeys,
   rejectCvEvent,
 } from '@/services/integrations.service';
-import { inventoryKeys } from '@/services/inventory.service';
+import { fetchBatches, inventoryKeys } from '@/services/inventory.service';
+import { fetchLocations, warehouseKeys } from '@/services/warehouse.service';
 
 const CV_SEMANTIC: Record<CvEventStatus, SemanticStatus> = {
   received: 'pending',
@@ -37,6 +38,12 @@ export function DetectionsPage() {
   const [statusFilter, setStatusFilter] = useState<CvEventStatus | ''>('');
   const [rawTarget, setRawTarget] = useState<CvEventRow | null>(null);
   const [rejectTarget, setRejectTarget] = useState<CvEventRow | null>(null);
+  const [approveTarget, setApproveTarget] = useState<CvEventRow | null>(null);
+  const [overrideBatchId, setOverrideBatchId] = useState('');
+  const [overrideLocationId, setOverrideLocationId] = useState('');
+  const [overrideQuantity, setOverrideQuantity] = useState('');
+  const [approveNote, setApproveNote] = useState('');
+  const [drawerValidationError, setDrawerValidationError] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
 
   const query = useQuery({
@@ -45,19 +52,78 @@ export function DetectionsPage() {
     enabled: Boolean(orgId),
   });
 
+  const batchesQuery = useQuery({
+    queryKey: inventoryKeys.batches(orgId, approveTarget?.product_id ?? undefined),
+    queryFn: () => fetchBatches(orgId, approveTarget?.product_id ?? undefined),
+    enabled: Boolean(orgId && approveTarget),
+  });
+
+  const locationsQuery = useQuery({
+    queryKey: warehouseKeys.locations(orgId, approveTarget?.warehouse_id ?? undefined),
+    queryFn: () => fetchLocations(orgId, approveTarget?.warehouse_id ?? undefined),
+    enabled: Boolean(orgId && approveTarget),
+  });
+
+  const openApproveDrawer = (row: CvEventRow, missingWarning = false) => {
+    setApproveTarget(row);
+    setOverrideBatchId(row.batch_id ?? '');
+    setOverrideLocationId(row.location_id ?? '');
+    setOverrideQuantity(row.quantity !== null ? String(row.quantity) : '');
+    setApproveNote('');
+    setDrawerValidationError(missingWarning ? 'integrations.missingBatchOrLocation' : null);
+  };
+
   const approveMutation = useMutation({
-    mutationFn: (row: CvEventRow) =>
+    mutationFn: (input: {
+      cvEventId: string;
+      batchId?: string | null;
+      locationId?: string | null;
+      quantity?: number | null;
+      note?: string;
+    }) =>
       approveCvEvent({
-        cvEventId: row.id,
-        note: 'Approved from CV Detections queue',
+        cvEventId: input.cvEventId,
+        batchId: input.batchId,
+        locationId: input.locationId,
+        quantity: input.quantity,
+        note: input.note?.trim() || 'Approved from CV Detections queue',
       }),
     onSuccess: () => {
       setErrorKey(null);
+      setApproveTarget(null);
+      setDrawerValidationError(null);
       void queryClient.invalidateQueries({ queryKey: integrationKeys.all });
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
     },
     onError: (err) => setErrorKey(mapAppError(err).messageKey),
   });
+
+  const handleDirectApprove = (row: CvEventRow) => {
+    if (!row.batch_id || !row.location_id || row.quantity === null || row.quantity <= 0) {
+      openApproveDrawer(row, true);
+      return;
+    }
+    approveMutation.mutate({ cvEventId: row.id });
+  };
+
+  const handleDrawerApprove = () => {
+    if (!approveTarget) {
+      return;
+    }
+    const qtyNum = Number(overrideQuantity);
+    if (!overrideBatchId || !overrideLocationId || !Number.isFinite(qtyNum) || qtyNum <= 0) {
+      setDrawerValidationError('integrations.missingBatchOrLocation');
+      return;
+    }
+    setDrawerValidationError(null);
+    approveMutation.mutate({
+      cvEventId: approveTarget.id,
+      batchId: overrideBatchId,
+      locationId: overrideLocationId,
+      quantity: qtyNum,
+      note: approveNote,
+    });
+  };
 
   const rejectMutation = useMutation({
     mutationFn: (row: CvEventRow) => rejectCvEvent(row.id, 'Rejected by reviewer'),
@@ -147,14 +213,24 @@ export function DetectionsPage() {
               {t('integrations.viewPayload')}
             </button>
             {canReview && row.status === 'pending_review' ? (
-              <button
-                type="button"
-                disabled={approveMutation.isPending}
-                onClick={() => approveMutation.mutate(row)}
-                className="rounded-md bg-[var(--color-primary)] px-2 py-1 text-xs font-medium text-white"
-              >
-                {t('integrations.approve')}
-              </button>
+              <>
+                <button
+                  type="button"
+                  disabled={approveMutation.isPending}
+                  onClick={() => openApproveDrawer(row)}
+                  className="rounded-md border border-[var(--color-border-strong)] px-2 py-1 text-xs font-medium text-[var(--color-text)]"
+                >
+                  {t('integrations.editAndApprove')}
+                </button>
+                <button
+                  type="button"
+                  disabled={approveMutation.isPending}
+                  onClick={() => handleDirectApprove(row)}
+                  className="rounded-md bg-[var(--color-primary)] px-2 py-1 text-xs font-medium text-white"
+                >
+                  {t('integrations.approve')}
+                </button>
+              </>
             ) : null}
             {canReview && (row.status === 'pending_review' || row.status === 'invalid') ? (
               <button
@@ -168,6 +244,141 @@ export function DetectionsPage() {
           </div>
         )}
       />
+
+      {approveTarget ? (
+        <section
+          role="dialog"
+          aria-modal="false"
+          aria-label={t('integrations.approveModalTitle')}
+          className="rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 shadow-sm"
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-[var(--color-text)]">
+              {t('integrations.approveModalTitle')}
+            </h3>
+            <button
+              type="button"
+              onClick={() => {
+                setApproveTarget(null);
+                setDrawerValidationError(null);
+              }}
+              className="text-xs text-[var(--color-text-muted)] hover:underline"
+            >
+              {t('actions.cancel')}
+            </button>
+          </div>
+
+          {drawerValidationError ? (
+            <div
+              role="alert"
+              className="mb-3 rounded-md border border-[var(--color-warning-border)] bg-[var(--color-warning-bg)] px-3 py-2 text-xs text-[var(--color-warning)]"
+            >
+              {t(drawerValidationError)}
+            </div>
+          ) : null}
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label
+                htmlFor="approve-batch"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-muted)]"
+              >
+                {t('integrations.selectBatch')}
+              </label>
+              <select
+                id="approve-batch"
+                value={overrideBatchId}
+                onChange={(e) => setOverrideBatchId(e.target.value)}
+                className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+              >
+                <option value="">{t('integrations.selectBatch')}</option>
+                {(batchesQuery.data ?? []).map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.expiry_date ? `${b.batch_number} (${b.expiry_date})` : b.batch_number}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="approve-location"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-muted)]"
+              >
+                {t('integrations.selectLocation')}
+              </label>
+              <select
+                id="approve-location"
+                value={overrideLocationId}
+                onChange={(e) => setOverrideLocationId(e.target.value)}
+                className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+              >
+                <option value="">{t('integrations.selectLocation')}</option>
+                {(locationsQuery.data ?? []).map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {[loc.location_code, loc.location_name].join(' - ')}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="approve-qty"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-muted)]"
+              >
+                {t('inventory.quantity')}
+              </label>
+              <input
+                id="approve-qty"
+                type="number"
+                min="0.001"
+                step="any"
+                value={overrideQuantity}
+                onChange={(e) => setOverrideQuantity(e.target.value)}
+                className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="approve-note"
+                className="mb-1 block text-xs font-medium text-[var(--color-text-muted)]"
+              >
+                {t('integrations.approveNote')}
+              </label>
+              <input
+                id="approve-note"
+                type="text"
+                value={approveNote}
+                onChange={(e) => setApproveNote(e.target.value)}
+                className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="mt-3 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setApproveTarget(null);
+                setDrawerValidationError(null);
+              }}
+              className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-xs"
+            >
+              {t('actions.cancel')}
+            </button>
+            <button
+              type="button"
+              disabled={approveMutation.isPending}
+              onClick={handleDrawerApprove}
+              className="rounded-md bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            >
+              {t('integrations.approve')}
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {rawTarget ? (
         <div

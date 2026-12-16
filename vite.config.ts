@@ -10,6 +10,18 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  server: {
+    host: '0.0.0.0',
+    port: 5173,
+    proxy: {
+      // Single-origin proxy lets phones on the same Wi-Fi reach FastAPI without CORS/port issues.
+      '/cv-api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+        rewrite: (reqPath) => reqPath.replace(/^\/cv-api/, ''),
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

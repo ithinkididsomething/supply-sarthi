@@ -38,8 +38,34 @@ export function mapAppError(error: unknown): AppError {
   }
 
   if (
+    code === 'email_not_confirmed' ||
+    message.includes('email not confirmed')
+  ) {
+    return { category: 'auth', messageKey: 'errors.emailNotConfirmed', code };
+  }
+
+  if (code === 'invalid_credentials') {
+    return { category: 'auth', messageKey: 'errors.invalidCredentials', code };
+  }
+
+  if (
+    status === 429 ||
+    code === 'over_email_send_rate_limit' ||
+    message.includes('rate limit')
+  ) {
+    return { category: 'external', messageKey: 'errors.rateLimit', code };
+  }
+
+  if (code === 'email_address_invalid') {
+    return { category: 'validation', messageKey: 'errors.invalidEmail', code };
+  }
+
+  if (code === 'otp_expired' || message.includes('link is invalid or has expired')) {
+    return { category: 'auth', messageKey: 'errors.linkExpired', code };
+  }
+
+  if (
     status === 401 ||
-    code === 'invalid_credentials' ||
     code === 'session_expired' ||
     message.includes('auth_required') ||
     message.includes('invalid login credentials') ||

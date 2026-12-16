@@ -1,0 +1,24 @@
+# Python virtual environment and bytecode
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Local environment files (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Real photos and raw datasets (public repo: keep out of git!)
+photos/
+uploads/
+data/raw/
+data/private/
+*.local.json
