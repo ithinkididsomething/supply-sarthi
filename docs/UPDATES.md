@@ -10,3 +10,4 @@
 | UI-006 | 2026-12-18T13:16:00Z | Packages I-K: `UiPrimitives.test.tsx`, `@axe-core/playwright` AA + 390px overflow E2E checks, `after` screenshots, `AUDIT.md` & `PERFORMANCE.md` | `ui-006` | `typecheck`, `lint`, `test` (47), `build`, `test:e2e` (2) green |
 
 | REL-001 | 2026-12-18T13:20:00Z | R1-R5: Android release readiness (R8, signing env vars, HTTPS-only manifest, adaptive icons), `.github/workflows/release-apk.yml`, `docs/RELEASING.md`, `README.md` | release-ready | `typecheck`, `lint`, `test`, `build`, `test:e2e` green |
+| IA-001 | 2026-12-18T13:44:00Z | Orientation + Packages A-B: `docs/ui/IA_BEFORE.md`, `docs/ui/TASKS.md`, `docs/ui/PARITY.md` on branch `ia-simplification` | `ia-001` | docs-only |
