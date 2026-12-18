@@ -11,7 +11,8 @@ import { QrPayloadReviewCard } from '@/features/capture/QrPayloadReviewCard';
 import { DetectionsPage } from '@/features/inventory/DetectionsPage';
 import { useDeviceSyncRoom } from '@/hooks/useDeviceSyncRoom';
 import { hasPermission } from '@/lib/permissions';
-import type { DetectHistoryEntry } from '@/lib/qr/detectHistory';
+import { appendDetectHistory, type DetectHistoryEntry } from '@/lib/qr/detectHistory';
+import { parseSupplySarthiQr } from '@/lib/qr/productQrSchema';
 
 const CvCapturePage = lazy(() =>
   import('@/features/capture/CvCapturePage').then((m) => ({ default: m.CvCapturePage })),
@@ -24,10 +25,12 @@ export function ScanWorkspacePage() {
   const canGenerateQr = hasPermission(activeRole, 'qr:generate');
 
   const [selectedEntry, setSelectedEntry] = useState<DetectHistoryEntry | null>(null);
+  const [autoAddSelected, setAutoAddSelected] = useState(false);
 
   const handleRemoteDetection = useCallback(
     (entry: DetectHistoryEntry) => {
       setSelectedEntry(entry);
+      setAutoAddSelected(true);
       pushToast({
         variant: 'info',
         title: t('deviceLink.receivedToast', {
@@ -39,6 +42,33 @@ export function ScanWorkspacePage() {
   );
 
   const syncRoom = useDeviceSyncRoom(handleRemoteDetection);
+
+  const handleQrPayloadDetected = useCallback(
+    (raw: string, format: string) => {
+      const parsed = parseSupplySarthiQr(raw);
+      if (!parsed.ok) return;
+      const saved = appendDetectHistory({
+        raw,
+        format,
+        sku: parsed.payload.product.sku,
+        name: parsed.payload.product.name,
+        barcode: parsed.payload.product.barcode,
+        batchNumber: parsed.payload.batch?.batch_number,
+        source: 'local',
+      });
+      if (saved) {
+        setSelectedEntry(saved);
+        setAutoAddSelected(true);
+        void syncRoom.broadcastDetection(saved);
+      }
+    },
+    [syncRoom],
+  );
+
+  const handleSelectHistoryEntry = useCallback((entry: DetectHistoryEntry) => {
+    setSelectedEntry(entry);
+    setAutoAddSelected(false);
+  }, []);
 
   const { activeTab, setActiveTab } = useWorkspaceTab('scan', [
     'scan',
@@ -70,14 +100,15 @@ export function ScanWorkspacePage() {
             onLeaveRoom={syncRoom.leaveRoom}
           />
           <Suspense fallback={<LoadingState />}>
-            <CvCapturePage />
+            <CvCapturePage onQrPayloadDetected={handleQrPayloadDetected} />
           </Suspense>
           <QrPayloadReviewCard
             key={selectedEntry?.id ?? 'default'}
             selectedEntry={selectedEntry}
+            autoAddOnLoad={autoAddSelected}
             onBroadcastDetection={syncRoom.broadcastDetection}
           />
-          <DetectHistoryPanel onSelectEntry={setSelectedEntry} />
+          <DetectHistoryPanel onSelectEntry={handleSelectHistoryEntry} />
         </div>
       ) : effectiveTab === 'qr' && canGenerateQr ? (
         <QrGeneratorPanel />

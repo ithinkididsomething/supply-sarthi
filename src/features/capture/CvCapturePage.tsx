@@ -30,6 +30,7 @@ import { PageHeader } from '@/components/navigation/PageHeader';
 import { useToast } from '@/components/ui/Toast';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { hasPermission } from '@/lib/permissions';
+import { parseSupplySarthiQr } from '@/lib/qr/productQrSchema';
 import { supabase } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils/cn';
 import { formatDateTime } from '@/lib/utils/formatters';
@@ -184,7 +185,11 @@ function formatConfidencePercent(engine: ScannerEngineId | 'manual', checkDigitV
   return `${score}%`;
 }
 
-export function CvCapturePage() {
+export interface CvCapturePageProps {
+  onQrPayloadDetected?: (raw: string, format: string) => void;
+}
+
+export function CvCapturePage({ onQrPayloadDetected }: CvCapturePageProps = {}) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -492,9 +497,6 @@ export function CvCapturePage() {
   const applySymbol = useCallback(
     (sym: ScanSymbol) => {
       setSelectedSymbolKey(`${sym.format}:${sym.text}`);
-      setSuggestedBarcode(sym.text);
-      setConfirmedBarcode(sym.text);
-      setLastScanReadout({ text: sym.text, format: sym.format });
       setFailureReason(null);
       setSubmitResult(null);
       setBatchCreatedMsg(null);
@@ -507,6 +509,29 @@ export function CvCapturePage() {
         format: sym.format,
         checkDigitValid: sym.checkDigitValid,
       });
+
+      const qrCheck = parseSupplySarthiQr(sym.text);
+      if (qrCheck.ok) {
+        const qrProduct = qrCheck.payload.product;
+        const readoutCode = qrProduct.barcode ?? qrProduct.sku;
+        setSuggestedBarcode(readoutCode);
+        setConfirmedBarcode(readoutCode);
+        setLastScanReadout({ text: `${qrProduct.name} (${qrProduct.sku})`, format: sym.format });
+        setNewSku(qrProduct.sku);
+        setNewName(qrProduct.name);
+        if (qrProduct.unit) setNewUnit(qrProduct.unit);
+        if (qrCheck.payload.batch?.batch_number) {
+          setConfirmedBatch(qrCheck.payload.batch.batch_number);
+          setMoreDetailsOpen(true);
+        }
+        flashScanSuccess();
+        onQrPayloadDetected?.(sym.text, sym.format);
+        return;
+      }
+
+      setSuggestedBarcode(sym.text);
+      setConfirmedBarcode(sym.text);
+      setLastScanReadout({ text: sym.text, format: sym.format });
       if (sym.gs1?.batchNumber) {
         setConfirmedBatch(sym.gs1.batchNumber);
         setMoreDetailsOpen(true);
@@ -519,7 +544,7 @@ export function CvCapturePage() {
         checkDigitValid: sym.checkDigitValid,
       });
     },
-    [runProductLookup, flashScanSuccess],
+    [runProductLookup, flashScanSuccess, onQrPayloadDetected],
   );
 
   const applyRemoteDraftToForm = useCallback((draft: ScanHandoffDraft | null | undefined) => {
@@ -874,7 +899,12 @@ export function CvCapturePage() {
       setHandoffNotice(null);
       setSymbols(detected);
       applySymbol(first);
-      if (canCreateHandoff && otherDevices.length > 0 && !handoffParamId) {
+      if (
+        canCreateHandoff &&
+        otherDevices.length > 0 &&
+        !handoffParamId &&
+        !parseSupplySarthiQr(first.text).ok
+      ) {
         setChooserSymbol(first);
       }
     },
@@ -1609,13 +1639,13 @@ export function CvCapturePage() {
                 </div>
               </div>
               <div className="relative flex flex-1 items-center justify-center overflow-hidden px-4">
-                <div className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-white/20 bg-black">
+                <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/20 bg-black">
                   <video
                     ref={scannerVideoRef}
                     autoPlay
                     playsInline
                     muted
-                    className="h-72 w-full object-cover"
+                    className="aspect-square w-full object-cover"
                   />
                   <ScanOverlay hint={t('cvCapture.liveScanHint')} />
                   {flashSuccess ? (
@@ -1655,7 +1685,7 @@ export function CvCapturePage() {
                   autoPlay
                   playsInline
                   muted
-                  className="max-h-80 w-full object-cover"
+                  className="aspect-[4/3] max-h-[28rem] w-full object-contain"
                 />
                 <ScanOverlay hint={t('cvCapture.liveScanHint')} />
                 {flashSuccess ? (

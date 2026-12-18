@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, PlusCircle, QrCode } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
@@ -14,22 +14,27 @@ import {
   buildSupplySarthiQrPayload,
   parseSupplySarthiQr,
   resolveQrAgainstCatalog,
+  type SupplySarthiProductQrPayload,
 } from '@/lib/qr/productQrSchema';
 import {
+  type BatchRow,
   createBatch,
   createProduct,
   fetchBatches,
   fetchProducts,
   inventoryKeys,
+  type ProductRow,
 } from '@/services/inventory.service';
 
 interface QrPayloadReviewCardProps {
   selectedEntry?: DetectHistoryEntry | null;
+  autoAddOnLoad?: boolean;
   onBroadcastDetection?: (entry: DetectHistoryEntry) => Promise<boolean> | void;
 }
 
 export function QrPayloadReviewCard({
   selectedEntry,
+  autoAddOnLoad = false,
   onBroadcastDetection,
 }: QrPayloadReviewCardProps) {
   const { t } = useTranslation();
@@ -50,6 +55,8 @@ export function QrPayloadReviewCard({
     initialParsed,
   );
 
+  const autoHandledKeysRef = useRef<Set<string>>(new Set());
+
   const productsQuery = useQuery({
     queryKey: inventoryKeys.products(orgId, 1, ''),
     queryFn: () => fetchProducts(orgId, 1, 100),
@@ -61,41 +68,9 @@ export function QrPayloadReviewCard({
     enabled: Boolean(orgId),
   });
 
-  const handleInterpret = useCallback(
-    (input?: string, opts?: { recordHistory?: boolean; broadcast?: boolean }) => {
-      const text = input ?? rawInput;
-      const res = parseSupplySarthiQr(text);
-      setParsedJson(res);
-      setParseError(res.ok ? null : res.message);
-
-      if (res.ok && opts?.recordHistory !== false) {
-        const resolved = resolveQrAgainstCatalog(
-          res.payload,
-          productsQuery.data?.rows ?? [],
-          batchesQuery.data ?? [],
-        );
-        const saved = appendDetectHistory({
-          raw: text,
-          format: 'QR_JSON_V1',
-          sku: res.payload.product.sku,
-          name: res.payload.product.name,
-          barcode: res.payload.product.barcode,
-          batchNumber: res.payload.batch?.batch_number,
-          scenario: resolved.scenario,
-          source: 'local',
-        });
-        if (saved && opts?.broadcast !== false && onBroadcastDetection) {
-          void onBroadcastDetection(saved);
-        }
-      }
-    },
-    [batchesQuery.data, onBroadcastDetection, productsQuery.data?.rows, rawInput],
-  );
-
   const addProductMutation = useMutation({
-    mutationFn: async () => {
-      if (!parsedJson?.ok) throw new Error('No valid QR payload loaded.');
-      const { product, batch } = parsedJson.payload;
+    mutationFn: async (payload: SupplySarthiProductQrPayload) => {
+      const { product, batch } = payload;
       const created = await createProduct({
         organization_id: orgId,
         sku: product.sku,
@@ -133,17 +108,16 @@ export function QrPayloadReviewCard({
   });
 
   const addBatchMutation = useMutation({
-    mutationFn: async (productId: string) => {
-      if (!parsedJson?.ok || !parsedJson.payload.batch) {
-        throw new Error('No batch information in QR payload.');
-      }
-      const { batch } = parsedJson.payload;
+    mutationFn: async (args: {
+      productId: string;
+      batch: NonNullable<SupplySarthiProductQrPayload['batch']>;
+    }) => {
       return createBatch({
         organization_id: orgId,
-        product_id: productId,
-        batch_number: batch.batch_number,
-        manufacturing_date: batch.manufacturing_date ?? null,
-        expiry_date: batch.expiry_date ?? null,
+        product_id: args.productId,
+        batch_number: args.batch.batch_number,
+        manufacturing_date: args.batch.manufacturing_date ?? null,
+        expiry_date: args.batch.expiry_date ?? null,
       });
     },
     onSuccess: async (created) => {
@@ -160,6 +134,85 @@ export function QrPayloadReviewCard({
       });
     },
   });
+
+  const maybeAutoAdd = useCallback(
+    (payload: SupplySarthiProductQrPayload, products: { rows: ProductRow[] } | undefined, batches: BatchRow[] | undefined) => {
+      if (!orgId || !products || !batches) return;
+      const resolved = resolveQrAgainstCatalog(payload, products.rows, batches);
+      const dedupeKey = `${payload.product.sku.toLowerCase()}::${payload.batch?.batch_number?.toLowerCase() ?? ''}`;
+      if (autoHandledKeysRef.current.has(dedupeKey)) return;
+
+      if (resolved.scenario === 'new_product') {
+        autoHandledKeysRef.current.add(dedupeKey);
+        addProductMutation.mutate(payload);
+      } else if (
+        resolved.scenario === 'known_product_new_batch' &&
+        resolved.matchedProduct &&
+        payload.batch
+      ) {
+        autoHandledKeysRef.current.add(dedupeKey);
+        addBatchMutation.mutate({
+          productId: resolved.matchedProduct.id,
+          batch: payload.batch,
+        });
+      }
+    },
+    [addBatchMutation, addProductMutation, orgId],
+  );
+
+  // Automatically add new product/batch once catalog queries are loaded when opened from live scan/link
+  useEffect(() => {
+    if (!autoAddOnLoad || !parsedJson?.ok || !productsQuery.isSuccess || !batchesQuery.isSuccess) {
+      return;
+    }
+    maybeAutoAdd(parsedJson.payload, productsQuery.data, batchesQuery.data);
+  }, [
+    autoAddOnLoad,
+    batchesQuery.data,
+    batchesQuery.isSuccess,
+    maybeAutoAdd,
+    parsedJson,
+    productsQuery.data,
+    productsQuery.isSuccess,
+  ]);
+
+  const handleInterpret = useCallback(
+    (input?: string, opts?: { recordHistory?: boolean; broadcast?: boolean; autoAdd?: boolean }) => {
+      const text = input ?? rawInput;
+      const res = parseSupplySarthiQr(text);
+      setParsedJson(res);
+      setParseError(res.ok ? null : res.message);
+
+      if (res.ok) {
+        const products = productsQuery.data;
+        const batches = batchesQuery.data;
+        const resolved = resolveQrAgainstCatalog(
+          res.payload,
+          products?.rows ?? [],
+          batches ?? [],
+        );
+        if (opts?.recordHistory !== false) {
+          const saved = appendDetectHistory({
+            raw: text,
+            format: 'QR_JSON_V1',
+            sku: res.payload.product.sku,
+            name: res.payload.product.name,
+            barcode: res.payload.product.barcode,
+            batchNumber: res.payload.batch?.batch_number,
+            scenario: resolved.scenario,
+            source: 'local',
+          });
+          if (saved && opts?.broadcast !== false && onBroadcastDetection) {
+            void onBroadcastDetection(saved);
+          }
+        }
+        if (opts?.autoAdd !== false && products && batches) {
+          maybeAutoAdd(res.payload, products, batches);
+        }
+      }
+    },
+    [batchesQuery.data, maybeAutoAdd, onBroadcastDetection, productsQuery.data, rawInput],
+  );
 
   const handlePrefillSample = () => {
     const sample = JSON.stringify(
@@ -181,7 +234,7 @@ export function QrPayloadReviewCard({
       2,
     );
     setRawInput(sample);
-    handleInterpret(sample);
+    handleInterpret(sample, { autoAdd: true });
   };
 
   const resolution = parsedJson?.ok
@@ -297,7 +350,7 @@ export function QrPayloadReviewCard({
                 <Button
                   size="sm"
                   disabled={addProductMutation.isPending || !orgId}
-                  onClick={() => addProductMutation.mutate()}
+                  onClick={() => addProductMutation.mutate(parsedJson.payload)}
                 >
                   <PlusCircle className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                   {addProductMutation.isPending ? t('actions.saving') : t('qr.addProductToCatalog')}
@@ -310,7 +363,12 @@ export function QrPayloadReviewCard({
                 <Button
                   size="sm"
                   disabled={addBatchMutation.isPending || !orgId}
-                  onClick={() => addBatchMutation.mutate(resolution.matchedProduct!.id)}
+                  onClick={() =>
+                    addBatchMutation.mutate({
+                      productId: resolution.matchedProduct!.id,
+                      batch: parsedJson.payload.batch!,
+                    })
+                  }
                 >
                   <PlusCircle className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                   {addBatchMutation.isPending ? t('actions.saving') : t('qr.addBatchToProduct')}

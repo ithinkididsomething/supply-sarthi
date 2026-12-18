@@ -392,14 +392,15 @@ export function useScanner({ onSymbolsAccepted, debugEnabled = false }: UseScann
         video.videoHeight > 0
       ) {
         lastSampleAtRef.current = now;
-        // Centre crop (80% x 50%); full frame if stream is already tiny (<= 450 px)
+        // Centre crop (84% x 84%) so both square QR codes and wide 1D barcodes fit without clipping;
+        // full frame if stream is already tiny (<= 450 px).
         const vw = video.videoWidth;
         const vh = video.videoHeight;
         const isTiny = Math.max(vw, vh) <= 450;
-        const sx = isTiny ? 0 : Math.floor(vw * 0.1);
-        const sy = isTiny ? 0 : Math.floor(vh * 0.25);
-        const sw = isTiny ? vw : Math.max(64, Math.floor(vw * 0.8));
-        const sh = isTiny ? vh : Math.max(64, Math.floor(vh * 0.5));
+        const sx = isTiny ? 0 : Math.floor(vw * 0.08);
+        const sy = isTiny ? 0 : Math.floor(vh * 0.08);
+        const sw = isTiny ? vw : Math.max(64, Math.floor(vw * 0.84));
+        const sh = isTiny ? vh : Math.max(64, Math.floor(vh * 0.84));
         const outScale = sw > MAX_LIVE_CROP_WIDTH ? MAX_LIVE_CROP_WIDTH / sw : 1;
         const dw = Math.max(64, Math.round(sw * outScale));
         const dh = Math.max(64, Math.round(sh * outScale));
