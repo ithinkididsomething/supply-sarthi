@@ -1089,7 +1089,43 @@
     "barcode": "Barcode Number",
     "reorderLevel": "Reorder Level",
     "description": "Description",
-    "useInRegistration": "Auto-Fill Product Form"
+    "useInRegistration": "Auto-Fill Product Form",
+    "addProductToCatalog": "Add Product to Catalog",
+    "addBatchToProduct": "Add Batch to Product",
+    "productAdded": "Added {{name}} ({{sku}}) to catalog",
+    "batchAdded": "Added batch {{batch}} to product"
+  },
+  "deviceLink": {
+    "title": "Device Link",
+    "description": "Enter a shared Sync Code on any two devices to stream detections live — works across the same account, different accounts, or Demo Mode.",
+    "activeCodeLabel": "Active Sync Code",
+    "generateCode": "Generate Sync Code",
+    "enterCodePlaceholder": "Enter Sync Code (e.g. SS-4K9M)",
+    "linkAction": "Link Device",
+    "copyCode": "Copy Code",
+    "copied": "Copied",
+    "disconnect": "Disconnect",
+    "copiedToast": "Copied Sync Code {{code}}",
+    "linkedToast": "Linked to Sync Code {{code}}",
+    "createdToast": "Sync Code {{code}} ready — enter it on another device",
+    "receivedToast": "Received detection from linked device: {{label}}",
+    "status": {
+      "disconnected": "Not linked",
+      "connecting": "Linking...",
+      "connected": "Live linked",
+      "local": "Local mode"
+    }
+  },
+  "detectHistory": {
+    "title": "Detect History",
+    "description": "Last 25 scanned or linked detections stored on this device for quick review and re-opening.",
+    "clear": "Clear History",
+    "empty": "No detections recorded yet. Scan or validate a QR payload to build history.",
+    "open": "Review",
+    "source": {
+      "local": "This device",
+      "linked": "Linked device"
+    }
   },
   "requests": {
     "navLabel": "Requests",

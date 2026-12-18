@@ -90,6 +90,32 @@ export async function createProduct(input: {
   barcode?: string | null;
   reorder_level?: number | null;
 }): Promise<ProductRow> {
+  if (isDemoSessionActive()) {
+    const existing = DEMO_PRODUCTS.find(
+      (p) => p.sku.toLowerCase() === input.sku.trim().toLowerCase(),
+    );
+    if (existing) {
+      throw new Error(`Product with SKU "${input.sku}" already exists.`);
+    }
+    const now = new Date().toISOString();
+    const created: ProductRow = {
+      id: `prod-${Date.now()}`,
+      organization_id: input.organization_id || DEMO_ORG_ID,
+      sku: input.sku.trim(),
+      name: input.name.trim(),
+      category: input.category?.trim() || 'General',
+      description: input.description?.trim() ?? '',
+      unit_of_measurement: input.unit_of_measurement?.trim() || 'unit',
+      barcode: input.barcode?.trim() || null,
+      image_url: null,
+      reorder_level: input.reorder_level ?? 0,
+      is_active: true,
+      created_at: now,
+      updated_at: now,
+    };
+    DEMO_PRODUCTS.unshift(created);
+    return created;
+  }
   const { data, error } = await supabase.from('products').insert(input).select('*').single();
   if (error) {
     throw error;
@@ -149,6 +175,29 @@ export async function createBatch(input: {
   manufacturing_date?: string | null;
   expiry_date?: string | null;
 }): Promise<BatchRow> {
+  if (isDemoSessionActive()) {
+    const existing = DEMO_BATCHES.find(
+      (b) =>
+        b.product_id === input.product_id &&
+        b.batch_number.toLowerCase() === input.batch_number.trim().toLowerCase(),
+    );
+    if (existing) {
+      throw new Error(`Batch "${input.batch_number}" already exists for this product.`);
+    }
+    const now = new Date().toISOString();
+    const created: BatchRow = {
+      id: `batch-${Date.now()}`,
+      organization_id: input.organization_id || DEMO_ORG_ID,
+      product_id: input.product_id,
+      batch_number: input.batch_number.trim(),
+      manufacturing_date: input.manufacturing_date ?? null,
+      expiry_date: input.expiry_date ?? null,
+      created_at: now,
+      updated_at: now,
+    };
+    DEMO_BATCHES.unshift(created);
+    return created;
+  }
   const { data, error } = await supabase.from('batches').insert(input).select('*').single();
   if (error) {
     throw error;

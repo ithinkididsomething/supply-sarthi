@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2, QrCode } from 'lucide-react';
-import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, CheckCircle2, PlusCircle, QrCode } from 'lucide-react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
@@ -8,22 +8,47 @@ import { FormField } from '@/components/forms/FormField';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { useToast } from '@/components/ui/Toast';
+import { appendDetectHistory, type DetectHistoryEntry } from '@/lib/qr/detectHistory';
 import {
   buildSupplySarthiQrPayload,
   parseSupplySarthiQr,
   resolveQrAgainstCatalog,
 } from '@/lib/qr/productQrSchema';
-import { fetchBatches, fetchProducts, inventoryKeys } from '@/services/inventory.service';
+import {
+  createBatch,
+  createProduct,
+  fetchBatches,
+  fetchProducts,
+  inventoryKeys,
+} from '@/services/inventory.service';
 
-export function QrPayloadReviewCard() {
+interface QrPayloadReviewCardProps {
+  selectedEntry?: DetectHistoryEntry | null;
+  onBroadcastDetection?: (entry: DetectHistoryEntry) => Promise<boolean> | void;
+}
+
+export function QrPayloadReviewCard({
+  selectedEntry,
+  onBroadcastDetection,
+}: QrPayloadReviewCardProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { pushToast } = useToast();
   const { activeOrg, isDemoSession } = useAuth();
   const orgId = activeOrg?.id ?? '';
 
-  const [rawInput, setRawInput] = useState('');
-  const [parseError, setParseError] = useState<string | null>(null);
-  const [parsedJson, setParsedJson] = useState<ReturnType<typeof parseSupplySarthiQr> | null>(null);
+  const initialRaw = selectedEntry?.raw ?? '';
+  const initialParsed = initialRaw ? parseSupplySarthiQr(initialRaw) : null;
+
+  const [rawInput, setRawInput] = useState(initialRaw);
+  const [parseError, setParseError] = useState<string | null>(
+    initialParsed && !initialParsed.ok ? initialParsed.message : null,
+  );
+  const [parsedJson, setParsedJson] = useState<ReturnType<typeof parseSupplySarthiQr> | null>(
+    initialParsed,
+  );
 
   const productsQuery = useQuery({
     queryKey: inventoryKeys.products(orgId, 1, ''),
@@ -36,25 +61,121 @@ export function QrPayloadReviewCard() {
     enabled: Boolean(orgId),
   });
 
-  const handleInterpret = (input?: string) => {
-    const text = input ?? rawInput;
-    const res = parseSupplySarthiQr(text);
-    setParsedJson(res);
-    setParseError(res.ok ? null : res.message);
-  };
+  const handleInterpret = useCallback(
+    (input?: string, opts?: { recordHistory?: boolean; broadcast?: boolean }) => {
+      const text = input ?? rawInput;
+      const res = parseSupplySarthiQr(text);
+      setParsedJson(res);
+      setParseError(res.ok ? null : res.message);
+
+      if (res.ok && opts?.recordHistory !== false) {
+        const resolved = resolveQrAgainstCatalog(
+          res.payload,
+          productsQuery.data?.rows ?? [],
+          batchesQuery.data ?? [],
+        );
+        const saved = appendDetectHistory({
+          raw: text,
+          format: 'QR_JSON_V1',
+          sku: res.payload.product.sku,
+          name: res.payload.product.name,
+          barcode: res.payload.product.barcode,
+          batchNumber: res.payload.batch?.batch_number,
+          scenario: resolved.scenario,
+          source: 'local',
+        });
+        if (saved && opts?.broadcast !== false && onBroadcastDetection) {
+          void onBroadcastDetection(saved);
+        }
+      }
+    },
+    [batchesQuery.data, onBroadcastDetection, productsQuery.data?.rows, rawInput],
+  );
+
+  const addProductMutation = useMutation({
+    mutationFn: async () => {
+      if (!parsedJson?.ok) throw new Error('No valid QR payload loaded.');
+      const { product, batch } = parsedJson.payload;
+      const created = await createProduct({
+        organization_id: orgId,
+        sku: product.sku,
+        name: product.name,
+        category: product.category ?? 'General',
+        description: product.description ?? '',
+        unit_of_measurement: product.unit ?? 'unit',
+        barcode: product.barcode ?? null,
+        reorder_level: product.reorder_level ?? 0,
+      });
+      if (batch?.batch_number) {
+        await createBatch({
+          organization_id: orgId,
+          product_id: created.id,
+          batch_number: batch.batch_number,
+          manufacturing_date: batch.manufacturing_date ?? null,
+          expiry_date: batch.expiry_date ?? null,
+        });
+      }
+      return created;
+    },
+    onSuccess: async (created) => {
+      await queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
+      pushToast({
+        variant: 'success',
+        title: t('qr.productAdded', { name: created.name, sku: created.sku }),
+      });
+    },
+    onError: (err) => {
+      pushToast({
+        variant: 'error',
+        title: err instanceof Error ? err.message : t('errors.generic'),
+      });
+    },
+  });
+
+  const addBatchMutation = useMutation({
+    mutationFn: async (productId: string) => {
+      if (!parsedJson?.ok || !parsedJson.payload.batch) {
+        throw new Error('No batch information in QR payload.');
+      }
+      const { batch } = parsedJson.payload;
+      return createBatch({
+        organization_id: orgId,
+        product_id: productId,
+        batch_number: batch.batch_number,
+        manufacturing_date: batch.manufacturing_date ?? null,
+        expiry_date: batch.expiry_date ?? null,
+      });
+    },
+    onSuccess: async (created) => {
+      await queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
+      pushToast({
+        variant: 'success',
+        title: t('qr.batchAdded', { batch: created.batch_number }),
+      });
+    },
+    onError: (err) => {
+      pushToast({
+        variant: 'error',
+        title: err instanceof Error ? err.message : t('errors.generic'),
+      });
+    },
+  });
 
   const handlePrefillSample = () => {
     const sample = JSON.stringify(
       buildSupplySarthiQrPayload(
         {
-          name: 'Wooden Building Blocks Set',
-          sku: 'SKU-TOYS-01',
-          brand: 'KiddoCraft',
-          category: 'Toys & Games',
-          unit: 'unit',
-          storage: { min_temperature: 10, max_temperature: 35, handling_instructions: 'Keep dry' },
+          name: 'Smart Pallet Sensor Box',
+          sku: 'SKU-SENS-99',
+          barcode: '8901234599001',
+          brand: 'SarthiTech',
+          category: 'Electronics',
+          description: 'Packaged wireless warehouse tag kit',
+          unit: 'box',
+          reorder_level: 25,
+          storage: { min_temperature: 5, max_temperature: 40, handling_instructions: 'Keep dry' },
         },
-        { batch_number: 'B-TOYS-2701', manufacturing_date: '2026-12-01' },
+        { batch_number: 'B-SENS-2701', manufacturing_date: '2026-12-01' },
       ),
       null,
       2,
@@ -63,14 +184,13 @@ export function QrPayloadReviewCard() {
     handleInterpret(sample);
   };
 
-  const resolution =
-    parsedJson?.ok
-      ? resolveQrAgainstCatalog(
-          parsedJson.payload,
-          productsQuery.data?.rows ?? [],
-          batchesQuery.data ?? [],
-        )
-      : null;
+  const resolution = parsedJson?.ok
+    ? resolveQrAgainstCatalog(
+        parsedJson.payload,
+        productsQuery.data?.rows ?? [],
+        batchesQuery.data ?? [],
+      )
+    : null;
 
   const formatPair = (label: string, value: string) => `${label}: ${value}`;
 
@@ -173,19 +293,46 @@ export function QrPayloadReviewCard() {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-1">
+              {resolution.scenario === 'new_product' ? (
+                <Button
+                  size="sm"
+                  disabled={addProductMutation.isPending || !orgId}
+                  onClick={() => addProductMutation.mutate()}
+                >
+                  <PlusCircle className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                  {addProductMutation.isPending ? t('actions.saving') : t('qr.addProductToCatalog')}
+                </Button>
+              ) : null}
+
+              {resolution.scenario === 'known_product_new_batch' &&
+              resolution.matchedProduct &&
+              parsedJson.payload.batch ? (
+                <Button
+                  size="sm"
+                  disabled={addBatchMutation.isPending || !orgId}
+                  onClick={() => addBatchMutation.mutate(resolution.matchedProduct!.id)}
+                >
+                  <PlusCircle className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                  {addBatchMutation.isPending ? t('actions.saving') : t('qr.addBatchToProduct')}
+                </Button>
+              ) : null}
+
               {resolution.matchedProduct ? (
                 <Button
                   size="sm"
-                  onClick={() => navigate(`/stock?tab=items&drawer=product:${resolution.matchedProduct!.id}`)}
+                  variant="secondary"
+                  onClick={() =>
+                    navigate(`/stock?tab=items&drawer=product:${resolution.matchedProduct!.id}`)
+                  }
                 >
                   {t('qr.openMatchedProduct')}
                 </Button>
-              ) : (
-                <Button size="sm" onClick={() => navigate('/stock?tab=items&action=receive')}>
-                  {t('qr.registerNewProduct')}
-                </Button>
-              )}
-              <Button size="sm" variant="secondary" onClick={() => navigate('/stock?tab=items&action=receive')}>
+              ) : null}
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => navigate('/stock?tab=items&action=receive')}
+              >
                 {t('qr.proceedToReceive')}
               </Button>
             </div>
