@@ -33,7 +33,7 @@ export function ShipmentsWorkspacePage() {
   const { t } = useTranslation();
   const { activeOrg, activeRole } = useAuth();
   const orgId = activeOrg?.id ?? '';
-  const canWrite = hasPermission(activeRole, 'logistics:write');
+  const canWrite = hasPermission(activeRole, 'shipments:write');
   const { warehouseId, selectedWarehouse } = useWarehouseScope();
   const { openDrawer } = useEntityDrawer();
   const [searchParams] = useSearchParams();

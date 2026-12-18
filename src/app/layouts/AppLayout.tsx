@@ -16,7 +16,6 @@ import {
   QrCode,
   Search,
   Settings,
-  Sparkles,
   Sun,
   Truck,
   User,
@@ -28,17 +27,21 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useMatches, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
-import { HackathonModeProvider, useHackathonMode } from '@/app/HackathonModeProvider';
 import { useTheme } from '@/app/ThemeProvider';
 import { useWarehouseScope, WarehouseScopeProvider } from '@/app/WarehouseScopeProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { EntityDrawersHost } from '@/components/drawer/EntityDrawers';
-import { HackathonDock } from '@/components/hackathon/HackathonDock';
 import { CommandPalette } from '@/components/navigation/CommandPalette';
 import { Dialog } from '@/components/ui/Dialog';
 import { IncomingHandoffHost } from '@/features/capture/handoff/IncomingHandoffPrompt';
 import { useOrgRealtimeSync } from '@/hooks/useOrgRealtimeSync';
-import { hasAnyPermission, type Permission } from '@/lib/permissions';
+import {
+  getRoleDisplayKey,
+  hasAnyPermission,
+  type Permission,
+  PRIMARY_ROLES,
+  type PrimaryRole,
+} from '@/lib/permissions';
 import { cn } from '@/lib/utils/cn';
 
 interface PrimaryNavItem {
@@ -78,7 +81,7 @@ const PRIMARY_NAV: readonly PrimaryNavItem[] = [
     labelKey: 'ia.scan',
     to: '/scan',
     icon: QrCode,
-    permissions: ['inventory:write'],
+    permissions: ['detections:read', 'inventory:receive'],
   },
   {
     id: 'insights',
@@ -92,7 +95,7 @@ const PRIMARY_NAV: readonly PrimaryNavItem[] = [
     labelKey: 'ia.settings',
     to: '/settings',
     icon: Settings,
-    permissions: ['settings:org:write', 'settings:users:read'],
+    permissions: ['settings:org:write', 'settings:users:read', 'audit:read', 'audit:self'],
   },
 ];
 
@@ -103,9 +106,8 @@ interface RouteHandle {
 function AppLayoutShell() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { activeOrg, activeRole, profile, signOut } = useAuth();
+  const { activeOrg, activeRole, profile, signOut, isDemoSession, setDemoRole } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
-  const { enabled: hackathonEnabled, toggle: toggleHackathon } = useHackathonMode();
   const { warehouseId, warehouses, setWarehouseId } = useWarehouseScope();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -230,7 +232,7 @@ function AppLayoutShell() {
             {activeOrg?.name ?? t('topbar.noOrganization')}
           </div>
           {activeRole ? (
-            <div className="mt-1 text-[11px] text-slate-400">{t(`roles.${activeRole}`)}</div>
+            <div className="mt-1 text-[11px] text-slate-400">{t(getRoleDisplayKey(activeRole))}</div>
           ) : null}
         </div>
       ) : null}
@@ -399,23 +401,6 @@ function AppLayoutShell() {
 
             <button
               type="button"
-              onClick={toggleHackathon}
-              aria-pressed={hackathonEnabled}
-              aria-label={t('hackathon.toggle')}
-              title={t('hackathon.shortcutHint')}
-              className={cn(
-                'inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors',
-                hackathonEnabled
-                  ? 'border-[var(--color-primary)] bg-[var(--color-primary-subtle)] text-[var(--color-primary)]'
-                  : 'border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]',
-              )}
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline">{t('hackathon.badge')}</span>
-            </button>
-
-            <button
-              type="button"
               onClick={toggleTheme}
               aria-label={t('theme.toggle')}
               title={resolvedTheme === 'dark' ? t('theme.light') : t('theme.dark')}
@@ -470,10 +455,35 @@ function AppLayoutShell() {
                     </div>
                     {activeRole ? (
                       <div className="text-[11px] text-[var(--color-text-muted)]">
-                        {t(`roles.${activeRole}`)}
+                        {t(getRoleDisplayKey(activeRole))}
                       </div>
                     ) : null}
                   </div>
+                  {isDemoSession && setDemoRole ? (
+                    <div className="border-b border-[var(--color-border)] px-2.5 py-2">
+                      <label
+                        htmlFor="demo-role-switcher"
+                        className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-subtle)]"
+                      >
+                        {t('auth.demoRoleSwitcher')}
+                      </label>
+                      <select
+                        id="demo-role-switcher"
+                        value={activeRole ?? 'admin'}
+                        onChange={(e) => {
+                          setDemoRole(e.target.value as PrimaryRole);
+                          setUserMenuOpen(false);
+                        }}
+                        className="h-8 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-2 text-xs text-[var(--color-text)]"
+                      >
+                        {PRIMARY_ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {t(getRoleDisplayKey(r))}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
                   <button
                     type="button"
                     role="menuitem"
@@ -608,7 +618,6 @@ function AppLayoutShell() {
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <EntityDrawersHost />
       <IncomingHandoffHost />
-      <HackathonDock />
 
       <Dialog
         open={shortcutsOpen}
@@ -643,10 +652,8 @@ function AppLayoutShell() {
 
 export function AppLayout() {
   return (
-    <HackathonModeProvider>
-      <WarehouseScopeProvider>
-        <AppLayoutShell />
-      </WarehouseScopeProvider>
-    </HackathonModeProvider>
+    <WarehouseScopeProvider>
+      <AppLayoutShell />
+    </WarehouseScopeProvider>
   );
 }

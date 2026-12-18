@@ -5,6 +5,7 @@ import { useAuth } from '@/app/AuthProvider';
 import { useWarehouseScope } from '@/app/WarehouseScopeProvider';
 import { WorkspaceLayout, useWorkspaceTab } from '@/components/layout/WorkspaceLayout';
 import { Button } from '@/components/ui/Button';
+import { ProductConditionsPanel } from '@/features/inventory/ProductConditionsPanel';
 import { StockOverviewPage } from '@/features/inventory/StockOverviewPage';
 import { LocationOccupancyPage } from '@/features/locations/LocationOccupancyPage';
 import { LocationsPage } from '@/features/locations/LocationsPage';
@@ -19,8 +20,13 @@ export function StockWorkspacePage() {
   const { activeRole } = useAuth();
   const { selectedWarehouse } = useWarehouseScope();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { activeTab, setActiveTab } = useWorkspaceTab('items', ['items', 'locations', 'movements']);
-  const canShip = hasPermission(activeRole, 'logistics:write');
+  const { activeTab, setActiveTab } = useWorkspaceTab('items', [
+    'items',
+    'locations',
+    'movements',
+    'conditions',
+  ]);
+  const canShip = hasPermission(activeRole, 'shipments:write');
   const manageWarehouses = searchParams.get('manage') === 'warehouses';
 
   const toggleManageWarehouses = () => {
@@ -64,6 +70,7 @@ export function StockWorkspacePage() {
         { id: 'items', label: t('stockWorkspace.tabs.items') },
         { id: 'locations', label: t('stockWorkspace.tabs.locations') },
         { id: 'movements', label: t('stockWorkspace.tabs.movements') },
+        { id: 'conditions', label: t('stockWorkspace.tabs.conditions') },
       ]}
       activeTab={activeTab}
       onTabChange={setActiveTab}
@@ -79,6 +86,8 @@ export function StockWorkspacePage() {
           <LocationsPage />
           <LocationOccupancyPage />
         </div>
+      ) : activeTab === 'conditions' ? (
+        <ProductConditionsPanel />
       ) : (
         <StockMovementsPage />
       )}

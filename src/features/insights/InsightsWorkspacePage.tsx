@@ -8,9 +8,21 @@ import { hasPermission } from '@/lib/permissions';
 export function InsightsWorkspacePage() {
   const { t } = useTranslation();
   const { activeRole } = useAuth();
-  const canReports = hasPermission(activeRole, 'reports:read');
+  const canInventory =
+    hasPermission(activeRole, 'reports:inventory') || hasPermission(activeRole, 'reports:all');
+  const canShipments =
+    hasPermission(activeRole, 'reports:logistics') || hasPermission(activeRole, 'reports:all');
+  const canOperations = hasPermission(activeRole, 'reports:all');
   const canAlerts = hasPermission(activeRole, 'alerts:read');
-  const defaultTab = canReports ? 'inventory' : 'alerts';
+
+  const defaultTab = canInventory
+    ? 'inventory'
+    : canShipments
+      ? 'shipments'
+      : canOperations
+        ? 'operations'
+        : 'alerts';
+
   const { activeTab, setActiveTab } = useWorkspaceTab(defaultTab, [
     'inventory',
     'shipments',
@@ -18,23 +30,31 @@ export function InsightsWorkspacePage() {
     'alerts',
   ]);
 
+  const effectiveTab =
+    (activeTab === 'inventory' && canInventory) ||
+    (activeTab === 'shipments' && canShipments) ||
+    (activeTab === 'operations' && canOperations) ||
+    (activeTab === 'alerts' && canAlerts)
+      ? activeTab
+      : defaultTab;
+
   return (
     <WorkspaceLayout
       title={t('ia.insights')}
       subtitle={t('ia.insightsSubtitle')}
       tabs={[
-        { id: 'inventory', label: t('insightsWorkspace.tabs.inventory'), visible: canReports },
-        { id: 'shipments', label: t('insightsWorkspace.tabs.shipments'), visible: canReports },
-        { id: 'operations', label: t('insightsWorkspace.tabs.operations'), visible: canReports },
+        { id: 'inventory', label: t('insightsWorkspace.tabs.inventory'), visible: canInventory },
+        { id: 'shipments', label: t('insightsWorkspace.tabs.shipments'), visible: canShipments },
+        { id: 'operations', label: t('insightsWorkspace.tabs.operations'), visible: canOperations },
         { id: 'alerts', label: t('insightsWorkspace.tabs.alerts'), visible: canAlerts },
       ]}
-      activeTab={activeTab}
+      activeTab={effectiveTab}
       onTabChange={setActiveTab}
     >
-      {activeTab === 'alerts' ? (
+      {effectiveTab === 'alerts' ? (
         <AlertsPage />
       ) : (
-        <ReportsPage section={activeTab as 'inventory' | 'shipments' | 'operations'} />
+        <ReportsPage section={effectiveTab as 'inventory' | 'shipments' | 'operations'} />
       )}
     </WorkspaceLayout>
   );

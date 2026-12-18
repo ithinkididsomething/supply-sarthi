@@ -7,7 +7,7 @@ import { StatusBadge, type SemanticStatus } from '@/components/feedback/StatusBa
 import { PageHeader } from '@/components/navigation/PageHeader';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
 import { mapAppError } from '@/lib/errors';
-import { hasPermission, type AppRole } from '@/lib/permissions';
+import { getRoleDisplayKey, hasPermission, PRIMARY_ROLES, type AppRole } from '@/lib/permissions';
 import type { MembershipStatus } from '@/lib/supabase/database.types';
 import {
   fetchOrganizationMembers,
@@ -15,14 +15,6 @@ import {
   setMemberRole,
   setMemberStatus,
 } from '@/services/organization.service';
-
-const ALL_ROLES: readonly AppRole[] = [
-  'admin',
-  'warehouse_manager',
-  'inventory_staff',
-  'logistics_staff',
-  'viewer',
-];
 
 const STATUS_TO_SEMANTIC: Record<MembershipStatus, SemanticStatus> = {
   active: 'healthy',
@@ -101,14 +93,14 @@ export function UserManagementPage() {
             }
             className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1 text-xs text-[var(--color-text)]"
           >
-            {ALL_ROLES.map((r) => (
+            {PRIMARY_ROLES.map((r) => (
               <option key={r} value={r}>
-                {t(`roles.${r}`)}
+                {t(getRoleDisplayKey(r))}
               </option>
             ))}
           </select>
         ) : (
-          <span>{t(`roles.${row.role}`)}</span>
+          <span>{t(getRoleDisplayKey(row.role))}</span>
         ),
     },
     {

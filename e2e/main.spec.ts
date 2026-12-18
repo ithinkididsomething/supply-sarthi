@@ -1,25 +1,59 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('opens directly into Hackathon Demo Command Center with zero login wall and zero axe violations', async ({
+async function enterViaDemoLogin(page: Page) {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByLabel('Email address')).toBeVisible();
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await page.getByRole('button', { name: 'Demo login' }).click();
+  await expect(page).toHaveURL('/');
+}
+
+test('unauthenticated users land on login page, demo login enters Admin Control Center with no floating demo dock', async ({
   page,
 }) => {
-  await page.goto('/');
-  await expect(page).toHaveURL('/');
-  await expect(page.getByText('Live Operations Pipeline')).toBeVisible();
-  await expect(page.getByText('Needs attention')).toBeVisible();
+  await enterViaDemoLogin(page);
+  await expect(page.getByText('Executive & Technical Control Center')).toBeVisible();
+  await expect(page.getByText('Hackathon Showcase Deck')).toHaveCount(0);
 
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   const severe = axe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
   expect(severe).toEqual([]);
 });
 
+test('switching between all 4 primary roles updates dashboard and enforces route guards', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await enterViaDemoLogin(page);
+
+  // Switch to Manager
+  await page.getByLabel('Account & preferences').click();
+  await page.getByLabel('Demo Role Preview').selectOption('warehouse_manager');
+  await expect(page.getByText('Operations Command Center')).toBeVisible();
+  await page.goto('/settings?tab=integrations');
+  await expect(page.getByText('Registered Integration Clients')).toHaveCount(0);
+
+  // Switch to Inventory Staff
+  await page.goto('/');
+  await page.getByLabel('Account & preferences').click();
+  await page.getByLabel('Demo Role Preview').selectOption('inventory_staff');
+  await expect(page.getByText('Inventory Workspace')).toBeVisible();
+
+  // Switch to Logistics Staff
+  await page.getByLabel('Account & preferences').click();
+  await page.getByLabel('Demo Role Preview').selectOption('logistics_staff');
+  await expect(page.getByText('Logistics & Fleet Workspace')).toBeVisible();
+  await page.goto('/scan');
+  await expect(page.getByText('Access restricted')).toBeVisible();
+});
+
 test('mobile viewport has bottom nav, card table, zero horizontal overflow, and passes axe', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await expect(page).toHaveURL('/');
+  await enterViaDemoLogin(page);
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
@@ -37,6 +71,7 @@ test('mobile viewport has bottom nav, card table, zero horizontal overflow, and 
 test('all legacy routes redirect to canonical IA workspaces with zero broken bookmarks', async ({
   page,
 }) => {
+  await enterViaDemoLogin(page);
   const legacyRedirects: Array<[string, RegExp]> = [
     ['/inventory/products', /\/stock\?tab=items/],
     ['/inventory/products/detail', /\/stock\?tab=items/],
@@ -66,12 +101,11 @@ test('all legacy routes redirect to canonical IA workspaces with zero broken boo
   }
 });
 
-test('desktop 6-item primary nav, URL state, drawer escape, and axe AA across unified workspaces', async ({
+test('desktop 6-item primary nav, URL state, drawer escape, conditions tab, and axe AA across unified workspaces', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await expect(page).toHaveURL('/');
+  await enterViaDemoLogin(page);
 
   const navLinks = page.locator('aside nav a');
   await expect(navLinks).toHaveCount(6);
@@ -81,7 +115,23 @@ test('desktop 6-item primary nav, URL state, drawer escape, and axe AA across un
   await page.keyboard.press('Escape');
   await expect(page).not.toHaveURL(/drawer=/);
 
-  for (const route of ['/', '/stock', '/shipments', '/scan', '/insights', '/settings', '/help']) {
+  await page.goto('/stock?tab=conditions');
+  await expect(page.getByText('Product Condition Observations')).toBeVisible();
+  await expect(page.getByText('Batch Expiry Monitoring')).toBeVisible();
+
+  for (const route of [
+    '/',
+    '/stock',
+    '/stock?tab=conditions',
+    '/shipments',
+    '/scan',
+    '/insights',
+    '/settings',
+    '/settings?tab=audit',
+    '/settings?tab=integrations',
+    '/settings?tab=health',
+    '/help',
+  ]) {
     await page.goto(route);
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     const severe = axe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');

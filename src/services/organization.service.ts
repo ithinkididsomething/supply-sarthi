@@ -1,3 +1,4 @@
+import { DEMO_MEMBERS, isDemoSessionActive } from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import type { AppRole, Database, MembershipStatus } from '@/lib/supabase/database.types';
 import { fetchMyProfile } from '@/services/auth.service';
@@ -120,6 +121,20 @@ export async function fetchOrganizationMembers(
   pageSize: number,
   search?: string,
 ): Promise<{ rows: OrganizationMemberDetail[]; total: number }> {
+  if (isDemoSessionActive()) {
+    let rows = [...DEMO_MEMBERS];
+    if (search && search.trim() !== '') {
+      const q = search.trim().toLowerCase();
+      rows = rows.filter(
+        (r) =>
+          r.profile?.full_name.toLowerCase().includes(q) ||
+          r.profile?.email.toLowerCase().includes(q) ||
+          r.role.toLowerCase().includes(q),
+      );
+    }
+    return { rows, total: rows.length };
+  }
+
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
@@ -156,6 +171,19 @@ export async function setMemberRole(
   targetUserId: string,
   role: AppRole,
 ): Promise<MembershipRow> {
+  if (isDemoSessionActive()) {
+    const member = DEMO_MEMBERS.find((m) => m.user_id === targetUserId);
+    if (member) member.role = role;
+    return {
+      id: member?.id ?? 'mem-demo',
+      organization_id: orgId,
+      user_id: targetUserId,
+      role,
+      status: member?.status ?? 'active',
+      created_at: member?.created_at ?? new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+  }
   const { data, error } = await supabase.rpc('set_member_role', {
     p_org_id: orgId,
     p_target_user_id: targetUserId,
@@ -173,6 +201,19 @@ export async function setMemberStatus(
   targetUserId: string,
   status: MembershipStatus,
 ): Promise<MembershipRow> {
+  if (isDemoSessionActive()) {
+    const member = DEMO_MEMBERS.find((m) => m.user_id === targetUserId);
+    if (member) member.status = status;
+    return {
+      id: member?.id ?? 'mem-demo',
+      organization_id: orgId,
+      user_id: targetUserId,
+      role: member?.role ?? 'inventory_staff',
+      status,
+      created_at: member?.created_at ?? new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+  }
   const { data, error } = await supabase.rpc('set_member_status', {
     p_org_id: orgId,
     p_target_user_id: targetUserId,

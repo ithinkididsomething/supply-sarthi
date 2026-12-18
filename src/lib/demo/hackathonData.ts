@@ -698,11 +698,231 @@ export const DEMO_MEMBERS: OrganizationMemberDetail[] = [
     created_at: NOW,
     profile: {
       id: DEMO_PROFILE_ID,
-      full_name: 'Hackathon Presenter',
-      email: 'demo@supplysarthi.local',
+      full_name: 'Aarav Admin',
+      email: 'admin@supplysarthi.local',
+    },
+  },
+  {
+    id: 'mem-demo-2',
+    organization_id: DEMO_ORG_ID,
+    user_id: '00000000-0000-4000-8000-000000000012',
+    role: 'warehouse_manager',
+    status: 'active',
+    created_at: NOW,
+    profile: {
+      id: '00000000-0000-4000-8000-000000000012',
+      full_name: 'Maya Manager',
+      email: 'manager@supplysarthi.local',
+    },
+  },
+  {
+    id: 'mem-demo-3',
+    organization_id: DEMO_ORG_ID,
+    user_id: '00000000-0000-4000-8000-000000000013',
+    role: 'inventory_staff',
+    status: 'active',
+    created_at: NOW,
+    profile: {
+      id: '00000000-0000-4000-8000-000000000013',
+      full_name: 'Ishaan Inventory',
+      email: 'inventory@supplysarthi.local',
+    },
+  },
+  {
+    id: 'mem-demo-4',
+    organization_id: DEMO_ORG_ID,
+    user_id: '00000000-0000-4000-8000-000000000014',
+    role: 'logistics_staff',
+    status: 'active',
+    created_at: NOW,
+    profile: {
+      id: '00000000-0000-4000-8000-000000000014',
+      full_name: 'Lakshmi Logistics',
+      email: 'logistics@supplysarthi.local',
     },
   },
 ];
+
+export interface DemoConditionRecord {
+  id: string;
+  organization_id: string;
+  product_id: string;
+  product_name: string;
+  sku: string;
+  batch_id: string | null;
+  batch_number: string | null;
+  location_id: string | null;
+  location_code: string | null;
+  condition: 'normal' | 'damaged' | 'requires_inspection' | 'quarantined';
+  quantity_affected: number | null;
+  source: 'manual' | 'cv_event' | 'inspection';
+  cv_event_id: string | null;
+  notes: string;
+  observed_at: string;
+}
+
+export const DEMO_PRODUCT_CONDITIONS: DemoConditionRecord[] = [
+  {
+    id: 'cond-1',
+    organization_id: DEMO_ORG_ID,
+    product_id: 'prod-2',
+    product_name: 'Hydroponic Roma Tomatoes',
+    sku: 'SKU-TOMT-03',
+    batch_id: 'batch-2',
+    batch_number: 'B-TOMT-2612',
+    location_id: 'loc-2',
+    location_code: 'MUM-PORT-B2',
+    condition: 'requires_inspection',
+    quantity_affected: 12,
+    source: 'inspection',
+    cv_event_id: null,
+    notes: 'Surface bruising spotted during Dock B2 intake check',
+    observed_at: new Date(Date.now() - 25 * 60_000).toISOString(),
+  },
+  {
+    id: 'cond-2',
+    organization_id: DEMO_ORG_ID,
+    product_id: 'prod-3',
+    product_name: 'Insulin Glargine Pens',
+    sku: 'SKU-INSU-06',
+    batch_id: 'batch-3',
+    batch_number: 'B-INSU-2611',
+    location_id: 'loc-3',
+    location_code: 'BLR-PHARM-C1',
+    condition: 'normal',
+    quantity_affected: 45,
+    source: 'manual',
+    cv_event_id: null,
+    notes: 'Cold-chain seal intact (2-8C verified)',
+    observed_at: new Date(Date.now() - 90 * 60_000).toISOString(),
+  },
+  {
+    id: 'cond-3',
+    organization_id: DEMO_ORG_ID,
+    product_id: 'prod-4',
+    product_name: 'Alphonso Mango Crates',
+    sku: 'SKU-MANG-04',
+    batch_id: 'batch-4',
+    batch_number: 'B-MANG-2612',
+    location_id: 'loc-2',
+    location_code: 'MUM-PORT-B2',
+    condition: 'damaged',
+    quantity_affected: 6,
+    source: 'manual',
+    cv_event_id: null,
+    notes: 'Outer corrugated crates crushed in transit pallet',
+    observed_at: new Date(Date.now() - 180 * 60_000).toISOString(),
+  },
+];
+
+export const DEMO_EXPIRY_STATUSES = [
+  {
+    batch_id: 'batch-1',
+    organization_id: DEMO_ORG_ID,
+    expiry_date: '2027-01-15',
+    status: 'ok' as const,
+    days_remaining: 28,
+    computed_at: NOW,
+    source_version: 'expiry-svc-1.0',
+  },
+  {
+    batch_id: 'batch-2',
+    organization_id: DEMO_ORG_ID,
+    expiry_date: '2026-12-24',
+    status: 'expiring_soon' as const,
+    days_remaining: 6,
+    computed_at: NOW,
+    source_version: 'expiry-svc-1.0',
+  },
+  {
+    batch_id: 'batch-3',
+    organization_id: DEMO_ORG_ID,
+    expiry_date: '2026-12-16',
+    status: 'expired' as const,
+    days_remaining: -2,
+    computed_at: NOW,
+    source_version: 'expiry-svc-1.0',
+  },
+];
+
+export const DEMO_AUDIT_LOGS = [
+  {
+    id: 'aud-1',
+    organization_id: DEMO_ORG_ID,
+    user_id: DEMO_PROFILE_ID,
+    actor_name: 'Aarav Admin',
+    actor_email: 'admin@supplysarthi.local',
+    action: 'integration_client.rotated',
+    entity_type: 'integration_client',
+    entity_id: 'ic-cv-edge-1',
+    details: { client: 'Delhi Dock CV Edge' },
+    created_at: new Date(Date.now() - 15 * 60_000).toISOString(),
+  },
+  {
+    id: 'aud-2',
+    organization_id: DEMO_ORG_ID,
+    user_id: '00000000-0000-4000-8000-000000000013',
+    actor_name: 'Ishaan Inventory',
+    actor_email: 'inventory@supplysarthi.local',
+    action: 'stock_movement.receipt',
+    entity_type: 'stock_movement',
+    entity_id: 'mov-1',
+    details: { sku: 'SKU-APPL-01', quantity: 300, location: 'DEL-COLD-A1' },
+    created_at: new Date(Date.now() - 35 * 60_000).toISOString(),
+  },
+  {
+    id: 'aud-3',
+    organization_id: DEMO_ORG_ID,
+    user_id: '00000000-0000-4000-8000-000000000014',
+    actor_name: 'Lakshmi Logistics',
+    actor_email: 'logistics@supplysarthi.local',
+    action: 'shipment.dispatched',
+    entity_type: 'shipment',
+    entity_id: 'shp-1',
+    details: { shipment_number: 'SHP-HACK-1001', vehicle: 'DL-01-GC-4821' },
+    created_at: new Date(Date.now() - 60 * 60_000).toISOString(),
+  },
+  {
+    id: 'aud-4',
+    organization_id: DEMO_ORG_ID,
+    user_id: '00000000-0000-4000-8000-000000000012',
+    actor_name: 'Maya Manager',
+    actor_email: 'manager@supplysarthi.local',
+    action: 'product_condition.recorded',
+    entity_type: 'product_condition',
+    entity_id: 'cond-1',
+    details: { sku: 'SKU-TOMT-03', condition: 'requires_inspection', quantity_affected: 12 },
+    created_at: new Date(Date.now() - 95 * 60_000).toISOString(),
+  },
+];
+
+export const DEMO_INTEGRATION_HEALTH = {
+  clients: [
+    {
+      id: 'ic-cv-edge-1',
+      name: 'Delhi Dock CV Edge (Subsystem Boundary)',
+      scopes: ['cv:ingest'],
+      is_active: true,
+      last_used_at: new Date(Date.now() - 12 * 60_000).toISOString(),
+      created_at: NOW,
+    },
+    {
+      id: 'ic-expiry-1',
+      name: 'Expiry Monitoring Service (Subsystem Boundary)',
+      scopes: ['expiry:ingest'],
+      is_active: true,
+      last_used_at: new Date(Date.now() - 40 * 60_000).toISOString(),
+      created_at: NOW,
+    },
+  ],
+  cv_events_pending: 1,
+  cv_events_total: 4,
+  expiry_tracked_batches: 3,
+  expiry_expiring_soon: 1,
+  expiry_expired: 1,
+  condition_alerts: 2,
+  checked_at: NOW,
+};
 
 export function searchDemoEntities(query: string): GlobalSearchResult[] {
   const q = query.trim().toLowerCase();

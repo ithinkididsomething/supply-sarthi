@@ -20,6 +20,7 @@ import { useAuth } from '@/app/AuthProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { PageHeader } from '@/components/navigation/PageHeader';
 import { useToast } from '@/components/ui/Toast';
+import { hasPermission } from '@/lib/permissions';
 import { supabase } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils/cn';
 import { formatDateTime } from '@/lib/utils/formatters';
@@ -109,10 +110,7 @@ export function CvCapturePage() {
   const { pushToast } = useToast();
   const orgId = activeOrg?.id ?? '';
   const profileId = profile?.id ?? null;
-  const canCreateHandoff =
-    activeRole === 'admin' ||
-    activeRole === 'warehouse_manager' ||
-    activeRole === 'inventory_staff';
+  const canCreateHandoff = hasPermission(activeRole, 'detections:ingest');
   const selfDevice = useDeviceIdentity();
   const otherDevices = useDevicePresence(orgId, profileId, selfDevice);
   const showDebug = isDebugFlagEnabled();

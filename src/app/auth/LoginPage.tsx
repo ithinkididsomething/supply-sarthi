@@ -9,7 +9,7 @@ import { resendConfirmationEmail, signInWithPassword } from '@/services/auth.ser
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { user, authCallbackErrorKey, clearAuthCallbackError } = useAuth();
+  const { user, authCallbackErrorKey, clearAuthCallbackError, signInDemo } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -123,6 +123,21 @@ export function LoginPage() {
           {t('auth.noAccount')}
         </Link>
       </div>
+
+      {signInDemo ? (
+        <div className="flex justify-end pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              signInDemo('admin');
+              navigate('/', { replace: true });
+            }}
+            className="cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-subtle)] opacity-75 transition-opacity hover:underline hover:opacity-100"
+          >
+            {t('auth.demoLogin')}
+          </button>
+        </div>
+      ) : null}
     </form>
   );
 }

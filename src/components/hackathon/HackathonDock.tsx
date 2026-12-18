@@ -197,24 +197,22 @@ export function HackathonDock() {
                 <select
                   aria-label={t('users.role')}
                   value={activeRole ?? 'admin'}
-                  onChange={(e) =>
-                    setDemoRole(
-                      e.target.value as
-                        | 'admin'
-                        | 'warehouse_manager'
-                        | 'inventory_staff'
-                        | 'logistics_staff'
-                        | 'viewer',
-                    )
-                  }
-                  className="h-8 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs font-medium"
-                >
-                  <option value="admin">{t('roles.admin')}</option>
-                  <option value="warehouse_manager">{t('roles.warehouse_manager')}</option>
-                  <option value="inventory_staff">{t('roles.inventory_staff')}</option>
-                  <option value="logistics_staff">{t('roles.logistics_staff')}</option>
-                  <option value="viewer">{t('roles.viewer')}</option>
-                </select>
+                    onChange={(e) =>
+                      setDemoRole(
+                        e.target.value as
+                          | 'admin'
+                          | 'warehouse_manager'
+                          | 'inventory_staff'
+                          | 'logistics_staff',
+                      )
+                    }
+                    className="h-8 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs font-medium"
+                  >
+                    <option value="admin">{t('roles.admin')}</option>
+                    <option value="warehouse_manager">{t('roles.warehouse_manager')}</option>
+                    <option value="inventory_staff">{t('roles.inventory_staff')}</option>
+                    <option value="logistics_staff">{t('roles.logistics_staff')}</option>
+                  </select>
               ) : null}
               <Button
                 size="sm"

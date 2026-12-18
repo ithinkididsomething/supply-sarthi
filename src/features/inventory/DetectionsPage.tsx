@@ -7,6 +7,7 @@ import { StatusBadge, type SemanticStatus } from '@/components/feedback/StatusBa
 import { PageHeader } from '@/components/navigation/PageHeader';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
 import { mapAppError } from '@/lib/errors';
+import { hasPermission } from '@/lib/permissions';
 import { formatDateTime } from '@/lib/utils/formatters';
 import {
   approveCvEvent,
@@ -33,7 +34,7 @@ export function DetectionsPage() {
   const queryClient = useQueryClient();
   const { activeOrg, activeRole } = useAuth();
   const orgId = activeOrg?.id ?? '';
-  const canReview = activeRole === 'admin' || activeRole === 'warehouse_manager';
+  const canReview = hasPermission(activeRole, 'detections:review');
 
   const [statusFilter, setStatusFilter] = useState<CvEventStatus | ''>('');
   const [rawTarget, setRawTarget] = useState<CvEventRow | null>(null);

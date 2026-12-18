@@ -1,5 +1,6 @@
 import { type QueryKey, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { isDemoSessionActive } from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import { analyticsKeys } from '@/services/analytics.service';
 import { cvQueryKeys } from '@/services/cv.service';
@@ -78,6 +79,7 @@ function serializeKey(key: QueryKey): string {
 
 export function useOrgRealtimeSync(orgId: string): RealtimeConnectionState {
   const queryClient = useQueryClient();
+  const instanceId = useId();
   const [connectionState, setConnectionState] = useState<RealtimeConnectionState>(() => {
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       return 'offline';
@@ -90,7 +92,7 @@ export function useOrgRealtimeSync(orgId: string): RealtimeConnectionState {
   const wasDisconnectedRef = useRef(false);
 
   useEffect(() => {
-    if (!orgId) {
+    if (!orgId || isDemoSessionActive()) {
       return;
     }
 
@@ -119,7 +121,7 @@ export function useOrgRealtimeSync(orgId: string): RealtimeConnectionState {
       scheduleInvalidation(getAllOrgScopedQueryKeys(orgId));
     };
 
-    let channel = supabase.channel(`org-sync:${orgId}`);
+    let channel = supabase.channel(`org-sync:${orgId}:${instanceId}`);
     for (const table of REALTIME_SYNC_TABLES) {
       channel = channel.on(
         'postgres_changes',
@@ -185,10 +187,13 @@ export function useOrgRealtimeSync(orgId: string): RealtimeConnectionState {
       document.removeEventListener('visibilitychange', onVisibilityChange);
       void supabase.removeChannel(channel);
     };
-  }, [orgId, queryClient]);
+  }, [instanceId, orgId, queryClient]);
 
   if (!orgId) {
     return typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'reconnecting';
+  }
+  if (isDemoSessionActive()) {
+    return typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'live';
   }
   return connectionState;
 }

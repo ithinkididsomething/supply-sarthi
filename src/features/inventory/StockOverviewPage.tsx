@@ -35,7 +35,7 @@ export function StockOverviewPage() {
   const { activeOrg, activeRole } = useAuth();
   const orgId = activeOrg?.id ?? '';
   const canWrite = hasPermission(activeRole, 'inventory:write');
-  const canAdjust = activeRole === 'admin' || activeRole === 'warehouse_manager';
+  const canAdjust = hasPermission(activeRole, 'inventory:adjust');
   const [searchParams] = useSearchParams();
   const { openDrawer } = useEntityDrawer();
 

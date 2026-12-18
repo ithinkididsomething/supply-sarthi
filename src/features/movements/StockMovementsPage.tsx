@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { PageHeader } from '@/components/navigation/PageHeader';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
 import { mapAppError } from '@/lib/errors';
+import { hasPermission } from '@/lib/permissions';
 import type { MovementType } from '@/lib/supabase/database.types';
 import { generateOperationId } from '@/lib/validation/inventory';
 import {
@@ -31,7 +32,7 @@ export function StockMovementsPage() {
   const queryClient = useQueryClient();
   const { activeOrg, activeRole } = useAuth();
   const orgId = activeOrg?.id ?? '';
-  const canReverse = activeRole === 'admin' || activeRole === 'warehouse_manager';
+  const canReverse = hasPermission(activeRole, 'inventory:reverse');
 
   const [page, setPage] = useState(1);
   const [movementType, setMovementType] = useState<MovementType | ''>('');

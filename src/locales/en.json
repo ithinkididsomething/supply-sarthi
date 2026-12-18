@@ -53,8 +53,8 @@
     "inactive": "Inactive"
   },
   "roles": {
-    "admin": "Admin",
-    "warehouse_manager": "Warehouse Manager",
+    "admin": "Executive / Technical Admin",
+    "warehouse_manager": "Manager",
     "inventory_staff": "Inventory Staff",
     "logistics_staff": "Logistics Staff",
     "viewer": "Viewer"
@@ -82,7 +82,9 @@
     "signupSuccess": "Account created. Open the confirmation email (check Spam too) to verify before signing in.",
     "resendConfirmation": "Resend confirmation email",
     "resendingConfirmation": "Sending...",
-    "confirmationResent": "Confirmation email sent. Check your inbox and Spam folder."
+    "confirmationResent": "Confirmation email sent. Check your inbox and Spam folder.",
+    "demoLogin": "Demo login",
+    "demoRoleSwitcher": "Demo Role Preview"
   },
   "onboarding": {
     "title": "Create your organization",
@@ -701,7 +703,8 @@
     "tabs": {
       "items": "Items",
       "locations": "Locations",
-      "movements": "Movements"
+      "movements": "Movements",
+      "conditions": "Expiry & Conditions"
     },
     "columns": {
       "outbound": "Outbound / Reserved"
@@ -736,7 +739,10 @@
       "organization": "Organization",
       "people": "People & roles",
       "preferences": "Preferences",
-      "about": "About"
+      "about": "About",
+      "audit": "Audit Logs",
+      "integrations": "Integrations",
+      "health": "System Health"
     },
     "preferencesHelp": "Theme (Light/Dark), language (English/Hindi), and default warehouse scope are saved automatically per user."
   },
@@ -790,5 +796,123 @@
     "markReady": "Mark Ready & Reserve Stock immediately",
     "invalidDates": "Expected end date must be after start date.",
     "invalidItems": "Select a product, batch, and positive quantity for each item."
+  },
+  "expiryStatus": {
+    "ok": "Healthy",
+    "expiring_soon": "Expiring soon",
+    "expired": "Expired"
+  },
+  "conditions": {
+    "title": "Product Condition Observations",
+    "description": "Track normal, damaged, inspection-pending, and quarantined stock across locations.",
+    "expiryTitle": "Batch Expiry Monitoring",
+    "expiryDescription": "Read-only status feed from the dedicated expiry monitoring subsystem.",
+    "expiryEmpty": "No expiry status records received from the expiry subsystem yet.",
+    "daysRemaining": "{{days}} days remaining",
+    "recordAction": "Record Condition",
+    "qtyAffected": "{{count}} units affected",
+    "empty": "No condition observations recorded yet.",
+    "status": {
+      "normal": "Normal",
+      "damaged": "Damaged",
+      "requires_inspection": "Requires inspection",
+      "quarantined": "Quarantined"
+    },
+    "fields": {
+      "product": "Product",
+      "location": "Location",
+      "anyLocation": "Unspecified location",
+      "condition": "Condition",
+      "quantity": "Quantity affected",
+      "notes": "Notes"
+    }
+  },
+  "audit": {
+    "title": "Audit & Activity Log",
+    "description": "Traceable, role-scoped record of important operational and administrative actions.",
+    "scopeFull": "Full access",
+    "scopeOperational": "Operational scope",
+    "scopeActivity": "Role activity",
+    "empty": "No audit events recorded for your scope yet.",
+    "systemActor": "System",
+    "columns": {
+      "time": "Time",
+      "actor": "Actor",
+      "action": "Action",
+      "entity": "Record"
+    }
+  },
+  "integrationsPanel": {
+    "secretsNotice": "API keys, credentials, and raw key hashes are strictly protected on the backend and never exposed through the frontend.",
+    "cvBoundaryTitle": "Computer Vision Subsystem Boundary",
+    "cvBoundaryDescription": "Detections arrive as reviewable events and never silently mutate official stock balances.",
+    "expiryBoundaryTitle": "Expiry Monitoring Subsystem Boundary",
+    "expiryBoundaryDescription": "Expiry calculations belong to the external subsystem; the main platform validates and displays results.",
+    "pendingReviews": "Pending reviews",
+    "trackedBatches": "Tracked batches",
+    "clientsTitle": "Registered Integration Clients",
+    "clientsDescription": "Active external service connections (metadata only).",
+    "noClients": "No integration clients registered yet.",
+    "active": "Active",
+    "revoked": "Revoked",
+    "neverUsed": "Never used"
+  },
+  "systemHealth": {
+    "backendLabel": "Database & API",
+    "demoStore": "Local demo store",
+    "connected": "Connected",
+    "checkedAt": "Checked: {{time}}",
+    "realtimeLabel": "Realtime Sync",
+    "securityLabel": "Access Control",
+    "rlsEnforced": "RBAC + RLS Enforced",
+    "signalsTitle": "Operational Subsystem Signals",
+    "signalsDescription": "Live counts across external subsystem feeds and condition observations.",
+    "cvPending": "CV Events Pending",
+    "expirySoon": "Expiring Soon",
+    "expiredBatches": "Expired Batches",
+    "conditionAlerts": "Condition Alerts"
+  },
+  "roleDashboards": {
+    "viewAll": "View all",
+    "admin": {
+      "title": "Executive & Technical Control Center",
+      "subtitle": "Full operational oversight, user management, integrations, audit logs, and platform health.",
+      "systemHealth": "System Health",
+      "systemHealthDesc": "Backend, realtime sync, and RLS status.",
+      "integrations": "Integrations",
+      "integrationsDesc": "CV & Expiry subsystem boundaries.",
+      "users": "Users & Roles",
+      "usersDesc": "Active members in this organization.",
+      "recentAudit": "Recent Audit Activity",
+      "inspect": "Inspect",
+      "manage": "Manage"
+    },
+    "manager": {
+      "title": "Operations Command Center",
+      "subtitle": "Complete oversight of inventory, warehouses, expiry, conditions, and logistics.",
+      "utilization": "Avg Warehouse Utilization",
+      "viewLocations": "View storage locations",
+      "expiryAlerts": "Expiry Alerts",
+      "reviewExpiry": "Review expiry feed",
+      "conditionAlerts": "Condition Alerts",
+      "reviewConditions": "Review condition observations"
+    },
+    "inventory": {
+      "title": "Inventory Workspace",
+      "subtitle": "Products, goods receiving, exact storage locations, transfers, expiry, and conditions.",
+      "storageLocations": "Storage Location Occupancy",
+      "expiryAndConditions": "Expiry & Condition Alerts",
+      "noAlerts": "No active expiry or condition alerts.",
+      "expiryTrackedCount": "{{count}} batches monitored by expiry subsystem"
+    },
+    "logistics": {
+      "title": "Logistics & Fleet Workspace",
+      "subtitle": "Shipments, dispatch, vehicles, routes, live tracking, and delivery confirmations.",
+      "pendingDispatch": "Pending Dispatch",
+      "inTransit": "In Transit",
+      "delayedOrFailed": "Failed / Attention",
+      "availableVehicles": "Available Vehicles",
+      "activeShipments": "Active Shipments"
+    }
   }
 }

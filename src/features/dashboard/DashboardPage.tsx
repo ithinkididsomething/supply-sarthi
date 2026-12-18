@@ -35,7 +35,14 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { SkeletonCard } from '@/components/ui/Skeleton';
+import {
+  AdminTechnicalOverview,
+  InventoryStaffWorkspace,
+  LogisticsStaffWorkspace,
+  ManagerSignalsPanel,
+} from '@/features/dashboard/RoleDashboards';
 import { mapAppError } from '@/lib/errors';
+import { hasPermission } from '@/lib/permissions';
 import { classifyFreshness } from '@/lib/tracking/freshness';
 import { formatNumber } from '@/lib/utils/formatters';
 import {
@@ -159,29 +166,78 @@ export function DashboardPage() {
     Number(kpisQuery.data.total_products) === 0 &&
     Number(kpisQuery.data.total_units) === 0;
 
+  const canReceive = hasPermission(activeRole, 'inventory:receive');
+  const canTransfer = hasPermission(activeRole, 'inventory:transfer');
+  const canShip = hasPermission(activeRole, 'shipments:write');
+  const isAdmin = activeRole === 'admin';
+  const isManager = activeRole === 'warehouse_manager';
+  const isInventory = activeRole === 'inventory_staff';
+  const isLogistics = activeRole === 'logistics_staff';
+
+  const headerTitle = isAdmin
+    ? t('roleDashboards.admin.title')
+    : isManager
+      ? t('roleDashboards.manager.title')
+      : isInventory
+        ? t('roleDashboards.inventory.title')
+        : isLogistics
+          ? t('roleDashboards.logistics.title')
+          : t('dashboard.title');
+
+  const headerDescription = isAdmin
+    ? t('roleDashboards.admin.subtitle')
+    : isManager
+      ? t('roleDashboards.manager.subtitle')
+      : isInventory
+        ? t('roleDashboards.inventory.subtitle')
+        : isLogistics
+          ? t('roleDashboards.logistics.subtitle')
+          : t('dashboard.description');
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title={t('dashboard.title')}
-        description={t('dashboard.description')}
+        title={headerTitle}
+        description={headerDescription}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link to="/scan?mode=receive">
-              <Button size="sm">{t('cvCapture.scanToReceive')}</Button>
-            </Link>
-            <Link to="/shipments?tab=shipments&action=new">
-              <Button size="sm" variant="secondary">
-                {t('logistics.createShipment')}
-              </Button>
-            </Link>
-            <Link to="/stock?tab=items&action=transfer">
-              <Button size="sm" variant="ghost">
-                {t('inventory.transferStock')}
-              </Button>
-            </Link>
+            {canReceive ? (
+              <Link to="/scan?mode=receive">
+                <Button size="sm">{t('cvCapture.scanToReceive')}</Button>
+              </Link>
+            ) : null}
+            {canShip ? (
+              <Link to="/shipments?tab=shipments&action=new">
+                <Button size="sm" variant={canReceive ? 'secondary' : 'primary'}>
+                  {t('logistics.createShipment')}
+                </Button>
+              </Link>
+            ) : null}
+            {canTransfer ? (
+              <Link to="/stock?tab=items&action=transfer">
+                <Button size="sm" variant="ghost">
+                  {t('inventory.transferStock')}
+                </Button>
+              </Link>
+            ) : null}
+            {isLogistics ? (
+              <Link to="/m/driver">
+                <Button size="sm" variant="secondary">
+                  {t('queue.driverTrips')}
+                </Button>
+              </Link>
+            ) : null}
           </div>
         }
       />
+
+      {isAdmin ? <AdminTechnicalOverview /> : null}
+      {isManager ? <ManagerSignalsPanel /> : null}
+
+      {isLogistics ? (
+        <LogisticsStaffWorkspace />
+      ) : (
+        <>
 
       {showOnboarding ? (
         <Card className="border-[var(--color-info-border)] bg-[var(--color-info-bg)]/30">
@@ -210,22 +266,7 @@ export function DashboardPage() {
         </Card>
       ) : null}
 
-      {/* Role-aware Driver Shortcut */}
-      {activeRole === 'logistics_staff' ? (
-        <Card className="border-[var(--color-primary)]/30 bg-[var(--color-primary-subtle)]">
-          <CardContent className="flex items-center justify-between gap-3 p-4">
-            <div className="flex items-center gap-3">
-              <Truck className="h-5 w-5 text-[var(--color-primary)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--color-text)]">
-                {t('queue.driverTrips')}
-              </span>
-            </div>
-            <Link to="/m/driver">
-              <Button size="sm">{t('helpPage.openAction')}</Button>
-            </Link>
-          </CardContent>
-        </Card>
-      ) : null}
+      {isInventory ? <InventoryStaffWorkspace /> : null}
 
       {/* Live Operations Pipeline Strip */}
       <Card>
@@ -542,6 +583,8 @@ export function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+        </>
+      )}
     </div>
   );
 }

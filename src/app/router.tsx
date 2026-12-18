@@ -81,7 +81,7 @@ const router = createBrowserRouter([
           {
             path: 'shipments',
             element: (
-              <RoleGuard permissions={['logistics:read']}>
+              <RoleGuard permissions={['shipments:read', 'logistics:read']}>
                 <ShipmentsWorkspacePage />
               </RoleGuard>
             ),
@@ -90,7 +90,7 @@ const router = createBrowserRouter([
           {
             path: 'scan',
             element: (
-              <RoleGuard permissions={['inventory:write', 'inventory:read']}>
+              <RoleGuard permissions={['detections:read', 'inventory:receive']}>
                 <ScanWorkspacePage />
               </RoleGuard>
             ),
@@ -107,7 +107,19 @@ const router = createBrowserRouter([
           },
           {
             path: 'settings',
-            element: <SettingsWorkspacePage />,
+            element: (
+              <RoleGuard
+                permissions={[
+                  'settings:org:write',
+                  'settings:users:read',
+                  'audit:read',
+                  'audit:self',
+                  'dashboard:read',
+                ]}
+              >
+                <SettingsWorkspacePage />
+              </RoleGuard>
+            ),
             handle: { titleKey: 'ia.settings' },
           },
           {
@@ -127,7 +139,7 @@ const router = createBrowserRouter([
           {
             path: 'logistics/shipments/:id',
             element: (
-              <RoleGuard permissions={['logistics:read']}>
+              <RoleGuard permissions={['shipments:read', 'logistics:read']}>
                 <ShipmentDetailPage />
               </RoleGuard>
             ),
@@ -136,7 +148,7 @@ const router = createBrowserRouter([
           {
             path: 'm/driver',
             element: (
-              <RoleGuard permissions={['logistics:write']}>
+              <RoleGuard permissions={['shipments:write', 'logistics:write']}>
                 <Suspense fallback={<LoadingState />}>
                   <DriverTripPage />
                 </Suspense>
