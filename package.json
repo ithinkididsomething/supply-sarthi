@@ -16,9 +16,12 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "test:db": "supabase test db",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:open": "npx cap open android"
   },
   "dependencies": {
+    "@capacitor/core": "9.2.0",
     "@supabase/supabase-js": "2.120.1",
     "@tanstack/react-query": "5.108.7",
     "class-variance-authority": "0.7.1",
@@ -36,6 +39,8 @@
     "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
     "@eslint/js": "9.39.5",
     "@playwright/test": "1.66.0",
     "@tailwindcss/vite": "4.3.5",

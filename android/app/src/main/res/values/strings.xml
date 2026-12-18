@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SUPPLY SARTHI</string>
+    <string name="title_activity_main">SUPPLY SARTHI</string>
+    <string name="package_name">com.supplysarthi.app</string>
+    <string name="custom_url_scheme">com.supplysarthi.app</string>
+</resources>
