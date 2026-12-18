@@ -32,7 +32,7 @@ type ActiveAction = 'receive' | 'transfer' | 'adjust' | null;
 export function StockOverviewPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { activeOrg, activeRole } = useAuth();
+  const { activeOrg, activeRole, isDemoSession } = useAuth();
   const orgId = activeOrg?.id ?? '';
   const canWrite = hasPermission(activeRole, 'inventory:write');
   const canAdjust = hasPermission(activeRole, 'inventory:adjust');
@@ -355,7 +355,33 @@ export function StockOverviewPage() {
             />
           </FormField>
 
-          <div className="flex justify-end gap-2 sm:col-span-3">
+          <div className="flex flex-wrap justify-end gap-2 sm:col-span-3">
+            {isDemoSession ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const p = productsQuery.data?.rows[0]?.id ?? '';
+                  const b = batchesQuery.data?.[0]?.id ?? '';
+                  const l1 = locationsQuery.data?.[0]?.id ?? '';
+                  const l2 = locationsQuery.data?.[1]?.id ?? l1;
+                  if (p) setProductId(p);
+                  if (b) setBatchId(b);
+                  if (l1) setLocationId(l1);
+                  if (l2) setDestLocationId(l2);
+                  setQty(action === 'adjust' ? '-5' : '25');
+                  setReason(
+                    action === 'receive'
+                      ? 'Demo inbound dock delivery'
+                      : action === 'transfer'
+                        ? 'Demo cold-bay rebalance'
+                        : 'Demo cycle count reconciliation',
+                  );
+                }}
+                className="cursor-pointer rounded-md border border-[var(--color-primary)]/40 bg-[var(--color-primary-subtle)] px-3 py-1.5 text-sm font-medium text-[var(--color-primary)]"
+              >
+                {t('demoTools.prefill')}
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => setAction(null)}

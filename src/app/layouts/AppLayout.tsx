@@ -30,6 +30,7 @@ import { useAuth } from '@/app/AuthProvider';
 import { useTheme } from '@/app/ThemeProvider';
 import { useWarehouseScope, WarehouseScopeProvider } from '@/app/WarehouseScopeProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
+import { DemoControlsBar } from '@/components/demo/DemoControlsBar';
 import { EntityDrawersHost } from '@/components/drawer/EntityDrawers';
 import { CommandPalette } from '@/components/navigation/CommandPalette';
 import { Dialog } from '@/components/ui/Dialog';
@@ -534,6 +535,8 @@ function AppLayoutShell() {
             </div>
           </div>
         </header>
+
+        <DemoControlsBar />
 
         {isOffline ? (
           <div

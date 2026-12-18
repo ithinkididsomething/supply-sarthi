@@ -33,7 +33,7 @@ const CONDITION_SEMANTIC: Record<ProductConditionStatus, SemanticStatus> = {
 export function ProductConditionsPanel() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const { activeOrg, activeRole } = useAuth();
+  const { activeOrg, activeRole, isDemoSession } = useAuth();
   const { openDrawer } = useEntityDrawer();
   const orgId = activeOrg?.id ?? '';
   const canWrite = hasPermission(activeRole, 'condition:write');
@@ -245,7 +245,24 @@ export function ProductConditionsPanel() {
                   className="h-10 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm"
                 />
               </FormField>
-              <div className="flex items-end gap-2">
+              <div className="flex flex-wrap items-end gap-2">
+                {isDemoSession ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      const firstProd = productsQuery.data?.rows[0]?.id ?? '';
+                      const firstLoc = locationsQuery.data?.[0]?.id ?? '';
+                      if (firstProd) setProductId(firstProd);
+                      if (firstLoc) setLocationId(firstLoc);
+                      setCondition('requires_inspection');
+                      setQuantity('12');
+                      setNotes('Cold-chain seal inspection flagged during bay check');
+                    }}
+                  >
+                    {t('demoTools.prefill')}
+                  </Button>
+                ) : null}
                 <Button type="submit" isLoading={recordMutation.isPending}>
                   {t('actions.save')}
                 </Button>

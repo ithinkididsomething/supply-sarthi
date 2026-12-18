@@ -28,25 +28,25 @@ test('switching between all 4 primary roles updates dashboard and enforces route
   await page.setViewportSize({ width: 1440, height: 900 });
   await enterViaDemoLogin(page);
 
-  // Switch to Manager
-  await page.getByLabel('Account & preferences').click();
-  await page.getByLabel('Demo Role Preview').selectOption('warehouse_manager');
+  // Switch via 1-click Demo Mode role pills
+  const roleGroup = page.getByRole('group', { name: 'Switch demo role' });
+  await roleGroup.getByRole('button', { name: 'Manager' }).click();
   await expect(page.getByText('Operations Command Center')).toBeVisible();
   await page.goto('/settings?tab=integrations');
   await expect(page.getByText('Registered Integration Clients')).toHaveCount(0);
 
-  // Switch to Inventory Staff
   await page.goto('/');
-  await page.getByLabel('Account & preferences').click();
-  await page.getByLabel('Demo Role Preview').selectOption('inventory_staff');
+  await roleGroup.getByRole('button', { name: 'Inventory' }).click();
   await expect(page.getByText('Inventory Workspace')).toBeVisible();
 
-  // Switch to Logistics Staff
-  await page.getByLabel('Account & preferences').click();
-  await page.getByLabel('Demo Role Preview').selectOption('logistics_staff');
+  await roleGroup.getByRole('button', { name: 'Logistics' }).click();
   await expect(page.getByText('Logistics & Fleet Workspace')).toBeVisible();
   await page.goto('/scan');
   await expect(page.getByText('Access restricted')).toBeVisible();
+
+  // Verify Simulate It actions trigger live updates
+  await page.getByRole('button', { name: 'Sim GPS' }).click();
+  await expect(page.getByText(/Simulated GPS ping/i)).toBeVisible();
 });
 
 test('mobile viewport has bottom nav, card table, zero horizontal overflow, and passes axe', async ({

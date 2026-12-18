@@ -72,7 +72,7 @@ export function ShipmentsPage({
 } = {}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { activeOrg, activeRole } = useAuth();
+  const { activeOrg, activeRole, isDemoSession } = useAuth();
   const orgId = activeOrg?.id ?? '';
   const canWrite = hasPermission(activeRole, 'logistics:write');
   const [searchParams] = useSearchParams();
@@ -369,14 +369,44 @@ export function ShipmentsPage({
                 {t('logistics.createShipment')}
               </h3>
             </div>
-            <button
-              type="button"
-              aria-label={t('actions.close')}
-              onClick={() => setShowCreate(false)}
-              className="cursor-pointer rounded-md p-1 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="flex items-center gap-2">
+              {isDemoSession ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const wh = warehousesQuery.data?.rows[0]?.id ?? '';
+                    const veh = vehiclesQuery.data?.rows.find((v) => v.operational_status === 'available')?.id ?? '';
+                    const prod = productsQuery.data?.rows[0]?.id ?? '';
+                    const batch = batchesQuery.data?.find((b) => b.product_id === prod)?.id ?? batchesQuery.data?.[0]?.id ?? '';
+                    if (wh) setWarehouseId(wh);
+                    setDestination('Jaipur Cold Distribution Center, RJ');
+                    setDestLat('26.9124');
+                    setDestLng('75.7873');
+                    setShipperName('Bharat Cold-Chain Express');
+                    if (veh) setVehicleId(veh);
+                    const start = new Date();
+                    const end = new Date(Date.now() + 2 * 24 * 60 * 60_000);
+                    setStartDate(start.toISOString().slice(0, 16));
+                    setExpectedEndDate(end.toISOString().slice(0, 16));
+                    setMarkReadyOnCreate(true);
+                    if (prod) {
+                      setLineItems([{ key: 'line-demo-1', productId: prod, batchId: batch, quantity: '20' }]);
+                    }
+                  }}
+                  className="cursor-pointer rounded-md border border-[var(--color-primary)]/40 bg-[var(--color-primary-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)]"
+                >
+                  {t('demoTools.prefill')}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                aria-label={t('actions.close')}
+                onClick={() => setShowCreate(false)}
+                className="cursor-pointer rounded-md p-1 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
           {errorKey ? (
             <div role="alert" className="text-sm font-medium text-[var(--color-critical)]">

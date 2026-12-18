@@ -845,7 +845,18 @@ export const DEMO_EXPIRY_STATUSES = [
   },
 ];
 
-export const DEMO_AUDIT_LOGS = [
+export const DEMO_AUDIT_LOGS: Array<{
+  id: string;
+  organization_id: string;
+  user_id: string | null;
+  actor_name: string;
+  actor_email: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  details: Record<string, unknown>;
+  created_at: string;
+}> = [
   {
     id: 'aud-1',
     organization_id: DEMO_ORG_ID,
@@ -923,6 +934,153 @@ export const DEMO_INTEGRATION_HEALTH = {
   condition_alerts: 2,
   checked_at: NOW,
 };
+
+let simCounter = 0;
+
+export function simulateDemoGpsPing(): { vehicleNumber: string; lat: number; lng: number } {
+  simCounter += 1;
+  const target = DEMO_VEHICLE_LOCATIONS[simCounter % DEMO_VEHICLE_LOCATIONS.length];
+  const nowIso = new Date().toISOString();
+  const nextLat = Number(((target?.latitude ?? 28.6139) + (Math.random() - 0.5) * 0.08).toFixed(4));
+  const nextLng = Number(((target?.longitude ?? 77.209) + (Math.random() - 0.5) * 0.08).toFixed(4));
+  if (target) {
+    target.latitude = nextLat;
+    target.longitude = nextLng;
+    target.recorded_at = nowIso;
+    target.received_at = nowIso;
+  }
+  const veh = DEMO_VEHICLES.find((v) => v.id === target?.vehicle_id);
+  const vehicleNumber = veh?.vehicle_number ?? 'DL-01-GC-4821';
+  DEMO_AUDIT_LOGS.unshift({
+    id: `aud-sim-gps-${Date.now()}-${simCounter}`,
+    organization_id: DEMO_ORG_ID,
+    user_id: DEMO_PROFILE_ID,
+    actor_name: 'Demo Simulator',
+    actor_email: 'simulator@supplysarthi.local',
+    action: 'tracking.simulated_ping',
+    entity_type: 'tracking_event',
+    entity_id: target?.vehicle_id ?? 'veh-1',
+    details: { vehicle: vehicleNumber, lat: nextLat, lng: nextLng },
+    created_at: nowIso,
+  });
+  return { vehicleNumber, lat: nextLat, lng: nextLng };
+}
+
+export function simulateDemoStockReceipt(): { sku: string; qty: number; location: string } {
+  simCounter += 1;
+  const qty = 50;
+  const ov = DEMO_INVENTORY_OVERVIEW[simCounter % DEMO_INVENTORY_OVERVIEW.length]!;
+  ov.quantity_on_hand += qty;
+  ov.quantity_available += qty;
+  DEMO_KPIS.total_units += qty;
+  DEMO_KPIS.available_units += qty;
+  DEMO_KPIS.recent_movements += 1;
+  const nowIso = new Date().toISOString();
+  DEMO_MOVEMENTS.unshift({
+    id: `mov-sim-${Date.now()}-${simCounter}`,
+    operation_id: `op-sim-${Date.now()}-${simCounter}`,
+    product_id: ov.product_id,
+    sku: ov.sku,
+    product_name: ov.product_name,
+    batch_id: ov.batch_id,
+    batch_number: ov.batch_number,
+    quantity: qty,
+    movement_type: 'receipt',
+    source_location_id: null,
+    source_location_code: null,
+    destination_location_id: ov.location_id,
+    destination_location_code: ov.location_code,
+    reversed_movement_id: null,
+    reason: 'Simulated Goods Receipt',
+    created_at: nowIso,
+    total_count: DEMO_MOVEMENTS.length + 1,
+  });
+  DEMO_AUDIT_LOGS.unshift({
+    id: `aud-sim-rcv-${Date.now()}-${simCounter}`,
+    organization_id: DEMO_ORG_ID,
+    user_id: DEMO_PROFILE_ID,
+    actor_name: 'Demo Simulator',
+    actor_email: 'simulator@supplysarthi.local',
+    action: 'stock_movement.simulated_receipt',
+    entity_type: 'stock_movement',
+    entity_id: ov.sku,
+    details: { sku: ov.sku, quantity: qty, location: ov.location_code },
+    created_at: nowIso,
+  });
+  return { sku: ov.sku, qty, location: ov.location_code };
+}
+
+export function simulateDemoConditionAlert(): { sku: string; condition: string } {
+  simCounter += 1;
+  const prod = DEMO_PRODUCTS[simCounter % DEMO_PRODUCTS.length]!;
+  const loc = DEMO_LOCATIONS[simCounter % DEMO_LOCATIONS.length]!;
+  const condition = simCounter % 2 === 0 ? 'requires_inspection' : 'damaged';
+  const nowIso = new Date().toISOString();
+  const id = `cond-sim-${Date.now()}-${simCounter}`;
+  DEMO_PRODUCT_CONDITIONS.unshift({
+    id,
+    organization_id: DEMO_ORG_ID,
+    product_id: prod.id,
+    product_name: prod.name,
+    sku: prod.sku,
+    batch_id: null,
+    batch_number: null,
+    location_id: loc.id,
+    location_code: loc.location_code,
+    condition,
+    quantity_affected: 4 + (simCounter % 9),
+    source: 'cv_event',
+    cv_event_id: null,
+    notes: 'Simulated packaging alert during bay inspection',
+    observed_at: nowIso,
+  });
+  DEMO_AUDIT_LOGS.unshift({
+    id: `aud-sim-cond-${Date.now()}-${simCounter}`,
+    organization_id: DEMO_ORG_ID,
+    user_id: DEMO_PROFILE_ID,
+    actor_name: 'Demo Simulator',
+    actor_email: 'simulator@supplysarthi.local',
+    action: 'product_condition.simulated',
+    entity_type: 'product_condition',
+    entity_id: id,
+    details: { sku: prod.sku, condition, location: loc.location_code },
+    created_at: nowIso,
+  });
+  return { sku: prod.sku, condition };
+}
+
+export function simulateDemoShipmentAdvance(): { shipmentNumber: string; nextStatus: string } {
+  simCounter += 1;
+  const order: Array<ShipmentRow['shipment_status']> = [
+    'draft',
+    'ready',
+    'assigned',
+    'dispatched',
+    'in_transit',
+    'delivered',
+  ];
+  const candidate =
+    DEMO_SHIPMENTS.find((s) => s.shipment_status !== 'delivered' && s.shipment_status !== 'cancelled') ??
+    DEMO_SHIPMENTS[0]!;
+  const idx = order.indexOf(candidate.shipment_status);
+  const nextStatus = idx >= 0 && idx < order.length - 1 ? order[idx + 1]! : 'in_transit';
+  const nowIso = new Date().toISOString();
+  candidate.shipment_status = nextStatus;
+  candidate.updated_at = nowIso;
+  DEMO_AUDIT_LOGS.unshift({
+    id: `aud-sim-shp-${Date.now()}-${simCounter}`,
+    organization_id: DEMO_ORG_ID,
+    user_id: DEMO_PROFILE_ID,
+    actor_name: 'Demo Simulator',
+    actor_email: 'simulator@supplysarthi.local',
+    action: `shipment.simulated_${nextStatus}`,
+    entity_type: 'shipment',
+    entity_id: candidate.id,
+    details: { shipment_number: candidate.shipment_number, status: nextStatus },
+    created_at: nowIso,
+  });
+  return { shipmentNumber: candidate.shipment_number, nextStatus };
+}
 
 export function searchDemoEntities(query: string): GlobalSearchResult[] {
   const q = query.trim().toLowerCase();

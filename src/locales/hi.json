@@ -914,5 +914,28 @@
       "availableVehicles": "उपलब्ध वाहन",
       "activeShipments": "सक्रिय शिपमेंट"
     }
+  },
+  "demoTools": {
+    "label": "डेमो मोड",
+    "switchRole": "डेमो भूमिका बदलें",
+    "expand": "डेमो नियंत्रण खोलें",
+    "collapse": "डेमो नियंत्रण छुपाएं",
+    "prefill": "डेमो प्री-फिल",
+    "simulateGps": "सिम GPS",
+    "simulateReceipt": "सिम +50 स्टॉक",
+    "simulateCondition": "सिम अलर्ट",
+    "simulateShipment": "सिम आगे बढ़ाएं",
+    "roles": {
+      "admin": "एडमिन",
+      "manager": "मैनेजर",
+      "inventory": "इन्वेंटरी",
+      "logistics": "लॉजिस्टिक्स"
+    },
+    "toasts": {
+      "gps": "{{vehicle}} के लिए सिमुलेटेड GPS पिंग भेजा गया",
+      "receipt": "{{location}} पर {{sku}} की +{{qty}} इकाइयां प्राप्त हुईं",
+      "condition": "{{sku}} के लिए सिमुलेटेड {{condition}} अलर्ट जोड़ा गया",
+      "shipment": "{{shipment}} अब {{status}} स्थिति में है"
+    }
   }
 }

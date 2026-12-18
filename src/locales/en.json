@@ -914,5 +914,28 @@
       "availableVehicles": "Available Vehicles",
       "activeShipments": "Active Shipments"
     }
+  },
+  "demoTools": {
+    "label": "Demo Mode",
+    "switchRole": "Switch demo role",
+    "expand": "Expand demo controls",
+    "collapse": "Collapse demo controls",
+    "prefill": "Pre-fill demo",
+    "simulateGps": "Sim GPS",
+    "simulateReceipt": "Sim +50 Stock",
+    "simulateCondition": "Sim Alert",
+    "simulateShipment": "Sim Advance",
+    "roles": {
+      "admin": "Admin",
+      "manager": "Manager",
+      "inventory": "Inventory",
+      "logistics": "Logistics"
+    },
+    "toasts": {
+      "gps": "Simulated GPS ping for {{vehicle}}",
+      "receipt": "Received +{{qty}} of {{sku}} at {{location}}",
+      "condition": "Simulated {{condition}} alert for {{sku}}",
+      "shipment": "{{shipment}} moved to {{status}}"
+    }
   }
 }
