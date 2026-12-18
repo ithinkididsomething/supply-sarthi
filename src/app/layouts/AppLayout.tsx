@@ -30,6 +30,7 @@ import { useAuth } from '@/app/AuthProvider';
 import { useTheme } from '@/app/ThemeProvider';
 import { useWarehouseScope, WarehouseScopeProvider } from '@/app/WarehouseScopeProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
+import { EntityDrawersHost } from '@/components/drawer/EntityDrawers';
 import { CommandPalette } from '@/components/navigation/CommandPalette';
 import { Dialog } from '@/components/ui/Dialog';
 import { hasAnyPermission, type Permission } from '@/lib/permissions';
@@ -552,6 +553,7 @@ function AppLayoutShell() {
       </div>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <EntityDrawersHost />
 
       <Dialog
         open={shortcutsOpen}
