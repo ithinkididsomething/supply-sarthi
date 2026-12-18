@@ -1,0 +1,45 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Run every 3 days at 06:00 UTC to prevent Supabase free-tier 7-day inactivity pause
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping Supabase REST & Auth Health
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase endpoints
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [[ -z "${SUPABASE_URL}" || -z "${SUPABASE_ANON_KEY}" ]]; then
+            echo "VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY repository variable is not set." >&2
+            exit 1
+          fi
+
+          echo "Pinging PostgREST table endpoint (exercises Postgres)..."
+          REST_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL}/rest/v1/organizations?select=id&limit=1")
+          echo "REST status: ${REST_CODE}"
+          if [[ ! "${REST_CODE}" =~ ^(200|401|403)$ ]]; then
+            echo "Unexpected REST status ${REST_CODE} (Supabase may be paused or unreachable)." >&2
+            exit 1
+          fi
+
+          echo "Pinging Auth health endpoint..."
+          AUTH_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL}/auth/v1/health")
+          echo "Auth status: ${AUTH_CODE}"
+          if [[ "${AUTH_CODE}" != "200" ]]; then
+            echo "Unexpected Auth health status ${AUTH_CODE}." >&2
+            exit 1
+          fi

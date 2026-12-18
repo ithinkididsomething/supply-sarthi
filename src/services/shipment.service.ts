@@ -126,12 +126,14 @@ export async function createShipment(input: {
   destinationAddress: string;
   destLat?: number | null;
   destLng?: number | null;
+  scheduledDispatch?: string | null;
 }): Promise<ShipmentRow> {
   const { data, error } = await supabase.rpc('create_shipment' as never, {
     p_warehouse_id: input.warehouseId,
     p_destination_address: input.destinationAddress,
     p_dest_lat: input.destLat ?? null,
     p_dest_lng: input.destLng ?? null,
+    p_scheduled_dispatch: input.scheduledDispatch ?? null,
   } as never);
   if (error) throw error;
   return data as ShipmentRow;
