@@ -1,0 +1,35 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Run every 3 days at 06:00 UTC to prevent Supabase free-tier 7-day inactivity pause
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping Supabase REST & Auth Health
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase endpoints
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [[ -z "${SUPABASE_URL}" || -z "${SUPABASE_ANON_KEY}" ]]; then
+            echo "VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY repository variable is not set." >&2
+            exit 1
+          fi
+
+          echo "Pinging PostgREST schema endpoint (exercises Postgres)..."
+          curl -fsS -o /dev/null -w "REST status: %{http_code}\n" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL}/rest/v1/"
+
+          echo "Pinging Auth health endpoint..."
+          curl -fsS -o /dev/null -w "Auth status: %{http_code}\n" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL}/auth/v1/health"
