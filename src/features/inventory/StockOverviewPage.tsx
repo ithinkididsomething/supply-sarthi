@@ -452,7 +452,7 @@ export function StockOverviewPage() {
                     action === 'receive'
                       ? 'Demo inbound dock delivery'
                       : action === 'transfer'
-                        ? 'Demo cold-bay rebalance'
+                        ? 'Demo rack-bay rebalance'
                         : 'Demo cycle count reconciliation',
                   );
                 }}

@@ -273,7 +273,7 @@ export function OrganizationSettingsPage() {
                     type="button"
                     variant="secondary"
                     onClick={() => {
-                      setBranchName('Hyderabad Cold Hub');
+                      setBranchName('Hyderabad Distribution Hub');
                       setBranchCode(`HYD-${Math.floor(10 + Math.random() * 89)}`);
                       setBranchAddress('HITEC City Logistics Park, Telangana');
                       setBranchLat('17.4486');

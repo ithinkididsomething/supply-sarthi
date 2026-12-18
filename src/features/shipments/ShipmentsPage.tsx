@@ -379,10 +379,10 @@ export function ShipmentsPage({
                     const prod = productsQuery.data?.rows[0]?.id ?? '';
                     const batch = batchesQuery.data?.find((b) => b.product_id === prod)?.id ?? batchesQuery.data?.[0]?.id ?? '';
                     if (wh) setWarehouseId(wh);
-                    setDestination('Jaipur Cold Distribution Center, RJ');
+                    setDestination('Jaipur Retail Distribution Center, RJ');
                     setDestLat('26.9124');
                     setDestLng('75.7873');
-                    setShipperName('Bharat Cold-Chain Express');
+                    setShipperName('Bharat Freight Express');
                     if (veh) setVehicleId(veh);
                     const start = new Date();
                     const end = new Date(Date.now() + 2 * 24 * 60 * 60_000);

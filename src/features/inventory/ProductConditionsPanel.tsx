@@ -257,7 +257,7 @@ export function ProductConditionsPanel() {
                       if (firstLoc) setLocationId(firstLoc);
                       setCondition('requires_inspection');
                       setQuantity('12');
-                      setNotes('Cold-chain seal inspection flagged during bay check');
+                      setNotes('Outer packaging corner dent flagged during bay inspection');
                     }}
                   >
                     {t('demoTools.prefill')}

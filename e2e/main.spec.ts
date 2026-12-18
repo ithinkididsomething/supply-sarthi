@@ -73,7 +73,7 @@ test('mobile viewport has bottom nav, card table, zero horizontal overflow, and 
 
   await page.goto('/inventory/products');
   await expect(page).toHaveURL(/\/stock\?tab=items/);
-  await expect(page.getByText('SKU-APPL-01').first()).toBeVisible();
+  await expect(page.getByText('SKU-TOYS-01').first()).toBeVisible();
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   const severe = axe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
   expect(severe).toEqual([]);
