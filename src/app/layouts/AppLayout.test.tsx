@@ -35,7 +35,9 @@ describe('AppLayout smoke test', () => {
     const user = userEvent.setup();
     renderShell();
 
-    expect(screen.getByText('SUPPLY SARTHI')).toBeInTheDocument();
+    expect(screen.getByText('Supply Sarthi')).toBeInTheDocument();
+    expect(screen.getByAltText('Supply Sarthi')).toBeInTheDocument();
+    expect(screen.getByText(/System:/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Stock' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Shipments' })).toBeInTheDocument();
@@ -43,7 +45,11 @@ describe('AppLayout smoke test', () => {
     expect(screen.getByRole('link', { name: 'Insights' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument();
 
-    const langButton = screen.getByRole('button', { name: 'Language' });
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
+
+    // Open profile menu where language & theme switchers now live
+    await user.click(screen.getByRole('button', { name: 'Account & preferences' }));
+    const langButton = screen.getByRole('menuitem', { name: 'Language' });
     await user.click(langButton);
 
     expect(screen.getByText('सप्लाई सारथी')).toBeInTheDocument();
@@ -51,7 +57,7 @@ describe('AppLayout smoke test', () => {
     expect(screen.getByRole('link', { name: 'स्टॉक' })).toBeInTheDocument();
 
     // Reset language to en for subsequent tests
-    await user.click(screen.getByRole('button', { name: 'भाषा' }));
-    expect(screen.getByText('SUPPLY SARTHI')).toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: 'भाषा' }));
+    expect(screen.getByText('Supply Sarthi')).toBeInTheDocument();
   });
 });

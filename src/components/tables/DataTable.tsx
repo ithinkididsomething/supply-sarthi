@@ -51,6 +51,8 @@ export interface DataTableProps<T> {
   totalCount?: number;
   onPageChange?: (page: number) => void;
   rowActions?: (row: T) => ReactNode;
+  onRowClick?: (row: T) => void;
+  rowClassName?: (row: T) => string | undefined;
 }
 
 export function DataTable<T>({
@@ -76,6 +78,8 @@ export function DataTable<T>({
   totalCount,
   onPageChange,
   rowActions,
+  onRowClick,
+  rowClassName,
 }: DataTableProps<T>) {
   const { t } = useTranslation();
   const [compact, setCompact] = useState(() => {
@@ -154,50 +158,52 @@ export function DataTable<T>({
           ) : null}
         </div>
 
-        <div className="relative hidden items-center gap-1.5 md:flex">
-          <button
-            type="button"
-            onClick={toggleDensity}
-            aria-label={t('actions.density')}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] cursor-pointer"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{compact ? t('actions.compact') : t('actions.comfortable')}</span>
-          </button>
+        {!isLoading && rows.length > 0 ? (
+          <div className="relative hidden items-center gap-1.5 md:flex">
+            <button
+              type="button"
+              onClick={toggleDensity}
+              aria-label={t('actions.density')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] cursor-pointer"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{compact ? t('actions.compact') : t('actions.comfortable')}</span>
+            </button>
 
-          {columns.length > 2 ? (
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setColsMenuOpen((v) => !v)}
-                aria-expanded={colsMenuOpen}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] cursor-pointer"
-              >
-                <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('actions.columns')}</span>
-              </button>
-              {colsMenuOpen ? (
-                <div className="absolute right-0 z-[var(--z-modal)] mt-1 w-48 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-[var(--shadow-md)]">
-                  {columns.map((col) => (
-                    <label
-                      key={col.key}
-                      className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={!hiddenCols[col.key]}
-                        onChange={() =>
-                          setHiddenCols((prev) => ({ ...prev, [col.key]: !prev[col.key] }))
-                        }
-                      />
-                      <span className="truncate">{col.header}</span>
-                    </label>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
+            {columns.length > 2 ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setColsMenuOpen((v) => !v)}
+                  aria-expanded={colsMenuOpen}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] cursor-pointer"
+                >
+                  <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t('actions.columns')}</span>
+                </button>
+                {colsMenuOpen ? (
+                  <div className="absolute right-0 z-[var(--z-modal)] mt-1 w-48 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-[var(--shadow-md)]">
+                    {columns.map((col) => (
+                      <label
+                        key={col.key}
+                        className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={!hiddenCols[col.key]}
+                          onChange={() =>
+                            setHiddenCols((prev) => ({ ...prev, [col.key]: !prev[col.key] }))
+                          }
+                        />
+                        <span className="truncate">{col.header}</span>
+                      </label>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       {isLoading ? (
@@ -205,13 +211,28 @@ export function DataTable<T>({
       ) : errorMessage ? (
         <ErrorState message={errorMessage} onRetry={onRetry} />
       ) : rows.length === 0 ? (
-        <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
+        <EmptyState
+          title={
+            searchValue?.trim()
+              ? t('table.noResultsFor', { query: searchValue.trim() })
+              : hasActiveFilters
+                ? t('states.emptyTitle')
+                : emptyTitle
+          }
+          description={searchValue?.trim() || hasActiveFilters ? undefined : emptyDescription}
+          action={searchValue?.trim() || hasActiveFilters ? undefined : emptyAction}
+        />
       ) : isPhoneViewport ? (
         <div className="space-y-2.5">
           {rows.map((row) => (
             <div
               key={getRowId(row)}
-              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 shadow-[var(--shadow-sm)]"
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+              className={cn(
+                'rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 shadow-[var(--shadow-sm)]',
+                onRowClick && 'cursor-pointer hover:border-[var(--color-border-strong)]',
+                rowClassName?.(row),
+              )}
             >
               <div className="space-y-1.5">
                 {visibleColumns.slice(0, 4).map((col, idx) => (
@@ -277,7 +298,15 @@ export function DataTable<T>({
             </thead>
             <tbody className="divide-y divide-[var(--color-border)]">
               {rows.map((row) => (
-                <tr key={getRowId(row)} className="hover:bg-[var(--color-surface-muted)]/60">
+                <tr
+                  key={getRowId(row)}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  className={cn(
+                    'hover:bg-[var(--color-surface-muted)]/60',
+                    onRowClick && 'cursor-pointer',
+                    rowClassName?.(row),
+                  )}
+                >
                   {visibleColumns.map((col) => (
                     <td key={col.key} className={cn(cellPad, 'text-[var(--color-text)]', col.className)}>
                       {col.render(row)}

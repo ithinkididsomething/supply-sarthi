@@ -15,8 +15,8 @@
   --color-border-strong: #cbd5e1;
 
   --color-text: #0f172a;
-  --color-text-muted: #475569;
-  --color-text-subtle: #64748b;
+  --color-text-muted: #334155;
+  --color-text-subtle: #475569;
 
   /* Sidebar */
   --color-sidebar-bg: #0f2744;
@@ -101,7 +101,7 @@ html.dark {
 
   --color-text: #f8fafc;
   --color-text-muted: #cbd5e1;
-  --color-text-subtle: #94a3b8;
+  --color-text-subtle: #a8b6c8;
 
   --color-sidebar-bg: #090f1d;
   --color-sidebar-surface: #172542;

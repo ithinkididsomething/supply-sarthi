@@ -34,7 +34,7 @@ export function PageHeader({ title, description, breadcrumbs, actions }: PageHea
             ))}
           </nav>
         ) : null}
-        <h2 className="truncate text-xl font-semibold tracking-tight text-[var(--color-text)]">{title}</h2>
+        <h1 className="truncate text-xl font-semibold tracking-tight text-[var(--color-text)]">{title}</h1>
         {description ? (
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">{description}</p>
         ) : null}

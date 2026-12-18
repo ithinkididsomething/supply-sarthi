@@ -19,7 +19,24 @@ vi.mock('@/services/analytics.service', async (importOriginal) => {
     fetchStockByWarehouse: vi.fn(async () => []),
     fetchShipmentStatusCounts: vi.fn(async () => []),
     fetchMovementTrend: vi.fn(async () => []),
+    fetchLowStock: vi.fn(async () => []),
     fetchAlerts: vi.fn(async () => []),
+  };
+});
+
+vi.mock('@/services/inventory.service', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/inventory.service')>();
+  return {
+    ...actual,
+    fetchBatches: vi.fn(async () => []),
+  };
+});
+
+vi.mock('@/services/warehouse.service', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/warehouse.service')>();
+  return {
+    ...actual,
+    fetchWarehouses: vi.fn(async () => ({ rows: [], total: 0 })),
   };
 });
 
@@ -47,7 +64,7 @@ describe('InsightsWorkspacePage tabs', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Operations' }));
     expect(
-      await screen.findByRole('heading', { name: '14-Day Movement Trend' }),
+      await screen.findByRole('heading', { name: '30-Day Movement Trend' }),
     ).toBeInTheDocument();
   });
 });

@@ -198,6 +198,19 @@ function readAuthCallbackErrorKey(): string | null {
   return 'errors.auth';
 }
 
+function extractErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message.trim().length > 0) {
+    return error.message;
+  }
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const msg = (error as { message?: unknown }).message;
+    if (typeof msg === 'string' && msg.trim().length > 0) {
+      return msg;
+    }
+  }
+  return fallback;
+}
+
 function shouldRetryTransientError(error: unknown): boolean {
   const errObj = error as { status?: number; code?: string } | null;
   if (errObj?.code === '42501') {
@@ -425,7 +438,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (isStale()) {
           return;
         }
-        const message = error instanceof Error ? error.message : 'Failed to load auth context';
+        const message = extractErrorMessage(error, 'Failed to load auth context');
         console.error('Failed to load auth context:', error);
         if (lastGoodContextRef.current?.userId === nextUserId) {
           // Keep the last known good context on transient/background errors so existing users are never sent to onboarding.
@@ -458,7 +471,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch((error: unknown) => {
         if (mounted) {
           console.error('Failed to get auth session:', error);
-          const message = error instanceof Error ? error.message : 'Failed to get auth session';
+          const message = extractErrorMessage(error, 'Failed to get auth session');
           setSession(null);
           clearUserState();
           setContextError(message);
@@ -523,7 +536,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await loadUserContext(data.session, { silent: true });
     } catch (error) {
       console.error('Failed to refresh auth context:', error);
-      const message = error instanceof Error ? error.message : 'Failed to refresh auth context';
+      const message = extractErrorMessage(error, 'Failed to refresh auth context');
       if (!lastGoodContextRef.current) {
         setContextError(message);
         setContextStatus('error');
@@ -541,7 +554,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await loadUserContext(data.session);
     } catch (error) {
       console.error('Failed to retry auth session:', error);
-      const message = error instanceof Error ? error.message : 'Failed to get auth session';
+      const message = extractErrorMessage(error, 'Failed to get auth session');
       setSession(null);
       clearUserState();
       setContextError(message);

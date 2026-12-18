@@ -322,7 +322,7 @@ test.describe('Cross-device scan handoff (two contexts, same user)', () => {
       await expect(desktopPage.locator('#cv-notes')).toHaveValue('From phone');
 
       // Desktop submits first and wins
-      await desktopPage.getByRole('button', { name: /Submit to Pending Review/i }).click();
+      await desktopPage.getByRole('button', { name: /Submit for review/i }).click();
       await expect(desktopPage.getByText(/Queued for Manager Approval/i)).toBeVisible({
         timeout: 10_000,
       });

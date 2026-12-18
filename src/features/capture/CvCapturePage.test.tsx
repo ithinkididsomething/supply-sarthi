@@ -150,10 +150,9 @@ describe('CvCapturePage (on-device, zero server)', () => {
     }
   });
 
-  it('shows on-device & zero-upload badges and always-visible manual entry (no OCR/fruit/scale tabs)', () => {
+  it('shows single privacy trust line and always-visible manual entry (no OCR/fruit/scale tabs)', () => {
     renderPage();
-    expect(screen.getByText('On-device (No server)')).toBeInTheDocument();
-    expect(screen.getByText('No images uploaded')).toBeInTheDocument();
+    expect(screen.getByText('Scanned on your device, no photos uploaded')).toBeInTheDocument();
     expect(screen.getByLabelText('Manual barcode entry (always available)')).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Packaging/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Fruit/i })).not.toBeInTheDocument();
@@ -252,13 +251,13 @@ describe('CvCapturePage (on-device, zero server)', () => {
     await user.click(screen.getByRole('button', { name: 'Look up' }));
 
     await waitFor(() =>
-      expect(
-        screen.getByText('Code not found in your catalog yet — create a prefilled product below.'),
-      ).toBeInTheDocument(),
+      expect(screen.getByText('No product with this barcode')).toBeInTheDocument(),
     );
     expect(screen.getByText('GS1 fields detected')).toBeInTheDocument();
-    expect(screen.getByLabelText('Confirmed batch number')).toHaveValue('B42');
+    expect(screen.getByLabelText('Batch number')).toHaveValue('B42');
+    expect(screen.getByRole('button', { name: 'Use scanned batch: B42' })).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: 'Create product with this barcode' }));
     await user.type(screen.getByLabelText('Product name'), 'New Pack');
     await user.click(screen.getByRole('button', { name: 'Create product & select' }));
     await waitFor(() => expect(createProductMock).toHaveBeenCalledOnce());
@@ -292,7 +291,7 @@ describe('CvCapturePage (on-device, zero server)', () => {
     await user.click(screen.getByRole('button', { name: 'Look up' }));
 
     await waitFor(() => expect(lookupProductsMock).toHaveBeenCalledOnce());
-    await user.click(screen.getByRole('button', { name: 'Submit to Pending Review' }));
+    await user.click(screen.getByRole('button', { name: 'Submit for review' }));
 
     await waitFor(() => expect(submitScanMock).toHaveBeenCalledOnce());
     expect(submitScanMock).toHaveBeenCalledWith(

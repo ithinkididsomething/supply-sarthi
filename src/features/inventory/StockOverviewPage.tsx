@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useRef, useState } from 'react';
+import { ChevronDown, MoreHorizontal, QrCode } from 'lucide-react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
@@ -50,7 +51,26 @@ export function StockOverviewPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [action, setAction] = useState<ActiveAction>(initialAction);
+  const [splitMenuOpen, setSplitMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const splitMenuRef = useRef<HTMLDivElement | null>(null);
+  const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const operationIdRef = useRef<string>(generateOperationId());
+
+  useEffect(() => {
+    if (!splitMenuOpen && !moreMenuOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (splitMenuOpen && splitMenuRef.current && !splitMenuRef.current.contains(target)) {
+        setSplitMenuOpen(false);
+      }
+      if (moreMenuOpen && moreMenuRef.current && !moreMenuRef.current.contains(target)) {
+        setMoreMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    return () => document.removeEventListener('mousedown', onMouseDown);
+  }, [splitMenuOpen, moreMenuOpen]);
 
   const [productId, setProductId] = useState(() => searchParams.get('productId') ?? '');
   const [batchId, setBatchId] = useState('');
@@ -215,36 +235,95 @@ export function StockOverviewPage() {
         description={t('inventory.stockDescription')}
         actions={
           canWrite ? (
-            <div className="flex flex-wrap gap-2">
-              <Link
-                to="/scan?mode=receive"
-                className="rounded-md bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white"
-              >
-                {t('cvCapture.scanToReceive')}
-              </Link>
-              <button
-                type="button"
-                onClick={() => openAction('receive')}
-                className="rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium text-[var(--color-text)]"
-              >
-                {t('inventory.receiveStock')}
-              </button>
-              <button
-                type="button"
-                onClick={() => openAction('transfer')}
-                className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium"
-              >
-                {t('inventory.transferStock')}
-              </button>
-              {canAdjust ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <div ref={splitMenuRef} className="relative inline-flex rounded-md shadow-xs">
                 <button
                   type="button"
-                  onClick={() => openAction('adjust')}
-                  className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium"
+                  onClick={() => {
+                    setSplitMenuOpen(false);
+                    openAction('receive');
+                  }}
+                  className="cursor-pointer rounded-l-md bg-[var(--color-primary)] px-3.5 py-1.5 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)]"
                 >
-                  {t('inventory.adjustStock')}
+                  {t('inventory.receiveStock')}
                 </button>
-              ) : null}
+                <button
+                  type="button"
+                  aria-label={t('inventory.moreReceiveOptions')}
+                  aria-expanded={splitMenuOpen}
+                  aria-haspopup="menu"
+                  onClick={() => {
+                    setMoreMenuOpen(false);
+                    setSplitMenuOpen((prev) => !prev);
+                  }}
+                  className="cursor-pointer rounded-r-md border-l border-white/25 bg-[var(--color-primary)] px-2 py-1.5 text-white hover:bg-[var(--color-primary-hover)]"
+                >
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                </button>
+                {splitMenuOpen ? (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full z-[var(--z-modal)] mt-1.5 w-48 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-md)]"
+                  >
+                    <Link
+                      role="menuitem"
+                      to="/scan?mode=receive"
+                      onClick={() => setSplitMenuOpen(false)}
+                      className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                    >
+                      <QrCode className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
+                      <span>{t('cvCapture.scanToReceive')}</span>
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
+
+              <div ref={moreMenuRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={moreMenuOpen}
+                  aria-haspopup="menu"
+                  onClick={() => {
+                    setSplitMenuOpen(false);
+                    setMoreMenuOpen((prev) => !prev);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                >
+                  <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('inventory.moreActions')}</span>
+                </button>
+                {moreMenuOpen ? (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full z-[var(--z-modal)] mt-1.5 w-44 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-md)]"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMoreMenuOpen(false);
+                        openAction('transfer');
+                      }}
+                      className="flex w-full cursor-pointer items-center rounded-md px-3 py-2 text-left text-sm text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                    >
+                      {t('inventory.transferStock')}
+                    </button>
+                    {canAdjust ? (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMoreMenuOpen(false);
+                          openAction('adjust');
+                        }}
+                        className="flex w-full cursor-pointer items-center rounded-md px-3 py-2 text-left text-sm text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                      >
+                        {t('inventory.adjustStock')}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
             </div>
           ) : null
         }
@@ -418,6 +497,19 @@ export function StockOverviewPage() {
         pageSize={20}
         totalCount={overviewQuery.data?.total ?? 0}
         onPageChange={setPage}
+        emptyTitle={t('inventory.emptyStockTitle')}
+        emptyDescription={t('inventory.emptyStockDescription')}
+        emptyAction={
+          canWrite ? (
+            <Link
+              to="/scan?mode=receive"
+              className="inline-flex items-center gap-2 rounded-md bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)]"
+            >
+              <QrCode className="h-4 w-4" aria-hidden="true" />
+              <span>{t('cvCapture.scanToReceive')}</span>
+            </Link>
+          ) : undefined
+        }
       />
     </div>
   );
