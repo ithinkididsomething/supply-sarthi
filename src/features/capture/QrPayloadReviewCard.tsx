@@ -153,8 +153,16 @@ export function QrPayloadReviewCard() {
 
             <div className="grid gap-2 text-xs text-[var(--color-text-muted)] sm:grid-cols-2">
               <div>{formatPair(t('inventory.sku'), parsedJson.payload.product.sku)}</div>
+              {parsedJson.payload.product.barcode ? (
+                <div>{formatPair(t('qr.barcode'), parsedJson.payload.product.barcode)}</div>
+              ) : null}
               {parsedJson.payload.product.category ? (
                 <div>{formatPair(t('inventory.category'), parsedJson.payload.product.category)}</div>
+              ) : null}
+              {parsedJson.payload.product.reorder_level !== undefined ? (
+                <div>
+                  {formatPair(t('qr.reorderLevel'), String(parsedJson.payload.product.reorder_level))}
+                </div>
               ) : null}
               {parsedJson.payload.batch ? (
                 <div>{formatPair(t('inventory.batchNumber'), parsedJson.payload.batch.batch_number)}</div>

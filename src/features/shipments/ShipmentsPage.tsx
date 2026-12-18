@@ -103,6 +103,8 @@ export function ShipmentsPage({
   const [destLat, setDestLat] = useState('');
   const [destLng, setDestLng] = useState('');
   const [shipperName, setShipperName] = useState('');
+  const [transportType, setTransportType] = useState<'internal' | 'external'>('external');
+  const [trackingRef, setTrackingRef] = useState('');
   const [vehicleId, setVehicleId] = useState('');
   const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 16));
   const [expectedEndDate, setExpectedEndDate] = useState('');
@@ -474,30 +476,61 @@ export function ShipmentsPage({
               <span>{t('shipmentForm.scheduleSection')}</span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <FormField id="shp-shipper" label={t('shipmentForm.shipperName')}>
-                <input
-                  id="shp-shipper"
-                  value={shipperName}
-                  onChange={(e) => setShipperName(e.target.value)}
-                  placeholder={t('shipmentForm.shipperPlaceholder')}
-                  className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
-                />
-              </FormField>
-              <FormField id="shp-vehicle" label={t('shipmentForm.assignVehicle')}>
+              <FormField id="shp-transport-type" label={t('shipmentForm.transportType')}>
                 <select
-                  id="shp-vehicle"
-                  value={vehicleId}
-                  onChange={(e) => setVehicleId(e.target.value)}
+                  id="shp-transport-type"
+                  value={transportType}
+                  onChange={(e) => {
+                    const next = e.target.value as 'internal' | 'external';
+                    setTransportType(next);
+                    if (next === 'external') {
+                      setVehicleId('');
+                    }
+                  }}
                   className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
                 >
-                  <option value="">{t('shipmentForm.noVehicleOption')}</option>
-                  {availableVehicles.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {formatVehicleOption(v.vehicle_number, v.vehicle_type)}
-                    </option>
-                  ))}
+                  <option value="external">{t('shipmentForm.transportExternal')}</option>
+                  <option value="internal">{t('shipmentForm.transportInternal')}</option>
                 </select>
               </FormField>
+
+              {transportType === 'internal' ? (
+                <FormField id="shp-vehicle" label={t('shipmentForm.assignVehicle')}>
+                  <select
+                    id="shp-vehicle"
+                    value={vehicleId}
+                    onChange={(e) => setVehicleId(e.target.value)}
+                    className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+                  >
+                    <option value="">{t('shipmentForm.noVehicleOption')}</option>
+                    {availableVehicles.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {formatVehicleOption(v.vehicle_number, v.vehicle_type)}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              ) : (
+                <>
+                  <FormField id="shp-shipper" label={t('shipmentForm.shipperName')}>
+                    <input
+                      id="shp-shipper"
+                      value={shipperName}
+                      onChange={(e) => setShipperName(e.target.value)}
+                      placeholder={t('shipmentForm.shipperPlaceholder')}
+                      className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+                    />
+                  </FormField>
+                  <FormField id="shp-tracking-ref" label={t('shipmentForm.trackingRef')}>
+                    <input
+                      id="shp-tracking-ref"
+                      value={trackingRef}
+                      onChange={(e) => setTrackingRef(e.target.value)}
+                      className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+                    />
+                  </FormField>
+                </>
+              )}
               <FormField id="shp-start" label={t('shipmentForm.startDate')}>
                 <input
                   id="shp-start"

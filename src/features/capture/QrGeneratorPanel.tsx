@@ -26,10 +26,12 @@ export function QrGeneratorPanel() {
   const [selectedProductId, setSelectedProductId] = useState('');
   const [name, setName] = useState('');
   const [sku, setSku] = useState('');
+  const [barcode, setBarcode] = useState('');
   const [brand, setBrand] = useState('');
   const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
   const [unit, setUnit] = useState('unit');
+  const [reorderLevel, setReorderLevel] = useState('');
   const [minTemp, setMinTemp] = useState('');
   const [maxTemp, setMaxTemp] = useState('');
   const [handling, setHandling] = useState('');
@@ -61,10 +63,12 @@ export function QrGeneratorPanel() {
         {
           name: name || 'Product Name',
           sku: sku || 'SKU-001',
+          barcode: barcode.trim() || undefined,
           brand,
           category,
           description,
           unit,
+          reorder_level: reorderLevel !== '' ? Number(reorderLevel) : undefined,
           storage: includeStorage
             ? {
                 ...(minTemp !== '' ? { min_temperature: Number(minTemp) } : {}),
@@ -84,10 +88,12 @@ export function QrGeneratorPanel() {
     [
       name,
       sku,
+      barcode,
       brand,
       category,
       description,
       unit,
+      reorderLevel,
       includeStorage,
       minTemp,
       maxTemp,
@@ -140,9 +146,11 @@ export function QrGeneratorPanel() {
     if (!p) return;
     setName(p.name);
     setSku(p.sku);
+    setBarcode(p.barcode ?? '');
     setCategory(p.category ?? '');
     setDescription(p.description ?? '');
     setUnit(p.unit_of_measurement || 'unit');
+    setReorderLevel(p.reorder_level !== null && p.reorder_level !== undefined ? String(p.reorder_level) : '');
   };
 
   const handleSelectBatch = (bId: string) => {
@@ -248,6 +256,32 @@ export function QrGeneratorPanel() {
                 id="qr-sku"
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
+                className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+              />
+            </FormField>
+            <FormField id="qr-barcode" label={t('qr.barcode')}>
+              <input
+                id="qr-barcode"
+                value={barcode}
+                onChange={(e) => setBarcode(e.target.value)}
+                className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 font-mono text-sm"
+              />
+            </FormField>
+            <FormField id="qr-reorder" label={t('qr.reorderLevel')}>
+              <input
+                id="qr-reorder"
+                type="number"
+                min={0}
+                value={reorderLevel}
+                onChange={(e) => setReorderLevel(e.target.value)}
+                className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+              />
+            </FormField>
+            <FormField id="qr-desc" label={t('qr.description')}>
+              <input
+                id="qr-desc"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
                 className="h-9 w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
               />
             </FormField>

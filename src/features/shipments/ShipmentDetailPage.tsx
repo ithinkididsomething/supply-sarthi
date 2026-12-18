@@ -47,6 +47,7 @@ export function ShipmentDetailPage() {
   const [batchId, setBatchId] = useState('');
   const [qty, setQty] = useState('');
   const [selectedVehicleId, setSelectedVehicleId] = useState('');
+  const [detailTransportMode, setDetailTransportMode] = useState<'internal' | 'external'>('external');
   const [confirmDispatch, setConfirmDispatch] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -240,38 +241,56 @@ export function ShipmentDetailPage() {
           ) : null}
 
           {canTransitionShipment(shipment.shipment_status, 'assigned') ? (
-            eligibleVehicles.length === 0 ? (
-              <p className="text-sm text-[var(--color-warning)]">
-                {t('logistics.noEligibleVehicles')}
-              </p>
-            ) : (
-              <div className="flex items-end gap-2">
-                <FormField id="assign-veh" label={t('logistics.selectVehicle')}>
-                  <select
-                    id="assign-veh"
-                    value={selectedVehicleId || eligibleVehicles[0]?.id || ''}
-                    onChange={(e) => setSelectedVehicleId(e.target.value)}
-                    className="h-9 rounded-md border border-[var(--color-border)] px-2.5 text-sm"
-                  >
-                    {eligibleVehicles.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {formatVehicleOption(v.vehicle_number, v.vehicle_type, v.capacity)}
-                      </option>
-                    ))}
-                  </select>
-                </FormField>
-                <button
-                  type="button"
-                  disabled={assignMutation.isPending}
-                  onClick={() =>
-                    assignMutation.mutate(selectedVehicleId || eligibleVehicles[0]?.id || '')
+            <div className="flex flex-wrap items-end gap-2">
+              <FormField id="detail-transport-mode" label={t('shipmentForm.transportType')}>
+                <select
+                  id="detail-transport-mode"
+                  value={detailTransportMode}
+                  onChange={(e) =>
+                    setDetailTransportMode(e.target.value as 'internal' | 'external')
                   }
-                  className="h-9 rounded-md bg-[var(--color-primary)] px-3.5 text-sm font-medium text-white"
+                  className="h-9 rounded-md border border-[var(--color-border)] px-2.5 text-sm"
                 >
-                  {t('logistics.assignVehicle')}
-                </button>
-              </div>
-            )
+                  <option value="external">{t('shipmentForm.transportExternal')}</option>
+                  <option value="internal">{t('shipmentForm.transportInternal')}</option>
+                </select>
+              </FormField>
+
+              {detailTransportMode === 'internal' ? (
+                eligibleVehicles.length === 0 ? (
+                  <p className="text-sm text-[var(--color-warning)]">
+                    {t('logistics.noEligibleVehicles')}
+                  </p>
+                ) : (
+                  <>
+                    <FormField id="assign-veh" label={t('logistics.selectVehicle')}>
+                      <select
+                        id="assign-veh"
+                        value={selectedVehicleId || eligibleVehicles[0]?.id || ''}
+                        onChange={(e) => setSelectedVehicleId(e.target.value)}
+                        className="h-9 rounded-md border border-[var(--color-border)] px-2.5 text-sm"
+                      >
+                        {eligibleVehicles.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {formatVehicleOption(v.vehicle_number, v.vehicle_type, v.capacity)}
+                          </option>
+                        ))}
+                      </select>
+                    </FormField>
+                    <button
+                      type="button"
+                      disabled={assignMutation.isPending}
+                      onClick={() =>
+                        assignMutation.mutate(selectedVehicleId || eligibleVehicles[0]?.id || '')
+                      }
+                      className="h-9 rounded-md bg-[var(--color-primary)] px-3.5 text-sm font-medium text-white"
+                    >
+                      {t('logistics.assignVehicle')}
+                    </button>
+                  </>
+                )
+              ) : null}
+            </div>
           ) : null}
 
           {canTransitionShipment(shipment.shipment_status, 'dispatched') ? (

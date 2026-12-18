@@ -204,7 +204,8 @@
       "expiry": "समाप्ति"
     },
     "shipmentsComingSoon": "शिपमेंट विवरण चरण 3 में दिखाई देंगे।",
-    "expiryComingSoon": "समाप्ति विश्लेषण चरण 6 में दिखाई देगा।"
+    "expiryComingSoon": "समाप्ति विश्लेषण चरण 6 में दिखाई देगा।",
+    "productName": "उत्पाद का नाम"
   },
   "warehouse": {
     "title": "वेयरहाउस",
@@ -297,7 +298,9 @@
       "connected": "रीयलटाइम कनेक्टेड",
       "reconnecting": "पुनः कनेक्ट हो रहा है...",
       "polling": "पोलिंग फ़ॉलबैक"
-    }
+    },
+    "noVehicle": "कोई वाहन असाइन नहीं",
+    "simulated": "सिमुलेटेड"
   },
   "dashboard": {
     "title": "संचालन अवलोकन",
@@ -315,7 +318,8 @@
       "outgoingUnits": "आरक्षित / जावक",
       "activeShipments": "सक्रिय शिपमेंट",
       "activeVehicles": "सक्रिय वाहन",
-      "recentMovements": "मूवमेंट (24 घंटे)"
+      "recentMovements": "मूवमेंट (24 घंटे)",
+      "activeProducts": "सक्रिय उत्पाद"
     }
   },
   "alerts": {
@@ -629,7 +633,8 @@
     "database": "आपके अनुरोध को संसाधित करते समय एक सिस्टम त्रुटि हुई।",
     "network": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें।",
     "external": "एक बाहरी सेवा अस्थायी रूप से अनुपलब्ध है।",
-    "inviteRequiresBackend": "वास्तविक खाते जोड़ने के लिए बैकएंड आमंत्रण सेवा आवश्यक है। पूर्वावलोकन के लिए डेमो मोड का उपयोग करें।"
+    "inviteRequiresBackend": "वास्तविक खाते जोड़ने के लिए बैकएंड आमंत्रण सेवा आवश्यक है। पूर्वावलोकन के लिए डेमो मोड का उपयोग करें।",
+    "generic": "कुछ गलत हो गया। कृपया पुनः प्रयास करें।"
   },
   "theme": {
     "toggle": "थीम बदलें",
@@ -878,7 +883,11 @@
     "qtyPlaceholder": "मात्रा",
     "markReady": "तुरंत तैयार चिह्नित करें और स्टॉक आरक्षित करें",
     "invalidDates": "अपेक्षित समाप्ति तिथि प्रारंभ तिथि के बाद होनी चाहिए।",
-    "invalidItems": "प्रत्येक आइटम के लिए उत्पाद, बैच और धनात्मक मात्रा चुनें।"
+    "invalidItems": "प्रत्येक आइटम के लिए उत्पाद, बैच और धनात्मक मात्रा चुनें।",
+    "transportType": "परिवहन प्रकार",
+    "transportInternal": "आंतरिक फ्लीट",
+    "transportExternal": "बाहरी कैरियर / कूरियर",
+    "trackingRef": "बाहरी ट्रैकिंग आईडी (वैकल्पिक)"
   },
   "expiryStatus": {
     "ok": "स्वस्थ",
@@ -1076,7 +1085,11 @@
       "new_product": "नया उत्पाद",
       "known_product_new_batch": "ज्ञात उत्पाद · नया बैच",
       "existing_product_and_batch": "मौजूदा उत्पाद और बैच"
-    }
+    },
+    "barcode": "बारकोड नंबर",
+    "reorderLevel": "पुनः ऑर्डर स्तर",
+    "description": "विवरण",
+    "useInRegistration": "उत्पाद फ़ॉर्म स्वतः भरें"
   },
   "requests": {
     "navLabel": "टोकन",
@@ -1144,5 +1157,46 @@
       "warning": "अनुपयुक्त / ध्यान दें",
       "no_reading": "कोई रीडिंग नहीं"
     }
+  },
+  "locations": {
+    "capacity": "क्षमता"
+  },
+  "movements": {
+    "timestamp": "समय"
+  },
+  "products": {
+    "active": "सक्रिय",
+    "inactive": "निष्क्रिय",
+    "barcode": "बारकोड",
+    "category": "श्रेणी",
+    "reorderLevel": "पुनः ऑर्डर स्तर",
+    "sku": "SKU"
+  },
+  "shipments": {
+    "actualDispatch": "वास्तविक डिस्पैच",
+    "scheduledDispatch": "निर्धारित डिस्पैच",
+    "deliveredAt": "डिलीवरी समय",
+    "destination": "गंतव्य",
+    "dispatch": "डिस्पैच करें",
+    "deliver": "डिलीवर चिह्नित करें",
+    "fail": "विफल चिह्नित करें",
+    "markReady": "तैयार चिह्नित करें",
+    "statusLabel": "स्थिति",
+    "status": {
+      "draft": "ड्राफ्ट",
+      "ready": "तैयार",
+      "assigned": "असाइन किया गया",
+      "dispatched": "डिस्पैच किया गया",
+      "in_transit": "मार्ग में",
+      "delivered": "डिलीवर हो गया",
+      "delivery_failed": "डिलीवरी विफल",
+      "cancelled": "रद्द"
+    }
+  },
+  "users": {
+    "role": "भूमिका"
+  },
+  "vehicles": {
+    "capacity": "क्षमता"
   }
 }

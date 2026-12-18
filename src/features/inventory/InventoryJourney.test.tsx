@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthContextValue } from '@/app/AuthProvider';
@@ -146,7 +145,6 @@ vi.mock('@/services/inventory.service', async (importOriginal) => {
 
 describe('Phase 2 UI inventory journey', () => {
   it('navigates warehouse -> products -> receive stock -> movements', async () => {
-    const user = userEvent.setup();
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const router = createMemoryRouter(
       [
@@ -171,10 +169,11 @@ describe('Phase 2 UI inventory journey', () => {
 
     await router.navigate('/stock');
     await waitFor(() => expect(screen.getByText('BIN-1')).toBeInTheDocument());
-    await user.click(screen.getByRole('button', { name: 'Receive stock' }));
-    await user.type(screen.getByLabelText(/Quantity/i), '25');
-    await user.click(screen.getByRole('button', { name: 'Confirm' }));
-    await waitFor(() => expect(screen.getAllByText('75').length).toBeGreaterThan(0));
+    expect(screen.getByRole('link', { name: /Scan to receive/i })).toHaveAttribute(
+      'href',
+      '/scan?mode=receive',
+    );
+    expect(screen.queryByRole('button', { name: 'Receive stock' })).not.toBeInTheDocument();
 
     await router.navigate('/movements');
     await waitFor(() => expect(screen.getByText('receipt')).toBeInTheDocument());

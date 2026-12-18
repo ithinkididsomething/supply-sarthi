@@ -17,10 +17,12 @@ export interface QrShelfLifeSpec {
 export interface QrProductSpec {
   name: string;
   sku: string;
+  barcode?: string;
   brand?: string;
   category?: string;
   description?: string;
   unit?: string;
+  reorder_level?: number;
   storage?: QrStorageSpec;
   shelf_life?: QrShelfLifeSpec;
 }
@@ -142,6 +144,9 @@ export function parseSupplySarthiQr(raw: string): QrParseResult {
   }
 
   const product: QrProductSpec = { name, sku };
+  if (typeof productRaw.barcode === 'string' && productRaw.barcode.trim()) {
+    product.barcode = productRaw.barcode.trim();
+  }
   if (typeof productRaw.brand === 'string' && productRaw.brand.trim()) {
     product.brand = productRaw.brand.trim();
   }
@@ -153,6 +158,9 @@ export function parseSupplySarthiQr(raw: string): QrParseResult {
   }
   if (typeof productRaw.unit === 'string' && productRaw.unit.trim()) {
     product.unit = productRaw.unit.trim();
+  }
+  if (typeof productRaw.reorder_level === 'number' && Number.isFinite(productRaw.reorder_level) && productRaw.reorder_level >= 0) {
+    product.reorder_level = productRaw.reorder_level;
   }
 
   if (productRaw.storage && typeof productRaw.storage === 'object') {
@@ -257,10 +265,14 @@ export function buildSupplySarthiQrPayload(
     name: product.name.trim(),
     sku: product.sku.trim(),
   };
+  if (product.barcode?.trim()) cleanProduct.barcode = product.barcode.trim();
   if (product.brand?.trim()) cleanProduct.brand = product.brand.trim();
   if (product.category?.trim()) cleanProduct.category = product.category.trim();
   if (product.description?.trim()) cleanProduct.description = product.description.trim();
   if (product.unit?.trim()) cleanProduct.unit = product.unit.trim();
+  if (typeof product.reorder_level === 'number' && Number.isFinite(product.reorder_level) && product.reorder_level >= 0) {
+    cleanProduct.reorder_level = product.reorder_level;
+  }
   if (product.storage && Object.keys(product.storage).length > 0) {
     cleanProduct.storage = product.storage;
   }

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, MoreHorizontal, QrCode } from 'lucide-react';
+import { MoreHorizontal, QrCode } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -42,35 +42,28 @@ export function StockOverviewPage() {
 
   const initialActionParam = searchParams.get('action');
   const initialAction: ActiveAction =
-    initialActionParam === 'receive' ||
-    initialActionParam === 'transfer' ||
-    initialActionParam === 'adjust'
+    initialActionParam === 'transfer' || initialActionParam === 'adjust'
       ? initialActionParam
       : null;
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [action, setAction] = useState<ActiveAction>(initialAction);
-  const [splitMenuOpen, setSplitMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
-  const splitMenuRef = useRef<HTMLDivElement | null>(null);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const operationIdRef = useRef<string>(generateOperationId());
 
   useEffect(() => {
-    if (!splitMenuOpen && !moreMenuOpen) return;
+    if (!moreMenuOpen) return;
     const onMouseDown = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (splitMenuOpen && splitMenuRef.current && !splitMenuRef.current.contains(target)) {
-        setSplitMenuOpen(false);
-      }
       if (moreMenuOpen && moreMenuRef.current && !moreMenuRef.current.contains(target)) {
         setMoreMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', onMouseDown);
     return () => document.removeEventListener('mousedown', onMouseDown);
-  }, [splitMenuOpen, moreMenuOpen]);
+  }, [moreMenuOpen]);
 
   const [productId, setProductId] = useState(() => searchParams.get('productId') ?? '');
   const [batchId, setBatchId] = useState('');
@@ -236,47 +229,13 @@ export function StockOverviewPage() {
         actions={
           canWrite ? (
             <div className="flex flex-wrap items-center gap-2">
-              <div ref={splitMenuRef} className="relative inline-flex rounded-md shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSplitMenuOpen(false);
-                    openAction('receive');
-                  }}
-                  className="cursor-pointer rounded-l-md bg-[var(--color-primary)] px-3.5 py-1.5 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)]"
-                >
-                  {t('inventory.receiveStock')}
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('inventory.moreReceiveOptions')}
-                  aria-expanded={splitMenuOpen}
-                  aria-haspopup="menu"
-                  onClick={() => {
-                    setMoreMenuOpen(false);
-                    setSplitMenuOpen((prev) => !prev);
-                  }}
-                  className="cursor-pointer rounded-r-md border-l border-white/25 bg-[var(--color-primary)] px-2 py-1.5 text-white hover:bg-[var(--color-primary-hover)]"
-                >
-                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                </button>
-                {splitMenuOpen ? (
-                  <div
-                    role="menu"
-                    className="absolute right-0 top-full z-[var(--z-modal)] mt-1.5 w-48 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-md)]"
-                  >
-                    <Link
-                      role="menuitem"
-                      to="/scan?mode=receive"
-                      onClick={() => setSplitMenuOpen(false)}
-                      className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
-                    >
-                      <QrCode className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
-                      <span>{t('cvCapture.scanToReceive')}</span>
-                    </Link>
-                  </div>
-                ) : null}
-              </div>
+              <Link
+                to="/scan?mode=receive"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[var(--color-primary)] px-3.5 py-1.5 text-sm font-medium text-white shadow-xs hover:bg-[var(--color-primary-hover)]"
+              >
+                <QrCode className="h-4 w-4" aria-hidden="true" />
+                <span>{t('cvCapture.scanToReceive')}</span>
+              </Link>
 
               <div ref={moreMenuRef} className="relative">
                 <button
@@ -284,7 +243,6 @@ export function StockOverviewPage() {
                   aria-expanded={moreMenuOpen}
                   aria-haspopup="menu"
                   onClick={() => {
-                    setSplitMenuOpen(false);
                     setMoreMenuOpen((prev) => !prev);
                   }}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"

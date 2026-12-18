@@ -204,7 +204,8 @@
       "expiry": "Expiry"
     },
     "shipmentsComingSoon": "Shipment associations will appear here in Phase 3.",
-    "expiryComingSoon": "Expiry analytics and alerts will appear here in Phase 6."
+    "expiryComingSoon": "Expiry analytics and alerts will appear here in Phase 6.",
+    "productName": "Product Name"
   },
   "warehouse": {
     "title": "Warehouses",
@@ -297,7 +298,9 @@
       "connected": "Realtime Connected",
       "reconnecting": "Reconnecting...",
       "polling": "Polling Fallback"
-    }
+    },
+    "noVehicle": "No vehicle assigned",
+    "simulated": "SIMULATED"
   },
   "dashboard": {
     "title": "Operations Overview",
@@ -315,7 +318,8 @@
       "outgoingUnits": "Reserved / Outgoing",
       "activeShipments": "Active Shipments",
       "activeVehicles": "Active Vehicles",
-      "recentMovements": "Movements (24h)"
+      "recentMovements": "Movements (24h)",
+      "activeProducts": "Active Products"
     }
   },
   "alerts": {
@@ -629,7 +633,8 @@
     "database": "A system error occurred while processing your request.",
     "network": "Network error. Please check your connection and try again.",
     "external": "An external service is temporarily unavailable.",
-    "inviteRequiresBackend": "Adding real accounts requires a backend invitation service. Use Demo Mode to preview member onboarding."
+    "inviteRequiresBackend": "Adding real accounts requires a backend invitation service. Use Demo Mode to preview member onboarding.",
+    "generic": "Something went wrong. Please try again."
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -878,7 +883,11 @@
     "qtyPlaceholder": "Qty",
     "markReady": "Mark Ready & Reserve Stock immediately",
     "invalidDates": "Expected end date must be after start date.",
-    "invalidItems": "Select a product, batch, and positive quantity for each item."
+    "invalidItems": "Select a product, batch, and positive quantity for each item.",
+    "transportType": "Transport Mode",
+    "transportInternal": "Internal Fleet",
+    "transportExternal": "External Carrier / Courier",
+    "trackingRef": "External Tracking ID (optional)"
   },
   "expiryStatus": {
     "ok": "Healthy",
@@ -1076,7 +1085,11 @@
       "new_product": "New Product",
       "known_product_new_batch": "Known Product · New Batch",
       "existing_product_and_batch": "Existing Product & Batch"
-    }
+    },
+    "barcode": "Barcode Number",
+    "reorderLevel": "Reorder Level",
+    "description": "Description",
+    "useInRegistration": "Auto-Fill Product Form"
   },
   "requests": {
     "navLabel": "Requests",
@@ -1144,5 +1157,46 @@
       "warning": "Unsuitable / Attention",
       "no_reading": "No reading"
     }
+  },
+  "locations": {
+    "capacity": "Capacity"
+  },
+  "movements": {
+    "timestamp": "Timestamp"
+  },
+  "products": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "barcode": "Barcode",
+    "category": "Category",
+    "reorderLevel": "Reorder Level",
+    "sku": "SKU"
+  },
+  "shipments": {
+    "actualDispatch": "Actual Dispatch",
+    "scheduledDispatch": "Scheduled Dispatch",
+    "deliveredAt": "Delivered At",
+    "destination": "Destination",
+    "dispatch": "Dispatch",
+    "deliver": "Mark Delivered",
+    "fail": "Mark Failed",
+    "markReady": "Mark Ready",
+    "statusLabel": "Status",
+    "status": {
+      "draft": "Draft",
+      "ready": "Ready",
+      "assigned": "Assigned",
+      "dispatched": "Dispatched",
+      "in_transit": "In Transit",
+      "delivered": "Delivered",
+      "delivery_failed": "Delivery Failed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "users": {
+    "role": "Role"
+  },
+  "vehicles": {
+    "capacity": "Capacity"
   }
 }
