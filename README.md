@@ -89,6 +89,15 @@ VERIFY_REQUIRE_DB=1 bash scripts/verify.sh
 
 ---
 
+## Camera & HTTPS Setup (On-Device Barcode Scanner — No Server Needed)
+
+The barcode/2D scanner (`/inventory/scan`) runs **100% on the user's device** inside a lazy-loaded Web Worker (`native` `BarcodeDetector` when all 12 formats are supported, else locally bundled `zxing-wasm@3.1.9` reader WASM). **The scanner does NOT need `cv_service/` running** — it makes zero server/cloud decode requests and stores no images (`cv_scans.storage_path = null`). Only Supabase is used after a decode for product lookup, prefilled product creation, and queuing `pending_review` events.
+
+- **Laptop (`http://localhost:5173`):** treated as a secure context by Chrome, Edge, and Firefox — live webcam scanning works directly with just `npm run dev`.
+- **Phone on Wi-Fi (`http://<laptop-ip>:5173`):** browsers block `getUserMedia()` on plain HTTP. The page shows a clear notice and keeps **Take photo (Camera)** / **Upload photo (on-device)** and always-visible manual entry working completely in-browser.
+- **Phone with live continuous camera:** requires **HTTPS** (e.g., `cloudflared tunnel --url http://localhost:5173` or a locally trusted `mkcert` certificate kept outside git). Append `?cv_debug=1` (or set `VITE_CV_SCANNER_DEBUG=true`) to show resolution, FPS, engine, format, decode time, stage, and idle/burst mode.
+- **Full guide & troubleshooting:** [`docs/MOBILE_TEST_GUIDE.md`](docs/MOBILE_TEST_GUIDE.md).
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)

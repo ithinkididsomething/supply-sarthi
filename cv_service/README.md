@@ -1,20 +1,21 @@
-# SUPPLY SARTHI — CV Service (`cv_service/`)
+# SUPPLY SARTHI — Dev/Eval CV Tooling (`cv_service/`)
 
-This folder holds the Python + FastAPI computer-vision and expiry-status service for **SUPPLY SARTHI**.
-It runs separately from the React web app so Python vision libraries stay isolated from Node/Vite.
+> **Important:** **The web app scanner does NOT need this service.** Per decisions `CV-D30`..`CV-D34` (prompt `CV-D19`..`CV-D23`), all barcode/2D scanning, decoding, check-digit validation, and GS1 parsing run **fully on the user's device** inside the browser Web Worker (`src/features/capture/scanner/`). Keep `cv_service/` stopped when running or demoing the app.
 
-> **Safety rule:** This service only produces confidence-scored suggestions. A human always confirms them, and events enter the existing `cv_events` queue as `pending_review`. It never changes stock directly and never uses a `service_role` key.
+This folder is retained strictly as **dev and evaluation tooling** (fixture generation via `zxing-cpp`, reference-decoder benchmarking in `eval/barcode_bench.py`, and offline checks).
 
-## Current status (CV-0 through CV-7)
+> **Safety rule:** Events always enter the existing `cv_events` queue as `pending_review`. Nothing here changes stock directly or uses a `service_role` key.
 
-FastAPI service connected to the React frontend (`/inventory/scan`) and Supabase Edge Functions:
-- `GET /health` — service status, version, `confidence_threshold` (`0.85`), `expiring_soon_days` (`7`), `supported_scan_types`, `auto_approve: false`, `vlm_fallback_enabled: false`.
-- `GET /v1/me` — verifies caller Supabase JWT and returns active org memberships under RLS.
-- `POST /v1/analyze` — supports `barcode` (`zxing-cpp` + OpenFoodFacts suggestion only), `packaging` (`RapidOCR` + `RapidFuzz` cross-check), `scale` (multi-frame 7-segment LCD/LED consensus), and `fruit` (HSV baseline heuristic, always `is_estimate: true`).
-- `POST /v1/scans/{scan_id}/confirm` — logs human corrections with the scan image and submits contract `1.0` `pending_review` events to `ingest-cv-event`.
-- `GET /v1/scans` & `GET /v1/metrics/corrections` — org-scoped recent scans and honest correction stats.
-- `POST /v1/expiry/recompute` — computes `ok | expiring_soon | expired` per batch and posts to `ingest-expiry-status`.
-- Offline JSONL evaluation CLI: `python scripts/evaluate_cv.py`.
+## Current status (CV-2R Amended — Dev Tooling Only)
+
+- `eval/barcode_bench.py` — 12-symbology × 15-condition synthetic reference benchmark (`zxing-cpp 3.2.2`).
+- `tests/fixtures_barcode.py` — pure synthetic 1D/2D barcode generator (`zxing-cpp` writer).
+- `app/barcode.py` & `app/barcode_utils.py` — Python reference decoder/GS1 utils (not called at runtime).
+- `app/packaging_ocr.py` — **DEFERRED** (`CV-3` / `CV-D34`).
+- `app/scale_reader.py` — **ON HOLD** (`CV-6`).
+- `app/fruit_ripeness.py` — **DELETED** (`CV-D27`).
+- `app/web_lookup.py` — unused at runtime (proposed for removal).
+- `scripts/evaluate_cv.py` — offline JSONL evaluation CLI.
 
 ## Permissions & RLS
 - Interactive calls require `Authorization: Bearer <supabase-user-jwt>`.
@@ -71,4 +72,8 @@ pytest
 
 Copy `cv_service/.env.example` to `cv_service/.env` and root `.env.example` to `.env` (both `.env` files are gitignored — never commit real keys). Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` to your local Docker Supabase or dedicated dev/test Supabase project.
 
-For mobile testing over the same Wi-Fi network, see [`../docs/MOBILE_TEST_GUIDE.md`](../docs/MOBILE_TEST_GUIDE.md).
+For mobile testing (HTTP Wi-Fi fallback and HTTPS live-camera setup), see [`../docs/MOBILE_TEST_GUIDE.md`](../docs/MOBILE_TEST_GUIDE.md).
+
+## Key CV-2R environment variables
+- `CV_BARCODE_TIME_BUDGET_MS=1500` — server multi-pass decoder budget per image (100–10000 ms).
+- `VITE_CV_SCANNER_DEBUG=false` (root `.env`) — set `true` or append `?cv_debug=1` to display live scanner resolution, FPS, engine, format, decode time, and stage.

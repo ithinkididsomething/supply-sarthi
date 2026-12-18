@@ -1,4 +1,4 @@
-export type CvScanType = 'barcode' | 'packaging' | 'scale' | 'fruit';
+export type CvScanType = 'barcode' | 'packaging' | 'scale';
 
 export interface CvHealthResponse {
   status: 'ok';
@@ -12,11 +12,39 @@ export interface CvHealthResponse {
   supported_scan_types: CvScanType[];
 }
 
+export interface SymbolBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface Gs1Fields {
+  gtin: string | null;
+  batch_number: string | null;
+  mfg_date: string | null;
+  expiry_date: string | null;
+  serial: string | null;
+  raw_ais: Record<string, string>;
+  confidence: number;
+}
+
+export type BarcodeFailureReason =
+  'too_small' | 'too_blurry' | 'too_dark' | 'time_budget_exceeded' | 'no_barcode_found';
+
 export interface BarcodeCandidate {
   value: string;
+  text: string;
   format: string;
   confidence: number;
   preprocessing_pass: string;
+  stage: string;
+  position?: SymbolBox | null;
+  content_type?: string | null;
+  symbology_identifier?: string | null;
+  check_digit_valid?: boolean | null;
+  lookup_variants?: string[];
+  gs1?: Gs1Fields | null;
 }
 
 export interface CvProductMatch {
@@ -80,19 +108,6 @@ export interface ScaleConsensus {
   confidence: number;
 }
 
-export interface FruitRipenessResult {
-  fruit: 'banana' | 'apple' | 'tomato' | 'mango' | 'orange' | 'unknown';
-  ripeness: 'unripe' | 'ripe' | 'overripe' | 'spoiled' | 'unknown';
-  fruit_confidence: number;
-  ripeness_confidence: number;
-  estimated_shelf_life_days: number | null;
-  estimated_expiry_date: string | null;
-  is_estimate: true;
-  estimate_notice: string;
-  model_name: string;
-  field_confidences: Record<string, number>;
-}
-
 export interface ConfidenceGateResult {
   threshold: number;
   overall_confidence: number;
@@ -106,13 +121,16 @@ export interface AnalyzeResponse {
   scan_type: CvScanType;
   storage_path: string;
   barcodes: BarcodeCandidate[];
+  symbols?: BarcodeCandidate[];
   selected_barcode: string | null;
+  failure_reason?: BarcodeFailureReason | null;
+  decode_ms?: number | null;
+  gs1_suggestions?: Gs1Fields | null;
   product_matches: CvProductMatch[];
   web_suggestion: WebProductSuggestion | null;
   packaging: PackagingFields | null;
   cross_check: CrossCheckResult | null;
   scale: ScaleConsensus | null;
-  fruit_ripeness: FruitRipenessResult | null;
   field_confidences: Record<string, number>;
   confidence_gate: ConfidenceGateResult;
   low_confidence_flag: boolean;
@@ -227,7 +245,6 @@ export async function analyzeCvImages(input: {
   scanType: CvScanType;
   files: File[];
   barcodeHint?: string;
-  fruitHint?: string;
   unitHint?: 'kg' | 'g';
 }): Promise<AnalyzeResponse> {
   const form = new FormData();
@@ -235,9 +252,6 @@ export async function analyzeCvImages(input: {
   form.append('scan_type', input.scanType);
   if (input.barcodeHint?.trim()) {
     form.append('barcode_hint', input.barcodeHint.trim());
-  }
-  if (input.fruitHint?.trim()) {
-    form.append('fruit_hint', input.fruitHint.trim());
   }
   if (input.scanType === 'scale') {
     form.append('unit_hint', input.unitHint ?? 'kg');

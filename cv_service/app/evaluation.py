@@ -42,7 +42,7 @@ def _normalize(value: Any) -> str:
 def evaluate_records(
     records: list[dict[str, Any]],
     *,
-    categorical_fields: tuple[str, ...] = ("fruit", "ripeness", "expiry_status"),
+    categorical_fields: tuple[str, ...] = ("barcode_format", "expiry_status"),
 ) -> EvaluationReport:
     """Evaluate expected vs predicted dicts from labelled JSONL records."""
     field_total: Counter[str] = Counter()

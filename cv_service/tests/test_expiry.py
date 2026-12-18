@@ -39,16 +39,16 @@ def test_compute_expiry_status_boundaries(
     assert type(res.days_remaining) is int
 
 
-def test_real_expiry_never_overwritten_by_ripeness_estimate() -> None:
+def test_printed_expiry_never_overwritten_by_derived_suggestion() -> None:
     real = date(2026, 12, 30)
-    est = date(2026, 12, 18)
-    effective, is_est = resolve_effective_expiry(real, est)
+    derived = date(2026, 12, 18)
+    effective, is_derived = resolve_effective_expiry(real, derived)
     assert effective == real
-    assert is_est is False
+    assert is_derived is False
 
-    effective_only_est, is_est_2 = resolve_effective_expiry(None, est)
-    assert effective_only_est == est
-    assert is_est_2 is True
+    effective_only_derived, is_derived_2 = resolve_effective_expiry(None, derived)
+    assert effective_only_derived == derived
+    assert is_derived_2 is True
 
 
 def test_recompute_expiry_endpoint_posts_only_batches_with_dates() -> None:

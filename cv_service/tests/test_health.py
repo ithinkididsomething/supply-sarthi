@@ -24,7 +24,7 @@ def test_health_returns_ok_and_safe_defaults() -> None:
         "expiring_soon_days": 7,
         "auto_approve": False,
         "vlm_fallback_enabled": False,
-        "supported_scan_types": ["barcode", "packaging", "scale", "fruit"],
+        "supported_scan_types": ["barcode", "packaging", "scale"],
     }
 
 
