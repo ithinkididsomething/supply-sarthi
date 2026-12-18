@@ -1,14 +1,9 @@
-import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/AuthProvider';
-import { LoadingState } from '@/components/feedback/StateViews';
 import { WorkspaceLayout, useWorkspaceTab } from '@/components/layout/WorkspaceLayout';
 import { AlertsPage } from '@/features/alerts/AlertsPage';
+import { ReportsPage } from '@/features/reports/ReportsPage';
 import { hasPermission } from '@/lib/permissions';
-
-const ReportsPage = lazy(() =>
-  import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
-);
 
 export function InsightsWorkspacePage() {
   const { t } = useTranslation();
@@ -39,9 +34,7 @@ export function InsightsWorkspacePage() {
       {activeTab === 'alerts' ? (
         <AlertsPage />
       ) : (
-        <Suspense fallback={<LoadingState />}>
-          <ReportsPage />
-        </Suspense>
+        <ReportsPage section={activeTab as 'inventory' | 'shipments' | 'operations'} />
       )}
     </WorkspaceLayout>
   );
