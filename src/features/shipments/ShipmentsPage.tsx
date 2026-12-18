@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { Calendar, MapPin, Package, Plus, Trash2, Truck, X } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -11,6 +11,7 @@ import { FormField } from '@/components/forms/FormField';
 import { PageHeader } from '@/components/navigation/PageHeader';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
 import { Button } from '@/components/ui/Button';
+import { Card, CardContent } from '@/components/ui/Card';
 import { useToast } from '@/components/ui/Toast';
 import { mapAppError } from '@/lib/errors';
 import { hasPermission } from '@/lib/permissions';
@@ -60,7 +61,15 @@ interface DraftLineItem {
   quantity: string;
 }
 
-export function ShipmentsPage() {
+export function ShipmentsPage({
+  embedded = false,
+  externalCreateOpen,
+  onExternalCreateClose,
+}: {
+  embedded?: boolean;
+  externalCreateOpen?: boolean;
+  onExternalCreateClose?: () => void;
+} = {}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { activeOrg, activeRole } = useAuth();
@@ -77,10 +86,18 @@ export function ShipmentsPage() {
 
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<ShipmentStatus | ''>(initialStatus);
-  const [warehouseFilter, setWarehouseFilter] = useState(scopedWarehouseId ?? '');
-  const [showCreate, setShowCreate] = useState(
+  const warehouseFilter = scopedWarehouseId ?? '';
+  const [localShowCreate, setLocalShowCreate] = useState(
     () => searchParams.get('action') === 'new' || Boolean(prefillProductId),
   );
+  const showCreate = externalCreateOpen ?? localShowCreate;
+  const setShowCreate = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === 'function' ? next(showCreate) : next;
+    setLocalShowCreate(resolved);
+    if (!resolved && onExternalCreateClose) {
+      onExternalCreateClose();
+    }
+  };
   const [warehouseId, setWarehouseId] = useState(scopedWarehouseId ?? '');
   const [destination, setDestination] = useState('');
   const [destLat, setDestLat] = useState('');
@@ -277,29 +294,90 @@ export function ShipmentsPage() {
   const formatVehicleOption = (num: string, type: string) => `${num} (${type})`;
   const formatProductOption = (sku: string, name: string) => `${sku} - ${name}`;
 
+  const rows = shipmentsQuery.data?.rows ?? [];
+  const readyCount = rows.filter((r) => r.shipment_status === 'ready' || r.shipment_status === 'assigned').length;
+  const transitCount = rows.filter((r) => r.shipment_status === 'dispatched' || r.shipment_status === 'in_transit').length;
+  const deliveredCount = rows.filter((r) => r.shipment_status === 'delivered').length;
+
   return (
-    <div>
-      <PageHeader
-        title={t('logistics.shipmentsTitle')}
-        description={t('logistics.shipmentsDescription')}
-        actions={
-          canWrite ? (
-            <button
-              type="button"
-              onClick={() => setShowCreate((v) => !v)}
-              className="rounded-md bg-[var(--color-primary)] px-3.5 py-2 text-sm font-medium text-white"
-            >
-              {t('logistics.createShipment')}
-            </button>
-          ) : null
-        }
-      />
+    <div className="space-y-4">
+      {!embedded ? (
+        <PageHeader
+          title={t('logistics.shipmentsTitle')}
+          description={t('logistics.shipmentsDescription')}
+          actions={
+            canWrite ? (
+              <Button onClick={() => setShowCreate((v) => !v)}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                {t('logistics.createShipment')}
+              </Button>
+            ) : null
+          }
+        />
+      ) : null}
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Card>
+          <CardContent className="p-3.5">
+            <div className="text-xs font-medium text-[var(--color-text-muted)]">
+              {t('logistics.allStatuses')}
+            </div>
+            <div className="mt-1 text-2xl font-bold text-[var(--color-text)]">
+              {shipmentsQuery.data?.total ?? 0}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-3.5">
+            <div className="text-xs font-medium text-[var(--color-text-muted)]">
+              {t('pipeline.reserved')}
+            </div>
+            <div className="mt-1 text-2xl font-bold text-[var(--color-warning)]">{readyCount}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-3.5">
+            <div className="text-xs font-medium text-[var(--color-text-muted)]">
+              {t('pipeline.inTransit')}
+            </div>
+            <div className="mt-1 text-2xl font-bold text-[var(--color-primary)]">
+              {transitCount}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-3.5">
+            <div className="text-xs font-medium text-[var(--color-text-muted)]">
+              {t('pipeline.delivered')}
+            </div>
+            <div className="mt-1 text-2xl font-bold text-[var(--color-success)]">
+              {deliveredCount}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {showCreate ? (
         <form
           onSubmit={handleSubmit}
-          className="mb-6 space-y-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs"
+          className="space-y-5 rounded-xl border border-[var(--color-primary)]/30 bg-[var(--color-surface)] p-5 shadow-[var(--shadow-md)]"
         >
+          <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
+            <div className="flex items-center gap-2">
+              <Truck className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+              <h3 className="text-sm font-semibold text-[var(--color-text)]">
+                {t('logistics.createShipment')}
+              </h3>
+            </div>
+            <button
+              type="button"
+              aria-label={t('actions.close')}
+              onClick={() => setShowCreate(false)}
+              className="cursor-pointer rounded-md p-1 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
           {errorKey ? (
             <div role="alert" className="text-sm font-medium text-[var(--color-critical)]">
               {t(errorKey)}
@@ -307,9 +385,10 @@ export function ShipmentsPage() {
           ) : null}
 
           <div className="space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">
-              {t('shipmentForm.routeSection')}
-            </h3>
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('shipmentForm.routeSection')}</span>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <FormField id="shp-wh" label={t('inventory.warehouse')} required>
                 <select
@@ -360,9 +439,10 @@ export function ShipmentsPage() {
           </div>
 
           <div className="space-y-3 border-t border-[var(--color-border)] pt-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">
-              {t('shipmentForm.scheduleSection')}
-            </h3>
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">
+              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('shipmentForm.scheduleSection')}</span>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <FormField id="shp-shipper" label={t('shipmentForm.shipperName')}>
                 <input
@@ -411,9 +491,10 @@ export function ShipmentsPage() {
 
           <div className="space-y-3 border-t border-[var(--color-border)] pt-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">
-                {t('shipmentForm.itemsSection')}
-              </h3>
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-subtle)]">
+                <Package className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('shipmentForm.itemsSection')}</span>
+              </div>
               <Button type="button" size="sm" variant="secondary" onClick={addLineItem}>
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('shipmentForm.addItem')}
@@ -515,39 +596,38 @@ export function ShipmentsPage() {
         }
         onRetry={() => void shipmentsQuery.refetch()}
         filterSlot={
-          <div className="flex gap-2">
-            <select
-              aria-label={t('logistics.status')}
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as ShipmentStatus | '');
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter('');
                 setPage(1);
               }}
-              className="h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
+              className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                statusFilter === ''
+                  ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+                  : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+              }`}
             >
-              <option value="">{t('logistics.allStatuses')}</option>
-              {ALL_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`logistics.shipmentStatus.${s}`)}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={t('inventory.warehouse')}
-              value={warehouseFilter}
-              onChange={(e) => {
-                setWarehouseFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-sm"
-            >
-              <option value="">{t('logistics.allWarehouses')}</option>
-              {(warehousesQuery.data?.rows ?? []).map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
+              {t('logistics.allStatuses')}
+            </button>
+            {ALL_STATUSES.filter((s) => s !== 'cancelled').map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(s);
+                  setPage(1);
+                }}
+                className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  statusFilter === s
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+                    : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+                }`}
+              >
+                {t(`logistics.shipmentStatus.${s}`)}
+              </button>
+            ))}
           </div>
         }
         page={page}

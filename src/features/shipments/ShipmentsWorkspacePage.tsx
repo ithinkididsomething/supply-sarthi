@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { LayoutGrid, List } from 'lucide-react';
+import { LayoutGrid, List, Plus } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { useWarehouseScope } from '@/app/WarehouseScopeProvider';
 import { useEntityDrawer } from '@/components/drawer/EntityDrawer';
@@ -11,6 +12,7 @@ import { WorkspaceLayout, useWorkspaceTab } from '@/components/layout/WorkspaceL
 import { Button } from '@/components/ui/Button';
 import { ShipmentsPage } from '@/features/shipments/ShipmentsPage';
 import { VehiclesPage } from '@/features/vehicles/VehiclesPage';
+import { hasPermission } from '@/lib/permissions';
 import { fetchShipments, shipmentKeys } from '@/services/shipment.service';
 
 const BOARD_STATUSES = [
@@ -29,16 +31,21 @@ const LiveTrackingPage = lazy(() =>
 
 export function ShipmentsWorkspacePage() {
   const { t } = useTranslation();
-  const { activeOrg } = useAuth();
+  const { activeOrg, activeRole } = useAuth();
   const orgId = activeOrg?.id ?? '';
+  const canWrite = hasPermission(activeRole, 'logistics:write');
   const { warehouseId, selectedWarehouse } = useWarehouseScope();
   const { openDrawer } = useEntityDrawer();
+  const [searchParams] = useSearchParams();
   const { activeTab, setActiveTab } = useWorkspaceTab('shipments', [
     'shipments',
     'vehicles',
     'map',
   ]);
   const [viewMode, setViewMode] = useState<'list' | 'board'>('list');
+  const [createOpen, setCreateOpen] = useState(
+    () => searchParams.get('action') === 'new' || Boolean(searchParams.get('productId')),
+  );
 
   const boardQuery = useQuery({
     queryKey: shipmentKeys.list(orgId, 1, '', warehouseId ?? 'all'),
@@ -52,23 +59,37 @@ export function ShipmentsWorkspacePage() {
       subtitle={selectedWarehouse ? selectedWarehouse.name : t('ia.shipmentsSubtitle')}
       actions={
         activeTab === 'shipments' ? (
-          <div className="inline-flex rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-0.5">
-            <Button
-              size="sm"
-              variant={viewMode === 'list' ? 'primary' : 'ghost'}
-              onClick={() => setViewMode('list')}
-            >
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('shipmentsWorkspace.views.list')}
-            </Button>
-            <Button
-              size="sm"
-              variant={viewMode === 'board' ? 'primary' : 'ghost'}
-              onClick={() => setViewMode('board')}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('shipmentsWorkspace.views.board')}
-            </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-0.5">
+              <Button
+                size="sm"
+                variant={viewMode === 'list' ? 'primary' : 'ghost'}
+                onClick={() => setViewMode('list')}
+              >
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('shipmentsWorkspace.views.list')}
+              </Button>
+              <Button
+                size="sm"
+                variant={viewMode === 'board' ? 'primary' : 'ghost'}
+                onClick={() => setViewMode('board')}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('shipmentsWorkspace.views.board')}
+              </Button>
+            </div>
+            {canWrite ? (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setViewMode('list');
+                  setCreateOpen((prev) => !prev);
+                }}
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                {t('logistics.createShipment')}
+              </Button>
+            ) : null}
           </div>
         ) : undefined
       }
@@ -82,9 +103,13 @@ export function ShipmentsWorkspacePage() {
     >
       {activeTab === 'shipments' ? (
         viewMode === 'list' ? (
-          <ShipmentsPage />
+          <ShipmentsPage
+            embedded
+            externalCreateOpen={createOpen}
+            onExternalCreateClose={() => setCreateOpen(false)}
+          />
         ) : (
-          <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-4">
+          <div className="flex gap-3 overflow-x-auto pb-3">
             {BOARD_STATUSES.map((status) => {
               const rows = (boardQuery.data?.rows ?? []).filter(
                 (r) => r.shipment_status === status,
@@ -92,13 +117,13 @@ export function ShipmentsWorkspacePage() {
               return (
                 <div
                   key={status}
-                  className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3"
+                  className="flex min-w-[260px] flex-1 flex-col rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3"
                 >
-                  <div className="mb-2 flex items-center justify-between">
+                  <div className="mb-3 flex items-center justify-between border-b border-[var(--color-border)] pb-2">
                     <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
                       {t(`shipments.status.${status}`)}
                     </span>
-                    <span className="rounded-full bg-[var(--color-surface)] px-2 py-0.5 text-xs font-medium">
+                    <span className="rounded-full bg-[var(--color-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--color-text)]">
                       {rows.length}
                     </span>
                   </div>
@@ -108,7 +133,7 @@ export function ShipmentsWorkspacePage() {
                         key={shp.id}
                         type="button"
                         onClick={() => openDrawer('shipment', shp.id)}
-                        className="w-full cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-left shadow-xs hover:border-[var(--color-primary)]"
+                        className="w-full cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-left shadow-xs transition-colors hover:border-[var(--color-primary)]"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-[var(--color-primary)]">
@@ -125,7 +150,7 @@ export function ShipmentsWorkspacePage() {
                             label={t(`shipments.status.${shp.shipment_status}`)}
                           />
                         </div>
-                        <p className="mt-1 truncate text-xs text-[var(--color-text-muted)]">
+                        <p className="mt-1.5 line-clamp-2 text-xs text-[var(--color-text-muted)]">
                           {shp.destination_address}
                         </p>
                       </button>
