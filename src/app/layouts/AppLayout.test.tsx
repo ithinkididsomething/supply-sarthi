@@ -36,19 +36,19 @@ describe('AppLayout smoke test', () => {
     renderShell();
 
     expect(screen.getByText('SUPPLY SARTHI')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Overview' })).toBeInTheDocument();
-    expect(screen.getByText('Inventory')).toBeInTheDocument();
-    expect(screen.getByText('Warehouse')).toBeInTheDocument();
-    expect(screen.getByText('Logistics')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Alerts' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Reports' })).toBeInTheDocument();
-    expect(screen.getByText('Settings')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Stock' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Shipments' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Scan' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Insights' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument();
 
     const langButton = screen.getByRole('button', { name: 'Language' });
     await user.click(langButton);
 
     expect(screen.getByText('सप्लाई सारथी')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'अवलोकन' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'होम' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'स्टॉक' })).toBeInTheDocument();
 
     // Reset language to en for subsequent tests
     await user.click(screen.getByRole('button', { name: 'भाषा' }));

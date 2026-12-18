@@ -14,23 +14,20 @@ interface NavTarget {
 }
 
 const NAV_TARGETS: readonly NavTarget[] = [
-  { labelKey: 'nav.overview', to: '/', permissions: ['dashboard:read'] },
-  { labelKey: 'nav.allProducts', to: '/inventory/products', permissions: ['inventory:read'] },
-  { labelKey: 'nav.stockOverview', to: '/inventory/stock', permissions: ['inventory:read'] },
-  { labelKey: 'nav.stockMovements', to: '/inventory/movements', permissions: ['inventory:read'] },
-  { labelKey: 'nav.cvCapture', to: '/inventory/scan', permissions: ['inventory:write'] },
-  { labelKey: 'nav.detections', to: '/inventory/detections', permissions: ['inventory:read'] },
-  { labelKey: 'nav.warehouseOverview', to: '/warehouse/overview', permissions: ['warehouse:read'] },
-  { labelKey: 'nav.storageLocations', to: '/warehouse/locations', permissions: ['warehouse:read'] },
-  { labelKey: 'nav.locationOccupancy', to: '/warehouse/occupancy', permissions: ['warehouse:read'] },
-  { labelKey: 'nav.shipments', to: '/logistics/shipments', permissions: ['logistics:read'] },
-  { labelKey: 'nav.vehicles', to: '/logistics/vehicles', permissions: ['logistics:read'] },
-  { labelKey: 'nav.liveTracking', to: '/logistics/tracking', permissions: ['logistics:read'] },
+  { labelKey: 'ia.home', to: '/', permissions: ['dashboard:read'] },
+  { labelKey: 'ia.stock', to: '/stock?tab=items', permissions: ['inventory:read'] },
+  { labelKey: 'stockWorkspace.tabs.locations', to: '/stock?tab=locations', permissions: ['warehouse:read'] },
+  { labelKey: 'stockWorkspace.tabs.movements', to: '/stock?tab=movements', permissions: ['inventory:read'] },
+  { labelKey: 'ia.shipments', to: '/shipments?tab=shipments', permissions: ['logistics:read'] },
+  { labelKey: 'shipmentsWorkspace.tabs.vehicles', to: '/shipments?tab=vehicles', permissions: ['logistics:read'] },
+  { labelKey: 'shipmentsWorkspace.tabs.map', to: '/shipments?tab=map', permissions: ['logistics:read'] },
+  { labelKey: 'ia.scan', to: '/scan', permissions: ['inventory:write'] },
+  { labelKey: 'nav.detections', to: '/scan?tab=detections', permissions: ['inventory:read'] },
+  { labelKey: 'ia.insights', to: '/insights?tab=inventory', permissions: ['reports:read'] },
+  { labelKey: 'nav.alerts', to: '/insights?tab=alerts', permissions: ['alerts:read'] },
   { labelKey: 'nav.driverMode', to: '/m/driver', permissions: ['logistics:write'] },
-  { labelKey: 'nav.alerts', to: '/alerts', permissions: ['alerts:read'] },
-  { labelKey: 'nav.reports', to: '/reports', permissions: ['reports:read'] },
-  { labelKey: 'nav.userManagement', to: '/settings/users', permissions: ['settings:users:read'] },
-  { labelKey: 'nav.about', to: '/about', permissions: ['dashboard:read'] },
+  { labelKey: 'ia.settings', to: '/settings', permissions: ['dashboard:read'] },
+  { labelKey: 'ia.howToFind', to: '/help', permissions: ['dashboard:read'] },
 ];
 
 export function CommandPalette({
@@ -74,19 +71,19 @@ export function CommandPalette({
       [
         {
           label: t('commandPalette.newShipment'),
-          to: '/logistics/shipments',
+          to: '/shipments?tab=shipments&action=new',
           icon: Truck,
           permissions: ['logistics:write'] as const,
         },
         {
           label: t('commandPalette.receiveStock'),
-          to: '/inventory/stock',
+          to: '/stock?tab=items&action=receive',
           icon: Boxes,
           permissions: ['inventory:write'] as const,
         },
         {
           label: t('commandPalette.openScanner'),
-          to: '/inventory/scan',
+          to: '/scan',
           icon: QrCode,
           permissions: ['inventory:write'] as const,
         },
@@ -142,7 +139,17 @@ export function CommandPalette({
                   <button
                     key={`${r.entity_type}-${r.entity_id}`}
                     type="button"
-                    onClick={() => go(r.route)}
+                    onClick={() => {
+                      const target =
+                        r.entity_type === 'product'
+                          ? `/stock?tab=items&drawer=product:${r.entity_id}`
+                          : r.entity_type === 'shipment'
+                            ? `/shipments?tab=shipments&drawer=shipment:${r.entity_id}`
+                            : r.entity_type === 'location'
+                              ? `/stock?tab=locations&drawer=location:${r.entity_id}`
+                              : r.route;
+                      go(target);
+                    }}
                     className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-sm hover:bg-[var(--color-surface-muted)] cursor-pointer"
                   >
                     <div>

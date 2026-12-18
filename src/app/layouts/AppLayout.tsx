@@ -1,16 +1,16 @@
 import {
-  AlertTriangle,
   BarChart3,
   Bell,
   Boxes,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Globe,
+  HelpCircle,
+  Home,
   Info,
   Keyboard,
-  LayoutDashboard,
   LogOut,
-  MapPin,
   Menu,
   Moon,
   QrCode,
@@ -28,139 +28,65 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useMatches, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { useTheme } from '@/app/ThemeProvider';
+import { useWarehouseScope, WarehouseScopeProvider } from '@/app/WarehouseScopeProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { CommandPalette } from '@/components/navigation/CommandPalette';
 import { Dialog } from '@/components/ui/Dialog';
 import { hasAnyPermission, type Permission } from '@/lib/permissions';
 import { cn } from '@/lib/utils/cn';
 
-interface NavChild {
-  to: string;
-  labelKey: string;
-  permissions: readonly Permission[];
-}
-
-interface NavSection {
+interface PrimaryNavItem {
   id: string;
   labelKey: string;
-  to?: string;
-  icon: typeof LayoutDashboard;
+  to: string;
+  icon: typeof Home;
   permissions: readonly Permission[];
-  children?: NavChild[];
+  end?: boolean;
 }
 
-const NAV_SECTIONS: NavSection[] = [
+const PRIMARY_NAV: readonly PrimaryNavItem[] = [
   {
-    id: 'overview',
-    labelKey: 'nav.overview',
+    id: 'home',
+    labelKey: 'ia.home',
     to: '/',
-    icon: LayoutDashboard,
+    icon: Home,
     permissions: ['dashboard:read'],
+    end: true,
   },
   {
-    id: 'inventory',
-    labelKey: 'nav.inventory',
+    id: 'stock',
+    labelKey: 'ia.stock',
+    to: '/stock',
     icon: Boxes,
-    permissions: ['inventory:read'],
-    children: [
-      { to: '/inventory/products', labelKey: 'nav.allProducts', permissions: ['inventory:read'] },
-      { to: '/inventory/stock', labelKey: 'nav.stockOverview', permissions: ['inventory:read'] },
-      { to: '/inventory/movements', labelKey: 'nav.stockMovements', permissions: ['inventory:read'] },
-      { to: '/inventory/scan', labelKey: 'nav.cvCapture', permissions: ['inventory:write'] },
-      { to: '/inventory/detections', labelKey: 'nav.detections', permissions: ['inventory:read'] },
-      {
-        to: '/inventory/products/detail',
-        labelKey: 'nav.productDetails',
-        permissions: ['inventory:read'],
-      },
-    ],
+    permissions: ['inventory:read', 'warehouse:read'],
   },
   {
-    id: 'warehouse',
-    labelKey: 'nav.warehouse',
-    icon: Warehouse,
-    permissions: ['warehouse:read'],
-    children: [
-      {
-        to: '/warehouse/overview',
-        labelKey: 'nav.warehouseOverview',
-        permissions: ['warehouse:read'],
-      },
-      {
-        to: '/warehouse/locations',
-        labelKey: 'nav.storageLocations',
-        permissions: ['warehouse:read'],
-      },
-      {
-        to: '/warehouse/occupancy',
-        labelKey: 'nav.locationOccupancy',
-        permissions: ['warehouse:read'],
-      },
-    ],
-  },
-  {
-    id: 'logistics',
-    labelKey: 'nav.logistics',
+    id: 'shipments',
+    labelKey: 'ia.shipments',
+    to: '/shipments',
     icon: Truck,
     permissions: ['logistics:read'],
-    children: [
-      { to: '/logistics/shipments', labelKey: 'nav.shipments', permissions: ['logistics:read'] },
-      {
-        to: '/logistics/dispatch',
-        labelKey: 'nav.dispatchManagement',
-        permissions: ['logistics:write'],
-      },
-      { to: '/logistics/vehicles', labelKey: 'nav.vehicles', permissions: ['logistics:read'] },
-      { to: '/logistics/tracking', labelKey: 'nav.liveTracking', permissions: ['logistics:read'] },
-      { to: '/m/driver', labelKey: 'nav.driverMode', permissions: ['logistics:write'] },
-    ],
   },
   {
-    id: 'alerts',
-    labelKey: 'nav.alerts',
-    to: '/alerts',
-    icon: AlertTriangle,
-    permissions: ['alerts:read'],
+    id: 'scan',
+    labelKey: 'ia.scan',
+    to: '/scan',
+    icon: QrCode,
+    permissions: ['inventory:write'],
   },
   {
-    id: 'reports',
-    labelKey: 'nav.reports',
-    to: '/reports',
+    id: 'insights',
+    labelKey: 'ia.insights',
+    to: '/insights',
     icon: BarChart3,
-    permissions: ['reports:read'],
+    permissions: ['reports:read', 'alerts:read'],
   },
   {
     id: 'settings',
-    labelKey: 'nav.settings',
+    labelKey: 'ia.settings',
+    to: '/settings',
     icon: Settings,
-    permissions: ['settings:org:write', 'settings:users:read', 'dashboard:read'],
-    children: [
-      {
-        to: '/settings/organization',
-        labelKey: 'nav.organizationSettings',
-        permissions: ['settings:org:write'],
-      },
-      {
-        to: '/settings/users',
-        labelKey: 'nav.userManagement',
-        permissions: ['settings:users:read'],
-      },
-      {
-        to: '/settings/roles',
-        labelKey: 'nav.rolesAndPermissions',
-        permissions: ['settings:users:read'],
-      },
-      {
-        to: '/settings/preferences',
-        labelKey: 'nav.applicationPreferences',
-        permissions: ['dashboard:read'],
-      },
-      {
-        to: '/about',
-        labelKey: 'nav.about',
-        permissions: ['dashboard:read'],
-      },
-    ],
+    permissions: ['settings:org:write', 'settings:users:read'],
   },
 ];
 
@@ -168,12 +94,14 @@ interface RouteHandle {
   titleKey?: string;
 }
 
-export function AppLayout() {
+function AppLayoutShell() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { activeOrg, activeRole, profile, signOut } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
+  const { warehouseId, warehouses, setWarehouseId } = useWarehouseScope();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.localStorage.getItem('ss_sidebar_collapsed') === '1';
@@ -202,7 +130,7 @@ export function AppLayout() {
     .reverse()
     .map((m) => m.handle as RouteHandle | undefined)
     .find((h) => h?.titleKey);
-  const pageTitleKey = activeHandle?.titleKey ?? 'nav.overview';
+  const pageTitleKey = activeHandle?.titleKey ?? 'ia.home';
 
   useEffect(() => {
     const onOnline = () => setIsOffline(false);
@@ -246,171 +174,135 @@ export function AppLayout() {
   };
 
   const handleLogout = async () => {
+    setUserMenuOpen(false);
     await signOut();
     navigate('/login', { replace: true });
   };
 
-  const visibleSections = NAV_SECTIONS.filter((section) => {
+  const visibleNav = PRIMARY_NAV.filter((item) => {
     if (!activeRole) {
       return true;
     }
-    return hasAnyPermission(activeRole, section.permissions);
+    return hasAnyPermission(activeRole, item.permissions);
   });
 
   const renderNavContent = (collapsed: boolean, onNavigate?: () => void) => (
-    <nav aria-label={t('app.name')} className="flex-1 space-y-4 overflow-y-auto px-2.5 py-4">
-      {visibleSections.map((section) => {
-        const Icon = section.icon;
-        if (section.to) {
+    <>
+      <div className="flex h-14 items-center justify-between gap-2 border-b border-slate-800 px-3">
+        {!collapsed ? (
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-bold tracking-wide text-white">
+              {t('app.name')}
+            </span>
+            <StatusBadge status="healthy" label={t('status.healthy')} />
+          </div>
+        ) : (
+          <span className="mx-auto text-sm font-bold text-white" title={t('app.name')}>
+            {t('app.name').slice(0, 2)}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+          className="hidden cursor-pointer rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:inline-flex"
+        >
+          {collapsed ? (
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      {!collapsed ? (
+        <div className="border-b border-slate-800 px-4 py-3">
+          <div className="truncate text-xs font-medium text-slate-300">
+            {activeOrg?.name ?? t('topbar.noOrganization')}
+          </div>
+          {activeRole ? (
+            <div className="mt-1 text-[11px] text-slate-400">{t(`roles.${activeRole}`)}</div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <nav aria-label={t('nav.openMenu')} className="flex-1 space-y-1.5 overflow-y-auto px-2.5 py-4">
+        {visibleNav.map((item) => {
+          const Icon = item.icon;
           return (
             <NavLink
-              key={section.id}
-              to={section.to}
-              end={section.to === '/'}
-              title={collapsed ? t(section.labelKey) : undefined}
+              key={item.id}
+              to={item.to}
+              end={item.end}
               onClick={onNavigate}
+              title={collapsed ? t(item.labelKey) : undefined}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                  collapsed ? 'justify-center px-2' : null,
+                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  collapsed && 'justify-center px-2',
                   isActive
-                    ? 'bg-white/15 text-white'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white',
+                    ? 'bg-blue-600/20 text-white ring-1 ring-inset ring-blue-500/40'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white',
                 )
               }
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {!collapsed ? <span>{t(section.labelKey)}</span> : null}
+              {!collapsed ? <span className="truncate">{t(item.labelKey)}</span> : null}
             </NavLink>
           );
-        }
+        })}
+      </nav>
 
-        const visibleChildren =
-          section.children?.filter(
-            (child) => !activeRole || hasAnyPermission(activeRole, child.permissions),
-          ) ?? [];
-
-        if (visibleChildren.length === 0) {
-          return null;
-        }
-
-        if (collapsed) {
-          const first = visibleChildren[0];
-          return first ? (
-            <NavLink
-              key={section.id}
-              to={first.to}
-              title={t(section.labelKey)}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center justify-center rounded-md px-2 py-2 text-sm transition-colors',
-                  isActive
-                    ? 'bg-white/15 text-white'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white',
-                )
-              }
-            >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </NavLink>
-          ) : null;
-        }
-
-        return (
-          <div key={section.id} className="space-y-1">
-            <div className="flex items-center gap-2 px-3 py-1 text-xs font-semibold tracking-wider text-slate-300 uppercase">
-              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{t(section.labelKey)}</span>
-            </div>
-            <div className="space-y-0.5 pl-4">
-              {visibleChildren.map((child) => (
-                <NavLink
-                  key={child.to}
-                  to={child.to}
-                  onClick={onNavigate}
-                  className={({ isActive }) =>
-                    cn(
-                      'block rounded-md px-3 py-1.5 text-sm transition-colors',
-                      isActive
-                        ? 'bg-white/15 font-medium text-white'
-                        : 'text-slate-200 hover:bg-white/10 hover:text-white',
-                    )
-                  }
-                >
-                  {t(child.labelKey)}
-                </NavLink>
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </nav>
+      {!collapsed ? (
+        <div className="border-t border-slate-800 p-3">
+          <NavLink
+            to="/help"
+            onClick={onNavigate}
+            className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+          >
+            <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t('ia.howToFind')}</span>
+          </NavLink>
+        </div>
+      ) : null}
+    </>
   );
 
   return (
     <div className="flex min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
       <aside
         className={cn(
-          'hidden shrink-0 flex-col bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)] transition-all duration-150 lg:flex',
-          sidebarCollapsed ? 'w-16' : 'w-64',
+          'hidden shrink-0 flex-col bg-slate-900 text-slate-100 transition-all duration-150 lg:flex',
+          sidebarCollapsed ? 'w-16' : 'w-60',
         )}
       >
-        <div className="flex h-14 items-center justify-between border-b border-white/10 px-3">
-          {!sidebarCollapsed ? (
-            <span className="truncate text-sm font-bold tracking-wide">{t('app.name')}</span>
-          ) : null}
-          <div className="flex items-center gap-1.5">
-            {!sidebarCollapsed ? <StatusBadge status="healthy" label={t('status.healthy')} /> : null}
-            <button
-              type="button"
-              onClick={toggleSidebar}
-              aria-label={sidebarCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
-              className="rounded-md p-1.5 text-slate-200 hover:bg-white/10 hover:text-white cursor-pointer"
-            >
-              {sidebarCollapsed ? (
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
-        {activeOrg && !sidebarCollapsed ? (
-          <div className="border-b border-white/10 px-4 py-2 text-xs text-slate-200">
-            <div className="truncate font-medium text-white">{activeOrg.name}</div>
-            {activeRole ? <div className="text-slate-300">{t(`roles.${activeRole}`)}</div> : null}
-          </div>
-        ) : null}
         {renderNavContent(sidebarCollapsed)}
       </aside>
 
       {mobileMenuOpen ? (
-        <div className="fixed inset-0 z-[var(--z-modal)] flex lg:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[var(--z-modal)] flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/55"
+            className="fixed inset-0 bg-slate-950/60"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)] shadow-xl">
-            <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
-              <span className="text-sm font-bold tracking-wide">{t('app.name')}</span>
-              <button
-                type="button"
-                aria-label={t('nav.closeMenu')}
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-md p-1.5 text-slate-200 hover:bg-white/10 hover:text-white"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
+          <aside className="relative z-10 flex w-72 flex-col bg-slate-900 text-slate-100 shadow-xl">
+            <button
+              type="button"
+              aria-label={t('nav.closeMenu')}
+              onClick={() => setMobileMenuOpen(false)}
+              className="absolute right-3 top-3 rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
             {renderNavContent(false, () => setMobileMenuOpen(false))}
           </aside>
         </div>
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-[var(--z-sticky)] flex h-14 items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 backdrop-blur-sm lg:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-[var(--z-sticky)] flex h-14 items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-3 backdrop-blur-sm sm:px-4 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               aria-label={t('nav.openMenu')}
@@ -425,11 +317,32 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Global Warehouse Switcher */}
+            <div className="relative hidden items-center sm:inline-flex">
+              <Warehouse
+                className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--color-text-subtle)]"
+                aria-hidden="true"
+              />
+              <select
+                aria-label={t('warehouseScope.label')}
+                value={warehouseId ?? 'all'}
+                onChange={(e) => setWarehouseId(e.target.value === 'all' ? undefined : e.target.value)}
+                className="h-9 max-w-[180px] cursor-pointer rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] pl-8 pr-7 text-xs font-medium text-[var(--color-text)] hover:border-[var(--color-border-strong)]"
+              >
+                <option value="all">{t('warehouseScope.all')}</option>
+                {warehouses.map((wh) => (
+                  <option key={wh.id} value={wh.id}>
+                    {wh.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label={t('commandPalette.title')}
-              className="hidden h-9 items-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 text-sm text-[var(--color-text-muted)] hover:border-[var(--color-border-strong)] md:inline-flex cursor-pointer"
+              className="hidden h-9 cursor-pointer items-center gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 text-sm text-[var(--color-text-muted)] hover:border-[var(--color-border-strong)] md:inline-flex"
             >
               <Search className="h-4 w-4 text-[var(--color-text-subtle)]" aria-hidden="true" />
               <span>{t('commandPalette.trigger')}</span>
@@ -452,7 +365,7 @@ export function AppLayout() {
               onClick={toggleTheme}
               aria-label={t('theme.toggle')}
               title={resolvedTheme === 'dark' ? t('theme.light') : t('theme.dark')}
-              className="rounded-md p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] cursor-pointer"
+              className="cursor-pointer rounded-md p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
             >
               {resolvedTheme === 'dark' ? (
                 <Sun className="h-4 w-4" aria-hidden="true" />
@@ -465,46 +378,96 @@ export function AppLayout() {
               type="button"
               onClick={toggleLanguage}
               aria-label={t('topbar.language')}
-              className="inline-flex items-center gap-1 rounded-md border border-[var(--color-border)] px-2 py-1.5 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] cursor-pointer"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--color-border)] px-2 py-1.5 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{i18n.language.toUpperCase()}</span>
             </button>
 
             <NavLink
-              to="/alerts"
+              to="/insights?tab=alerts"
               aria-label={t('topbar.notifications')}
               className="rounded-md p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
             </NavLink>
 
-            <button
-              type="button"
-              onClick={() => setShortcutsOpen(true)}
-              aria-label={t('shortcuts.title')}
-              className="hidden rounded-md p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] sm:inline-flex cursor-pointer"
-            >
-              <Keyboard className="h-4 w-4" aria-hidden="true" />
-            </button>
+            {/* User Menu */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-label={t('ia.userMenu')}
+                aria-expanded={userMenuOpen}
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--color-border)] px-2 py-1.5 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
+              >
+                <User className="h-4 w-4" aria-hidden="true" />
+                <ChevronDown className="h-3 w-3" aria-hidden="true" />
+              </button>
 
-            <NavLink
-              to="/about"
-              aria-label={t('topbar.accountSettings')}
-              title={profile?.email ?? t('topbar.profile')}
-              className="hidden rounded-md p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] sm:inline-flex"
-            >
-              <User className="h-4 w-4" aria-hidden="true" />
-            </NavLink>
-
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              aria-label={t('topbar.logout')}
-              className="rounded-md p-2 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] cursor-pointer"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-            </button>
+              {userMenuOpen ? (
+                <div
+                  role="menu"
+                  className="absolute right-0 z-[var(--z-dropdown)] mt-1.5 w-56 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-[var(--shadow-lg)]"
+                >
+                  <div className="border-b border-[var(--color-border)] px-2.5 py-2">
+                    <div className="truncate text-xs font-semibold text-[var(--color-text)]">
+                      {profile?.email ?? t('topbar.profile')}
+                    </div>
+                    {activeRole ? (
+                      <div className="text-[11px] text-[var(--color-text-muted)]">
+                        {t(`roles.${activeRole}`)}
+                      </div>
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      navigate('/settings');
+                    }}
+                    className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                  >
+                    <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('ia.settings')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      navigate('/help');
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('ia.howToFind')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      setShortcutsOpen(true);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                  >
+                    <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('shortcuts.title')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => void handleLogout()}
+                    className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg border-t border-[var(--color-border)] px-2.5 py-2 text-left text-xs text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('topbar.logout')}</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
           </div>
         </header>
 
@@ -525,66 +488,66 @@ export function AppLayout() {
         {isMobileViewport ? (
           <nav
             aria-label={t('nav.more')}
-            className="fixed inset-x-0 bottom-0 z-[var(--z-sticky)] grid grid-cols-5 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-[var(--z-sticky)] grid grid-cols-5 items-center border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
           >
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              cn(
-                'flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium',
-                isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]',
-              )
-            }
-          >
-            <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
-            <span className="truncate">{t('nav.overview')}</span>
-          </NavLink>
-          <NavLink
-            to="/inventory/scan"
-            className={({ isActive }) =>
-              cn(
-                'flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium',
-                isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]',
-              )
-            }
-          >
-            <QrCode className="h-5 w-5" aria-hidden="true" />
-            <span className="truncate">{t('nav.cvCapture')}</span>
-          </NavLink>
-          <NavLink
-            to="/logistics/shipments"
-            className={({ isActive }) =>
-              cn(
-                'flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium',
-                isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]',
-              )
-            }
-          >
-            <Truck className="h-5 w-5" aria-hidden="true" />
-            <span className="truncate">{t('nav.shipments')}</span>
-          </NavLink>
-          <NavLink
-            to="/logistics/tracking"
-            className={({ isActive }) =>
-              cn(
-                'flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium',
-                isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]',
-              )
-            }
-          >
-            <MapPin className="h-5 w-5" aria-hidden="true" />
-            <span className="truncate">{t('nav.liveTracking')}</span>
-          </NavLink>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-[var(--color-text-muted)]"
-          >
-            <Info className="h-5 w-5" aria-hidden="true" />
-            <span className="truncate">{t('nav.more')}</span>
-          </button>
-        </nav>
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                cn(
+                  'flex min-h-12 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium',
+                  isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]',
+                )
+              }
+            >
+              <Home className="h-5 w-5" aria-hidden="true" />
+              <span className="truncate">{t('ia.home')}</span>
+            </NavLink>
+            <NavLink
+              to="/stock"
+              className={({ isActive }) =>
+                cn(
+                  'flex min-h-12 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium',
+                  isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]',
+                )
+              }
+            >
+              <Boxes className="h-5 w-5" aria-hidden="true" />
+              <span className="truncate">{t('ia.stock')}</span>
+            </NavLink>
+            <NavLink
+              to="/scan"
+              className={({ isActive }) =>
+                cn(
+                  'mx-auto -mt-3 flex h-12 w-12 flex-col items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-[var(--shadow-md)]',
+                  isActive && 'ring-2 ring-blue-300',
+                )
+              }
+              aria-label={t('ia.scan')}
+            >
+              <QrCode className="h-5 w-5" aria-hidden="true" />
+            </NavLink>
+            <NavLink
+              to="/shipments"
+              className={({ isActive }) =>
+                cn(
+                  'flex min-h-12 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium',
+                  isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]',
+                )
+              }
+            >
+              <Truck className="h-5 w-5" aria-hidden="true" />
+              <span className="truncate">{t('ia.shipments')}</span>
+            </NavLink>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="flex min-h-12 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium text-[var(--color-text-muted)]"
+            >
+              <Info className="h-5 w-5" aria-hidden="true" />
+              <span className="truncate">{t('nav.more')}</span>
+            </button>
+          </nav>
         ) : null}
       </div>
 
@@ -618,5 +581,13 @@ export function AppLayout() {
         </div>
       </Dialog>
     </div>
+  );
+}
+
+export function AppLayout() {
+  return (
+    <WarehouseScopeProvider>
+      <AppLayoutShell />
+    </WarehouseScopeProvider>
   );
 }

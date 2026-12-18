@@ -581,5 +581,123 @@
     "stepStock": "Receive initial stock",
     "done": "Done",
     "start": "Go"
+  },
+  "ia": {
+    "home": "Home",
+    "stock": "Stock",
+    "shipments": "Shipments",
+    "scan": "Scan",
+    "insights": "Insights",
+    "settings": "Settings",
+    "howToFind": "How to find things",
+    "userMenu": "Account & preferences",
+    "quickActions": "Quick actions",
+    "stockSubtitle": "Unified items, storage locations, and movement ledger.",
+    "shipmentsSubtitle": "Lifecycle board, fleet vehicles, and live map in one place.",
+    "insightsSubtitle": "Inventory, shipment, operations analytics, and alert history.",
+    "settingsSubtitle": "Organization, people & roles, preferences, and app info.",
+    "scanSubtitle": "Scan barcodes, review detections, or run stock counts."
+  },
+  "warehouseScope": {
+    "label": "Warehouse scope",
+    "all": "All warehouses",
+    "manage": "Manage warehouses"
+  },
+  "pipeline": {
+    "title": "Live Operations Pipeline",
+    "incoming": "Incoming",
+    "inStock": "In stock",
+    "reserved": "Reserved",
+    "dispatched": "Dispatched",
+    "inTransit": "In transit",
+    "delivered": "Delivered"
+  },
+  "queue": {
+    "title": "Needs attention",
+    "empty": "All caught up — no urgent items right now.",
+    "cvDetections": "CV detections to review",
+    "readyToDispatch": "Shipments ready to dispatch",
+    "delayedOrFailed": "Delayed / failed shipments",
+    "lowStock": "Low stock items",
+    "expiringSoon": "Expiring batches",
+    "review": "Review",
+    "dispatch": "Dispatch",
+    "inspect": "Inspect",
+    "restock": "Receive",
+    "driverTrips": "My trips"
+  },
+  "drawer": {
+    "overview": "Overview",
+    "stock": "Stock",
+    "shipments": "Shipments",
+    "movements": "Movements",
+    "expiryBarcodes": "Expiry & Barcodes",
+    "itemsImpact": "Items & stock impact",
+    "tracking": "Tracking",
+    "history": "History",
+    "contents": "Contents",
+    "pendingOutbound": "Pending outbound",
+    "shipThis": "Ship this",
+    "receiveHere": "Receive",
+    "transferHere": "Transfer",
+    "adjustCount": "Adjust / Count",
+    "printLabel": "Print label",
+    "createShipment": "Create shipment",
+    "selectedCount": "{{count}} selected",
+    "reservedForShipments": "Reserved / Outbound",
+    "stockImpactSummary": "Dispatching deducts reserved quantities from source locations.",
+    "noLinkedShipments": "No active shipments hold this item.",
+    "noContents": "No stock stored in this location.",
+    "openFullPage": "Open full view"
+  },
+  "stockWorkspace": {
+    "tabs": {
+      "items": "Items",
+      "locations": "Locations",
+      "movements": "Movements"
+    },
+    "columns": {
+      "outbound": "Outbound / Reserved"
+    },
+    "bulk": {
+      "createShipment": "Create shipment",
+      "transfer": "Transfer",
+      "printLabels": "Print labels"
+    }
+  },
+  "shipmentsWorkspace": {
+    "tabs": {
+      "shipments": "Shipments",
+      "vehicles": "Vehicles",
+      "map": "Live map"
+    },
+    "views": {
+      "list": "List",
+      "board": "Lifecycle board"
+    }
+  },
+  "insightsWorkspace": {
+    "tabs": {
+      "inventory": "Inventory",
+      "shipments": "Shipments",
+      "operations": "Operations",
+      "alerts": "Alerts"
+    }
+  },
+  "settingsWorkspace": {
+    "tabs": {
+      "organization": "Organization",
+      "people": "People & roles",
+      "preferences": "Preferences",
+      "about": "About"
+    },
+    "preferencesHelp": "Theme (Light/Dark), language (English/Hindi), and default warehouse scope are saved automatically per user."
+  },
+  "helpPage": {
+    "title": "How to find things",
+    "subtitle": "Where every legacy menu item now lives in the simplified 6-item workspace.",
+    "oldColumn": "Previous location",
+    "newColumn": "New location",
+    "openAction": "Open"
   }
 }
