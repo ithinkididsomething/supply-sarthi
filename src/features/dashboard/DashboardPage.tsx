@@ -24,11 +24,14 @@ import {
   YAxis,
 } from 'recharts';
 import { useAuth } from '@/app/AuthProvider';
+import { useWarehouseScope } from '@/app/WarehouseScopeProvider';
+import { useEntityDrawer } from '@/components/drawer/EntityDrawer';
 import { EmptyState, ErrorState, LoadingState } from '@/components/feedback/StateViews';
 import { BaseMap } from '@/components/maps/BaseMap';
 import { VehicleMarker } from '@/components/maps/MapLayers';
 import { PageHeader } from '@/components/navigation/PageHeader';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { SkeletonCard } from '@/components/ui/Skeleton';
@@ -43,16 +46,25 @@ import {
   fetchShipmentStatusCounts,
   fetchStockByWarehouse,
 } from '@/services/analytics.service';
+import { fetchShipments, shipmentKeys } from '@/services/shipment.service';
 import { fetchCurrentLocations, trackingKeys } from '@/services/tracking.service';
 
 export function DashboardPage() {
   const { t, i18n } = useTranslation();
-  const { activeOrg } = useAuth();
+  const { activeOrg, activeRole } = useAuth();
+  const { warehouseId } = useWarehouseScope();
+  const { openDrawer } = useEntityDrawer();
   const orgId = activeOrg?.id ?? '';
 
   const kpisQuery = useQuery({
-    queryKey: analyticsKeys.kpis(orgId),
-    queryFn: () => fetchDashboardKpis(orgId),
+    queryKey: analyticsKeys.kpis(orgId, warehouseId),
+    queryFn: () => fetchDashboardKpis(orgId, warehouseId),
+    enabled: Boolean(orgId),
+  });
+
+  const readyShipmentsQuery = useQuery({
+    queryKey: shipmentKeys.list(orgId, 1, 'ready', warehouseId ?? 'all'),
+    queryFn: () => fetchShipments({ orgId, page: 1, pageSize: 5, status: 'ready', warehouseId }),
     enabled: Boolean(orgId),
   });
 
@@ -161,12 +173,12 @@ export function DashboardPage() {
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-3">
             {[
-              { label: t('setupChecklist.stepWarehouse'), to: '/warehouse/overview' },
-              { label: t('setupChecklist.stepProduct'), to: '/inventory/products' },
-              { label: t('setupChecklist.stepStock'), to: '/inventory/stock' },
+              { label: t('setupChecklist.stepWarehouse'), to: '/stock?tab=locations&manage=warehouses' },
+              { label: t('setupChecklist.stepProduct'), to: '/stock?tab=items' },
+              { label: t('setupChecklist.stepStock'), to: '/stock?tab=items&action=receive' },
             ].map((step) => (
               <Link
-                key={step.to}
+                key={step.label}
                 to={step.to}
                 className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-primary)]"
               >
@@ -177,6 +189,142 @@ export function DashboardPage() {
           </CardContent>
         </Card>
       ) : null}
+
+      {/* Role-aware Driver Shortcut */}
+      {activeRole === 'logistics_staff' ? (
+        <Card className="border-[var(--color-primary)]/30 bg-[var(--color-primary-subtle)]">
+          <CardContent className="flex items-center justify-between gap-3 p-4">
+            <div className="flex items-center gap-3">
+              <Truck className="h-5 w-5 text-[var(--color-primary)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--color-text)]">
+                {t('queue.driverTrips')}
+              </span>
+            </div>
+            <Link to="/m/driver">
+              <Button size="sm">{t('helpPage.openAction')}</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* Live Operations Pipeline Strip */}
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">{t('pipeline.title')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              {
+                label: t('pipeline.incoming'),
+                value: kpisQuery.data?.incoming_units ?? 0,
+                to: '/stock?tab=items',
+              },
+              {
+                label: t('pipeline.inStock'),
+                value: kpisQuery.data?.total_units ?? 0,
+                to: '/stock?tab=items',
+              },
+              {
+                label: t('pipeline.reserved'),
+                value: kpisQuery.data?.outgoing_units ?? 0,
+                to: '/shipments?tab=shipments&status=ready',
+              },
+              {
+                label: t('pipeline.dispatched'),
+                value:
+                  (shpCountsQuery.data ?? []).find((s) => s.status === 'dispatched')?.count ?? 0,
+                to: '/shipments?tab=shipments&status=dispatched',
+              },
+              {
+                label: t('pipeline.inTransit'),
+                value:
+                  (shpCountsQuery.data ?? []).find((s) => s.status === 'in_transit')?.count ?? 0,
+                to: '/shipments?tab=shipments&status=in_transit',
+              },
+              {
+                label: t('pipeline.delivered'),
+                value:
+                  (shpCountsQuery.data ?? []).find((s) => s.status === 'delivered')?.count ?? 0,
+                to: '/shipments?tab=shipments&status=delivered',
+              },
+            ].map((seg) => (
+              <Link
+                key={seg.label}
+                to={seg.to}
+                className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3 transition-colors hover:border-[var(--color-primary)]"
+              >
+                <div className="text-xs font-medium text-[var(--color-text-muted)]">
+                  {seg.label}
+                </div>
+                <div className="mt-1 text-xl font-bold text-[var(--color-text)]">
+                  {formatNumber(Number(seg.value), i18n.language)}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Needs Attention Work Queue */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <CardTitle className="text-sm">{t('queue.title')}</CardTitle>
+          <Link to="/scan?tab=detections" className="text-xs font-medium text-[var(--color-primary)]">
+            {t('queue.cvDetections')}
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {(readyShipmentsQuery.data?.rows ?? []).length === 0 &&
+          (lowStockQuery.data ?? []).length === 0 ? (
+            <p className="text-sm text-[var(--color-text-muted)]">{t('queue.empty')}</p>
+          ) : (
+            <div className="divide-y divide-[var(--color-border)]">
+              {(readyShipmentsQuery.data?.rows ?? []).map((shp) => (
+                <div key={shp.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-[var(--color-text)]">
+                      {shp.shipment_number}
+                    </div>
+                    <div className="truncate text-xs text-[var(--color-text-muted)]">
+                      {shp.destination_address}
+                    </div>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => openDrawer('shipment', shp.id)}
+                  >
+                    {t('queue.dispatch')}
+                  </Button>
+                </div>
+              ))}
+              {(lowStockQuery.data ?? []).slice(0, 4).map((item) => (
+                <div
+                  key={item.product_id}
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-[var(--color-text)]">
+                      {item.product_name}
+                    </div>
+                    <div className="truncate text-xs text-[var(--color-text-muted)]">
+                      {item.sku}
+                    </div>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => openDrawer('product', item.product_id)}
+                  >
+                    {t('queue.restock')}
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {kpisQuery.isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

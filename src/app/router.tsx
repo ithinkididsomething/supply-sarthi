@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { useTranslation } from 'react-i18next';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { LoginPage } from '@/app/auth/LoginPage';
 import { OnboardingPage } from '@/app/auth/OnboardingPage';
 import { ResetPasswordPage } from '@/app/auth/ResetPasswordPage';
@@ -10,28 +9,16 @@ import { AppLayout } from '@/app/layouts/AppLayout';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { ProtectedRoute, RoleGuard } from '@/app/RouteGuards';
 import { LoadingState } from '@/components/feedback/StateViews';
-import { AlertsPage } from '@/features/alerts/AlertsPage';
+import { ScanWorkspacePage } from '@/features/capture/ScanWorkspacePage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
-import { DetectionsPage } from '@/features/inventory/DetectionsPage';
-import { StockOverviewPage } from '@/features/inventory/StockOverviewPage';
-import { LocationOccupancyPage } from '@/features/locations/LocationOccupancyPage';
-import { LocationsPage } from '@/features/locations/LocationsPage';
-import { StockMovementsPage } from '@/features/movements/StockMovementsPage';
+import { InsightsWorkspacePage } from '@/features/insights/InsightsWorkspacePage';
 import { ProductDetailPage } from '@/features/products/ProductDetailPage';
-import { ProductsPage } from '@/features/products/ProductsPage';
-import { ReportsPage } from '@/features/reports/ReportsPage';
-import { AboutPage } from '@/features/settings/AboutPage';
-import { OrganizationSettingsPage } from '@/features/settings/OrganizationSettingsPage';
-import { UserManagementPage } from '@/features/settings/UserManagementPage';
+import { HelpFindThingsPage } from '@/features/settings/HelpFindThingsPage';
+import { SettingsWorkspacePage } from '@/features/settings/SettingsWorkspacePage';
 import { ShipmentDetailPage } from '@/features/shipments/ShipmentDetailPage';
-import { ShipmentsPage } from '@/features/shipments/ShipmentsPage';
-import { LiveTrackingPage } from '@/features/tracking/LiveTrackingPage';
-import { VehiclesPage } from '@/features/vehicles/VehiclesPage';
-import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
+import { ShipmentsWorkspacePage } from '@/features/shipments/ShipmentsWorkspacePage';
+import { StockWorkspacePage } from '@/features/stock/StockWorkspacePage';
 
-const CvCapturePage = lazy(() =>
-  import('@/features/capture/CvCapturePage').then((m) => ({ default: m.CvCapturePage })),
-);
 const DriverTripPage = lazy(() =>
   import('@/features/mobile/DriverTripPage').then((m) => ({ default: m.DriverTripPage })),
 );
@@ -40,16 +27,6 @@ const UiKitchenSinkPage = import.meta.env.DEV
       import('@/features/dev/UiKitchenSinkPage').then((m) => ({ default: m.UiKitchenSinkPage })),
     )
   : null;
-
-function ModulePlaceholder({ titleKey }: { titleKey: string }) {
-  const { t } = useTranslation();
-  return (
-    <section className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
-      <h2 className="text-base font-semibold text-[var(--color-text)]">{t(titleKey)}</h2>
-      <p className="mt-2 text-sm text-[var(--color-text-muted)]">{t('pages.comingSoon')}</p>
-    </section>
-  );
-}
 
 const router = createBrowserRouter([
   {
@@ -72,16 +49,53 @@ const router = createBrowserRouter([
           {
             index: true,
             element: <DashboardPage />,
-            handle: { titleKey: 'nav.overview' },
+            handle: { titleKey: 'ia.home' },
           },
           {
-            path: 'inventory/products',
+            path: 'stock',
             element: (
-              <RoleGuard permissions={['inventory:read']}>
-                <ProductsPage />
+              <RoleGuard permissions={['inventory:read', 'warehouse:read']}>
+                <StockWorkspacePage />
               </RoleGuard>
             ),
-            handle: { titleKey: 'nav.allProducts' },
+            handle: { titleKey: 'ia.stock' },
+          },
+          {
+            path: 'shipments',
+            element: (
+              <RoleGuard permissions={['logistics:read']}>
+                <ShipmentsWorkspacePage />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'ia.shipments' },
+          },
+          {
+            path: 'scan',
+            element: (
+              <RoleGuard permissions={['inventory:write', 'inventory:read']}>
+                <ScanWorkspacePage />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'ia.scan' },
+          },
+          {
+            path: 'insights',
+            element: (
+              <RoleGuard permissions={['reports:read', 'alerts:read']}>
+                <InsightsWorkspacePage />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'ia.insights' },
+          },
+          {
+            path: 'settings',
+            element: <SettingsWorkspacePage />,
+            handle: { titleKey: 'ia.settings' },
+          },
+          {
+            path: 'help',
+            element: <HelpFindThingsPage />,
+            handle: { titleKey: 'ia.howToFind' },
           },
           {
             path: 'inventory/products/:id',
@@ -93,91 +107,6 @@ const router = createBrowserRouter([
             handle: { titleKey: 'nav.productDetails' },
           },
           {
-            path: 'inventory/stock',
-            element: (
-              <RoleGuard permissions={['inventory:read']}>
-                <StockOverviewPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.stockOverview' },
-          },
-          {
-            path: 'inventory/movements',
-            element: (
-              <RoleGuard permissions={['inventory:read']}>
-                <StockMovementsPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.stockMovements' },
-          },
-          {
-            path: 'inventory/scan',
-            element: (
-              <RoleGuard permissions={['inventory:write']}>
-                <Suspense fallback={<LoadingState />}>
-                  <CvCapturePage />
-                </Suspense>
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.cvCapture' },
-          },
-          {
-            path: 'inventory/detections',
-            element: (
-              <RoleGuard permissions={['inventory:read']}>
-                <Suspense fallback={<LoadingState />}>
-                  <DetectionsPage />
-                </Suspense>
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.detections' },
-          },
-          {
-            path: 'inventory/products/detail',
-            element: (
-              <RoleGuard permissions={['inventory:read']}>
-                <ProductsPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.productDetails' },
-          },
-          {
-            path: 'warehouse/overview',
-            element: (
-              <RoleGuard permissions={['warehouse:read']}>
-                <WarehousesPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.warehouseOverview' },
-          },
-          {
-            path: 'warehouse/locations',
-            element: (
-              <RoleGuard permissions={['warehouse:read']}>
-                <LocationsPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.storageLocations' },
-          },
-          {
-            path: 'warehouse/occupancy',
-            element: (
-              <RoleGuard permissions={['warehouse:read']}>
-                <LocationOccupancyPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.locationOccupancy' },
-          },
-          {
-            path: 'logistics/shipments',
-            element: (
-              <RoleGuard permissions={['logistics:read']}>
-                <ShipmentsPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.shipments' },
-          },
-          {
             path: 'logistics/shipments/:id',
             element: (
               <RoleGuard permissions={['logistics:read']}>
@@ -185,87 +114,6 @@ const router = createBrowserRouter([
               </RoleGuard>
             ),
             handle: { titleKey: 'nav.shipments' },
-          },
-          {
-            path: 'logistics/dispatch',
-            element: (
-              <RoleGuard permissions={['logistics:write']}>
-                <ShipmentsPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.dispatchManagement' },
-          },
-          {
-            path: 'logistics/vehicles',
-            element: (
-              <RoleGuard permissions={['logistics:read']}>
-                <VehiclesPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.vehicles' },
-          },
-          {
-            path: 'logistics/tracking',
-            element: (
-              <RoleGuard permissions={['logistics:read']}>
-                <Suspense fallback={<LoadingState />}>
-                  <LiveTrackingPage />
-                </Suspense>
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.liveTracking' },
-          },
-          {
-            path: 'alerts',
-            element: (
-              <RoleGuard permissions={['alerts:read']}>
-                <AlertsPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.alerts' },
-          },
-          {
-            path: 'reports',
-            element: (
-              <RoleGuard permissions={['reports:read']}>
-                <Suspense fallback={<LoadingState />}>
-                  <ReportsPage />
-                </Suspense>
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.reports' },
-          },
-          {
-            path: 'settings/organization',
-            element: (
-              <RoleGuard permissions={['settings:org:write']}>
-                <OrganizationSettingsPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.organizationSettings' },
-          },
-          {
-            path: 'settings/users',
-            element: (
-              <RoleGuard permissions={['settings:users:read']}>
-                <UserManagementPage />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.userManagement' },
-          },
-          {
-            path: 'settings/roles',
-            element: (
-              <RoleGuard permissions={['settings:users:read']}>
-                <ModulePlaceholder titleKey="nav.rolesAndPermissions" />
-              </RoleGuard>
-            ),
-            handle: { titleKey: 'nav.rolesAndPermissions' },
-          },
-          {
-            path: 'settings/preferences',
-            element: <ModulePlaceholder titleKey="nav.applicationPreferences" />,
-            handle: { titleKey: 'nav.applicationPreferences' },
           },
           {
             path: 'm/driver',
@@ -278,11 +126,39 @@ const router = createBrowserRouter([
             ),
             handle: { titleKey: 'nav.driverMode' },
           },
+          // Legacy URL redirects (100% feature parity & bookmark safety)
+          { path: 'inventory/products', element: <Navigate to="/stock?tab=items" replace /> },
+          { path: 'inventory/products/detail', element: <Navigate to="/stock?tab=items" replace /> },
+          { path: 'inventory/stock', element: <Navigate to="/stock?tab=items" replace /> },
+          { path: 'inventory/movements', element: <Navigate to="/stock?tab=movements" replace /> },
+          { path: 'inventory/scan', element: <Navigate to="/scan" replace /> },
+          { path: 'inventory/detections', element: <Navigate to="/scan?tab=detections" replace /> },
           {
-            path: 'about',
-            element: <AboutPage />,
-            handle: { titleKey: 'nav.about' },
+            path: 'warehouse/overview',
+            element: <Navigate to="/stock?tab=locations&manage=warehouses" replace />,
           },
+          { path: 'warehouse/locations', element: <Navigate to="/stock?tab=locations" replace /> },
+          {
+            path: 'warehouse/occupancy',
+            element: <Navigate to="/stock?tab=locations&view=occupancy" replace />,
+          },
+          { path: 'logistics/shipments', element: <Navigate to="/shipments?tab=shipments" replace /> },
+          {
+            path: 'logistics/dispatch',
+            element: <Navigate to="/shipments?tab=shipments&status=ready" replace />,
+          },
+          { path: 'logistics/vehicles', element: <Navigate to="/shipments?tab=vehicles" replace /> },
+          { path: 'logistics/tracking', element: <Navigate to="/shipments?tab=map" replace /> },
+          { path: 'alerts', element: <Navigate to="/insights?tab=alerts" replace /> },
+          { path: 'reports', element: <Navigate to="/insights?tab=inventory" replace /> },
+          { path: 'settings/organization', element: <Navigate to="/settings?tab=organization" replace /> },
+          { path: 'settings/users', element: <Navigate to="/settings?tab=people" replace /> },
+          {
+            path: 'settings/roles',
+            element: <Navigate to="/settings?tab=people&section=roles" replace />,
+          },
+          { path: 'settings/preferences', element: <Navigate to="/settings?tab=preferences" replace /> },
+          { path: 'about', element: <Navigate to="/settings?tab=about" replace /> },
           {
             path: 'unauthorized',
             element: <UnauthorizedPage />,
