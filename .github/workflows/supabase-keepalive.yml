@@ -24,12 +24,22 @@ jobs:
             exit 1
           fi
 
-          echo "Pinging PostgREST schema endpoint (exercises Postgres)..."
-          curl -fsS -o /dev/null -w "REST status: %{http_code}\n" \
+          echo "Pinging PostgREST table endpoint (exercises Postgres)..."
+          REST_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
             -H "apikey: ${SUPABASE_ANON_KEY}" \
-            "${SUPABASE_URL}/rest/v1/"
+            "${SUPABASE_URL}/rest/v1/organizations?select=id&limit=1")
+          echo "REST status: ${REST_CODE}"
+          if [[ ! "${REST_CODE}" =~ ^(200|401|403)$ ]]; then
+            echo "Unexpected REST status ${REST_CODE} (Supabase may be paused or unreachable)." >&2
+            exit 1
+          fi
 
           echo "Pinging Auth health endpoint..."
-          curl -fsS -o /dev/null -w "Auth status: %{http_code}\n" \
+          AUTH_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
             -H "apikey: ${SUPABASE_ANON_KEY}" \
-            "${SUPABASE_URL}/auth/v1/health"
+            "${SUPABASE_URL}/auth/v1/health")
+          echo "Auth status: ${AUTH_CODE}"
+          if [[ "${AUTH_CODE}" != "200" ]]; then
+            echo "Unexpected Auth health status ${AUTH_CODE}." >&2
+            exit 1
+          fi
