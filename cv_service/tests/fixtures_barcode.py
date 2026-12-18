@@ -98,3 +98,64 @@ def make_blank_png(width: int = 240, height: int = 120) -> bytes:
     if not ok:
         raise RuntimeError("Failed to encode blank PNG")
     return encoded.tobytes()
+
+
+def make_barcode_png(
+    value: str,
+    fmt_name: str,
+    *,
+    width: int = 0,
+    height: int = 0,
+    quiet_px: int = 20,
+) -> bytes:
+    """Render a synthetic 1D or 2D barcode PNG using zxing-cpp."""
+    import zxingcpp
+
+    fmt = getattr(zxingcpp.BarcodeFormat, fmt_name)
+    barcode = zxingcpp.create_barcode(value, fmt)
+    raw = np.asarray(barcode.to_image(scale=4, add_quiet_zones=True), dtype=np.uint8)
+    img = cv2.cvtColor(raw, cv2.COLOR_GRAY2BGR) if raw.ndim == 2 else raw.copy()
+    if width and height:
+        img = cv2.resize(img, (width, height), interpolation=cv2.INTER_AREA)
+    img = cv2.copyMakeBorder(
+        img,
+        quiet_px,
+        quiet_px,
+        quiet_px,
+        quiet_px,
+        cv2.BORDER_CONSTANT,
+        value=(255, 255, 255),
+    )
+    ok, encoded = cv2.imencode(".png", img)
+    if not ok:
+        raise RuntimeError(f"Failed to encode synthetic {fmt_name} PNG")
+    return encoded.tobytes()
+
+
+def make_composite_1d_2d_png(value: str = "12345678") -> bytes:
+    """Render a small composite PNG with Code128, QRCode, DataMatrix, and PDF417."""
+    import zxingcpp
+
+    specs = [
+        ("Code128", (140, 52), (14, 14)),
+        ("QRCode", (72, 72), (185, 10)),
+        ("DataMatrix", (68, 68), (24, 96)),
+        ("PDF417", (140, 54), (120, 102)),
+    ]
+    canvas = np.full((180, 290, 3), 240, dtype=np.uint8)
+    for fmt_name, (tw, th), (ox, oy) in specs:
+        fmt = getattr(zxingcpp.BarcodeFormat, fmt_name)
+        raw = np.asarray(
+            zxingcpp.create_barcode(value, fmt).to_image(scale=3, add_quiet_zones=True),
+            dtype=np.uint8,
+        )
+        tile = cv2.cvtColor(raw, cv2.COLOR_GRAY2BGR) if raw.ndim == 2 else raw
+        resized = cv2.resize(tile, (tw, th), interpolation=cv2.INTER_AREA)
+        padded = cv2.copyMakeBorder(resized, 6, 6, 6, 6, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+        ph, pw = padded.shape[:2]
+        canvas[oy : oy + ph, ox : ox + pw] = padded
+
+    ok, encoded = cv2.imencode(".png", canvas)
+    if not ok:
+        raise RuntimeError("Failed to encode composite 1D+2D barcode PNG")
+    return encoded.tobytes()

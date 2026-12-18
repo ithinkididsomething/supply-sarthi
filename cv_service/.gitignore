@@ -19,6 +19,7 @@ htmlcov/
 # Real photos and raw datasets (public repo: keep out of git!)
 photos/
 uploads/
+local_samples/
 data/raw/
 data/private/
 *.local.json

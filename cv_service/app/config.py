@@ -39,8 +39,9 @@ class Settings(BaseSettings):
     # Off by default pending explicit approval (CV-D16)
     cv_vlm_fallback_enabled: bool = False
 
-    # CV-2 barcode scanning & optional web suggestion lookup (suggestion only, CV-D5)
+    # CV-2 / CV-2R barcode scanning & optional web suggestion lookup (suggestion only, CV-D5)
     cv_max_upload_bytes: int = Field(default=10 * 1024 * 1024, gt=0, le=50 * 1024 * 1024)
+    cv_barcode_time_budget_ms: int = Field(default=1500, ge=100, le=10000)
     cv_web_lookup_enabled: bool = True
     cv_openfoodfacts_base_url: str = "https://world.openfoodfacts.org"
     cv_web_lookup_timeout_seconds: float = Field(default=5.0, gt=0.0, le=30.0)

@@ -4,8 +4,9 @@ SUPPLY SARTHI itself never recalculates expiry logic internally — this service
 computes `ok | expiring_soon | expired` and `days_remaining` and posts results
 to `POST /functions/v1/ingest-expiry-status`.
 
-Decision CV-D15: ripeness-based shelf life estimates NEVER overwrite a real
-`batches.expiry_date`.
+Decision CV-D27 (prompt CV-D18): scope is packaged items only; expiry is
+computed from printed packaging dates (or GS1 AI 17 suggestions after human
+confirmation), never from fruit/ripeness estimates.
 """
 
 from datetime import UTC, date, datetime
@@ -32,13 +33,13 @@ class ComputedExpiryStatus(BaseModel):
 
 def resolve_effective_expiry(
     real_expiry_date: date | None,
-    ripeness_estimate_date: date | None,
+    suggested_expiry_date: date | None,
 ) -> tuple[date | None, bool]:
-    """Return `(effective_date, is_estimate)`. Real expiry ALWAYS wins (CV-D15)."""
+    """Return `(effective_date, is_derived)`. Printed expiry ALWAYS wins over suggestions."""
     if real_expiry_date is not None:
         return real_expiry_date, False
-    if ripeness_estimate_date is not None:
-        return ripeness_estimate_date, True
+    if suggested_expiry_date is not None:
+        return suggested_expiry_date, True
     return None, False
 
 
