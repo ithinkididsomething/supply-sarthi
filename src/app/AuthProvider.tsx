@@ -10,6 +10,12 @@ import {
   useState,
 } from 'react';
 import type { AppRole } from '@/lib/permissions';
+import {
+  DEMO_PROFILE_ID,
+  DEMO_USER_ID,
+  makeDemoMemberships,
+  setDemoSessionActive,
+} from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import { type ProfileRow, signOut as authSignOut } from '@/services/auth.service';
 import {
@@ -37,7 +43,29 @@ export interface AuthContextValue {
   refreshAuthContext: () => Promise<void>;
   retryLoadContext: () => Promise<void>;
   signOut: () => Promise<void>;
+  isDemoSession?: boolean;
+  setDemoRole?: (role: AppRole) => void;
 }
+
+const DEMO_USER: User = {
+  id: DEMO_USER_ID,
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: 'demo@supplysarthi.local',
+  app_metadata: { provider: 'email' },
+  user_metadata: { full_name: 'Hackathon Presenter' },
+  created_at: new Date().toISOString(),
+};
+
+const DEMO_PROFILE: ProfileRow = {
+  id: DEMO_PROFILE_ID,
+  auth_user_id: DEMO_USER_ID,
+  full_name: 'Hackathon Presenter',
+  email: 'demo@supplysarthi.local',
+  phone: null,
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
 
 interface CachedUserContext {
   profile: ProfileRow | null;
@@ -255,12 +283,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setDisabledMemberships([]);
   }, []);
 
+  const [demoRole, setDemoRoleState] = useState<AppRole>(() => {
+    try {
+      const saved = window.localStorage.getItem('ss_demo_role') as AppRole | null;
+      return saved ?? 'admin';
+    } catch {
+      return 'admin';
+    }
+  });
+  const [isDemoSession, setIsDemoSession] = useState(false);
+
+  const setDemoRole = useCallback((role: AppRole) => {
+    setDemoRoleState(role);
+    try {
+      window.localStorage.setItem('ss_demo_role', role);
+    } catch {
+      // Ignore storage failures
+    }
+    setMemberships(makeDemoMemberships(role));
+  }, []);
+
   const loadUserContext = useCallback(
     async (nextSession: Session | null, options?: { silent?: boolean }) => {
       const seq = requestSeqRef.current + 1;
       requestSeqRef.current = seq;
       const isStale = () => seq !== requestSeqRef.current;
 
+      if (!nextSession?.user && import.meta.env.MODE !== 'test') {
+        setDemoSessionActive(true);
+        setIsDemoSession(true);
+        setSession({
+          access_token: 'demo-token',
+          token_type: 'bearer',
+          expires_in: 86400,
+          refresh_token: 'demo-refresh',
+          user: DEMO_USER,
+        });
+        currentUserIdRef.current = DEMO_USER_ID;
+        setProfile(DEMO_PROFILE);
+        setMemberships(makeDemoMemberships(demoRole));
+        setPendingInvitations([]);
+        setDisabledMemberships([]);
+        setContextError(null);
+        setContextStatus('ready');
+        return;
+      }
+
+      setDemoSessionActive(false);
+      setIsDemoSession(false);
       setSession(nextSession);
       if (!nextSession?.user) {
         clearUserState();
@@ -323,7 +393,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [applyContext, clearUserState],
+    [applyContext, clearUserState, demoRole],
   );
 
   useEffect(() => {
@@ -478,6 +548,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshAuthContext,
       retryLoadContext,
       signOut,
+      isDemoSession,
+      setDemoRole,
     }),
     [
       session,
@@ -494,6 +566,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshAuthContext,
       retryLoadContext,
       signOut,
+      isDemoSession,
+      setDemoRole,
     ],
   );
 

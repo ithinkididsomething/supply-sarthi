@@ -1,3 +1,12 @@
+import {
+  DEMO_BATCHES,
+  DEMO_ORG_ID,
+  DEMO_PRODUCTS,
+  DEMO_SHIPMENT_HISTORY,
+  DEMO_SHIPMENT_ITEMS,
+  DEMO_SHIPMENTS,
+  isDemoSessionActive,
+} from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import type { ShipmentStatus } from '@/lib/validation/logistics';
 
@@ -58,6 +67,14 @@ export async function fetchShipments(params: {
   status?: ShipmentStatus | '';
   warehouseId?: string;
 }): Promise<{ rows: ShipmentRow[]; total: number }> {
+  if (isDemoSessionActive()) {
+    const filtered = DEMO_SHIPMENTS.filter(
+      (s) =>
+        (!params.status || s.shipment_status === params.status) &&
+        (!params.warehouseId || s.warehouse_id === params.warehouseId),
+    );
+    return { rows: filtered, total: filtered.length };
+  }
   const from = (params.page - 1) * params.pageSize;
   const to = from + params.pageSize - 1;
   let query = supabase
@@ -86,6 +103,13 @@ export async function fetchShipmentDetail(id: string): Promise<{
   items: ShipmentItemDetail[];
   history: ShipmentHistoryRow[];
 }> {
+  if (isDemoSessionActive()) {
+    return {
+      shipment: DEMO_SHIPMENTS.find((s) => s.id === id) ?? null,
+      items: DEMO_SHIPMENT_ITEMS[id] ?? [],
+      history: DEMO_SHIPMENT_HISTORY[id] ?? [],
+    };
+  }
   const [shpRes, itemsRes, histRes] = await Promise.all([
     supabase.from('shipments' as never).select('*').eq('id', id).maybeSingle(),
     supabase
@@ -111,6 +135,21 @@ export async function fetchShipmentDetail(id: string): Promise<{
 }
 
 export async function fetchProductShipments(productId: string): Promise<ProductShipmentLink[]> {
+  if (isDemoSessionActive()) {
+    const links: ProductShipmentLink[] = [];
+    for (const [shpId, items] of Object.entries(DEMO_SHIPMENT_ITEMS)) {
+      for (const it of items) {
+        if (it.product_id === productId) {
+          links.push({
+            id: it.id,
+            quantity: it.quantity,
+            shipment: DEMO_SHIPMENTS.find((s) => s.id === shpId) ?? null,
+          });
+        }
+      }
+    }
+    return links;
+  }
   const { data, error } = await supabase
     .from('shipment_items' as never)
     .select('id, quantity, shipment:shipments(*)')
@@ -128,6 +167,38 @@ export async function createShipment(input: {
   destLng?: number | null;
   scheduledDispatch?: string | null;
 }): Promise<ShipmentRow> {
+  if (isDemoSessionActive()) {
+    const now = new Date().toISOString();
+    const created: ShipmentRow = {
+      id: `shp-${Date.now()}`,
+      organization_id: DEMO_ORG_ID,
+      warehouse_id: input.warehouseId,
+      vehicle_id: null,
+      shipment_number: `SHP-HACK-${1005 + DEMO_SHIPMENTS.length}`,
+      destination_address: input.destinationAddress,
+      destination_latitude: input.destLat ?? null,
+      destination_longitude: input.destLng ?? null,
+      shipment_status: 'draft',
+      scheduled_dispatch: input.scheduledDispatch ?? now,
+      actual_dispatch: null,
+      delivered_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    DEMO_SHIPMENTS.unshift(created);
+    DEMO_SHIPMENT_ITEMS[created.id] = [];
+    DEMO_SHIPMENT_HISTORY[created.id] = [
+      {
+        id: `sh-${Date.now()}`,
+        shipment_id: created.id,
+        from_status: null,
+        to_status: 'draft',
+        note: 'Created in Hackathon Showcase',
+        created_at: now,
+      },
+    ];
+    return created;
+  }
   const { data, error } = await supabase.rpc('create_shipment' as never, {
     p_warehouse_id: input.warehouseId,
     p_destination_address: input.destinationAddress,
@@ -145,6 +216,22 @@ export async function addShipmentItem(input: {
   batchId: string;
   quantity: number;
 }): Promise<void> {
+  if (isDemoSessionActive()) {
+    const prod = DEMO_PRODUCTS.find((p) => p.id === input.productId);
+    const batch = DEMO_BATCHES.find((b) => b.id === input.batchId);
+    const list = DEMO_SHIPMENT_ITEMS[input.shipmentId] ?? [];
+    list.push({
+      id: `si-${Date.now()}-${list.length}`,
+      shipment_id: input.shipmentId,
+      product_id: input.productId,
+      batch_id: input.batchId,
+      quantity: input.quantity,
+      product: prod ? { id: prod.id, sku: prod.sku, name: prod.name } : null,
+      batch: batch ? { id: batch.id, batch_number: batch.batch_number } : null,
+    });
+    DEMO_SHIPMENT_ITEMS[input.shipmentId] = list;
+    return;
+  }
   const { error } = await supabase.rpc('add_shipment_item' as never, {
     p_shipment_id: input.shipmentId,
     p_product_id: input.productId,
@@ -163,6 +250,11 @@ export async function removeShipmentItem(shipmentId: string, itemId: string): Pr
 }
 
 export async function markShipmentReady(shipmentId: string): Promise<ShipmentRow> {
+  if (isDemoSessionActive()) {
+    const shp = DEMO_SHIPMENTS.find((s) => s.id === shipmentId);
+    if (shp) shp.shipment_status = 'ready';
+    return shp!;
+  }
   const { data, error } = await supabase.rpc('mark_shipment_ready' as never, {
     p_shipment_id: shipmentId,
   } as never);
@@ -171,6 +263,14 @@ export async function markShipmentReady(shipmentId: string): Promise<ShipmentRow
 }
 
 export async function assignVehicle(shipmentId: string, vehicleId: string): Promise<ShipmentRow> {
+  if (isDemoSessionActive()) {
+    const shp = DEMO_SHIPMENTS.find((s) => s.id === shipmentId);
+    if (shp) {
+      shp.vehicle_id = vehicleId;
+      if (shp.shipment_status === 'ready') shp.shipment_status = 'assigned';
+    }
+    return shp!;
+  }
   const { data, error } = await supabase.rpc('assign_vehicle' as never, {
     p_shipment_id: shipmentId,
     p_vehicle_id: vehicleId,
@@ -183,6 +283,14 @@ export async function dispatchShipment(
   shipmentId: string,
   operationId: string,
 ): Promise<ShipmentRow> {
+  if (isDemoSessionActive()) {
+    const shp = DEMO_SHIPMENTS.find((s) => s.id === shipmentId);
+    if (shp) {
+      shp.shipment_status = 'dispatched';
+      shp.actual_dispatch = new Date().toISOString();
+    }
+    return shp!;
+  }
   const { data, error } = await supabase.rpc('dispatch_shipment' as never, {
     p_shipment_id: shipmentId,
     p_operation_id: operationId,
@@ -196,6 +304,22 @@ export async function transitionShipment(
   shipmentId: string,
   note?: string,
 ): Promise<ShipmentRow> {
+  if (isDemoSessionActive()) {
+    const shp = DEMO_SHIPMENTS.find((s) => s.id === shipmentId);
+    if (shp) {
+      shp.shipment_status =
+        rpcName === 'mark_in_transit'
+          ? 'in_transit'
+          : rpcName === 'mark_delivery_failed'
+            ? 'delivery_failed'
+            : rpcName === 'deliver_shipment'
+              ? 'delivered'
+              : rpcName === 'cancel_shipment'
+                ? 'cancelled'
+                : 'ready';
+    }
+    return shp!;
+  }
   const { data, error } = await supabase.rpc(rpcName as never, {
     p_shipment_id: shipmentId,
     p_note: note ?? '',

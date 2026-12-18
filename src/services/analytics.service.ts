@@ -1,3 +1,13 @@
+import {
+  DEMO_ALERTS,
+  DEMO_KPIS,
+  DEMO_LOW_STOCK,
+  DEMO_SHIPMENT_COUNTS,
+  DEMO_STOCK_BY_WH,
+  DEMO_TREND,
+  isDemoSessionActive,
+  searchDemoEntities,
+} from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import type { ShipmentStatus } from '@/lib/validation/logistics';
 
@@ -72,6 +82,7 @@ export async function fetchDashboardKpis(
   orgId: string,
   warehouseId?: string,
 ): Promise<DashboardKpis> {
+  if (isDemoSessionActive()) return DEMO_KPIS;
   const { data, error } = await supabase.rpc('dashboard_kpis' as never, {
     p_org_id: orgId,
     p_warehouse_id: warehouseId ?? null,
@@ -81,6 +92,7 @@ export async function fetchDashboardKpis(
 }
 
 export async function fetchStockByWarehouse(orgId: string): Promise<StockByWarehouseItem[]> {
+  if (isDemoSessionActive()) return DEMO_STOCK_BY_WH;
   const { data, error } = await supabase.rpc('stock_by_warehouse' as never, {
     p_org_id: orgId,
   } as never);
@@ -92,6 +104,7 @@ export async function fetchMovementTrend(
   orgId: string,
   days = 14,
 ): Promise<MovementTrendItem[]> {
+  if (isDemoSessionActive()) return DEMO_TREND;
   const { data, error } = await supabase.rpc('movement_trend' as never, {
     p_org_id: orgId,
     p_days: days,
@@ -103,6 +116,7 @@ export async function fetchMovementTrend(
 export async function fetchShipmentStatusCounts(
   orgId: string,
 ): Promise<ShipmentStatusCountItem[]> {
+  if (isDemoSessionActive()) return DEMO_SHIPMENT_COUNTS;
   const { data, error } = await supabase.rpc('shipment_status_counts' as never, {
     p_org_id: orgId,
   } as never);
@@ -111,6 +125,7 @@ export async function fetchShipmentStatusCounts(
 }
 
 export async function fetchLowStock(orgId: string): Promise<LowStockItem[]> {
+  if (isDemoSessionActive()) return DEMO_LOW_STOCK;
   const { data, error } = await supabase.rpc('low_stock' as never, {
     p_org_id: orgId,
     p_limit: 20,
@@ -120,6 +135,7 @@ export async function fetchLowStock(orgId: string): Promise<LowStockItem[]> {
 }
 
 export async function fetchAlertsFeed(orgId: string): Promise<AlertFeedItem[]> {
+  if (isDemoSessionActive()) return DEMO_ALERTS;
   const { data, error } = await supabase.rpc('alerts_feed' as never, {
     p_org_id: orgId,
     p_limit: 50,
@@ -135,6 +151,7 @@ export async function runGlobalSearch(
   if (!query.trim()) {
     return [];
   }
+  if (isDemoSessionActive()) return searchDemoEntities(query);
   const { data, error } = await supabase.rpc('global_search' as never, {
     p_org_id: orgId,
     p_query: query.trim(),

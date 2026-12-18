@@ -1,3 +1,11 @@
+import {
+  DEMO_BATCHES,
+  DEMO_INVENTORY_OVERVIEW,
+  DEMO_MOVEMENTS,
+  DEMO_ORG_ID,
+  DEMO_PRODUCTS,
+  isDemoSessionActive,
+} from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import type { Database, MovementType } from '@/lib/supabase/database.types';
 
@@ -31,6 +39,15 @@ export async function fetchProducts(
   pageSize: number,
   search?: string,
 ): Promise<{ rows: ProductRow[]; total: number }> {
+  if (isDemoSessionActive()) {
+    const q = search?.trim().toLowerCase() ?? '';
+    const rows = q
+      ? DEMO_PRODUCTS.filter(
+          (p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q),
+        )
+      : DEMO_PRODUCTS;
+    return { rows, total: rows.length };
+  }
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
   let query = supabase
@@ -53,6 +70,9 @@ export async function fetchProducts(
 }
 
 export async function fetchProductById(id: string): Promise<ProductRow | null> {
+  if (isDemoSessionActive()) {
+    return DEMO_PRODUCTS.find((p) => p.id === id) ?? null;
+  }
   const { data, error } = await supabase.from('products').select('*').eq('id', id).maybeSingle();
   if (error) {
     throw error;
@@ -102,6 +122,9 @@ export async function updateProduct(
 }
 
 export async function fetchBatches(orgId: string, productId?: string): Promise<BatchRow[]> {
+  if (isDemoSessionActive()) {
+    return productId ? DEMO_BATCHES.filter((b) => b.product_id === productId) : DEMO_BATCHES;
+  }
   let query = supabase
     .from('batches')
     .select('*')
@@ -139,6 +162,18 @@ export async function fetchInventoryOverview(
   pageSize: number,
   search?: string,
 ): Promise<{ rows: InventoryOverviewRow[]; total: number }> {
+  if (isDemoSessionActive()) {
+    const q = search?.trim().toLowerCase() ?? '';
+    const rows = q
+      ? DEMO_INVENTORY_OVERVIEW.filter(
+          (r) =>
+            r.product_name.toLowerCase().includes(q) ||
+            r.sku.toLowerCase().includes(q) ||
+            r.batch_number.toLowerCase().includes(q),
+        )
+      : DEMO_INVENTORY_OVERVIEW;
+    return { rows, total: rows.length };
+  }
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
   let query = supabase
@@ -167,6 +202,14 @@ export async function fetchStockMovementsPage(params: {
   page: number;
   pageSize: number;
 }): Promise<{ rows: StockMovementPageRow[]; total: number }> {
+  if (isDemoSessionActive()) {
+    const filtered = DEMO_MOVEMENTS.filter(
+      (m) =>
+        (!params.productId || m.product_id === params.productId) &&
+        (!params.movementType || m.movement_type === params.movementType),
+    );
+    return { rows: filtered, total: filtered.length };
+  }
   const { data, error } = await supabase.rpc('stock_movements_page', {
     p_org_id: params.orgId,
     p_product_id: params.productId ?? null,
@@ -191,6 +234,32 @@ export async function receiveStock(input: {
   operationId: string;
   reason?: string;
 }): Promise<StockMovementRow> {
+  if (isDemoSessionActive()) {
+    const ov = DEMO_INVENTORY_OVERVIEW.find(
+      (r) => r.product_id === input.productId && r.batch_id === input.batchId,
+    );
+    if (ov) {
+      ov.quantity_on_hand += input.quantity;
+      ov.quantity_available += input.quantity;
+    }
+    return {
+      id: `mov-${Date.now()}`,
+      organization_id: DEMO_ORG_ID,
+      product_id: input.productId,
+      batch_id: input.batchId,
+      source_location_id: null,
+      destination_location_id: input.locationId,
+      reference_type: 'demo_scan',
+      reference_id: null,
+      reversed_movement_id: null,
+      movement_type: 'receipt',
+      quantity: input.quantity,
+      operation_id: input.operationId,
+      reason: input.reason ?? 'Demo Receive',
+      performed_by: null,
+      created_at: new Date().toISOString(),
+    };
+  }
   const { data, error } = await supabase.rpc('receive_stock', {
     p_product_id: input.productId,
     p_batch_id: input.batchId,

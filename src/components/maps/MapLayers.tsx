@@ -29,7 +29,7 @@ export function WarehouseMarker({
   label: string;
 }) {
   return (
-    <Marker position={[latitude, longitude]}>
+    <Marker position={[latitude, longitude]} title={label} alt={label}>
       <Popup>{label}</Popup>
     </Marker>
   );
@@ -47,7 +47,7 @@ export function VehicleMarker({
   status?: FreshnessState;
 }) {
   return (
-    <Marker position={[latitude, longitude]} icon={createVehicleDotIcon(status)}>
+    <Marker position={[latitude, longitude]} icon={createVehicleDotIcon(status)} title={label} alt={label}>
       <Popup>{label}</Popup>
     </Marker>
   );
@@ -63,7 +63,7 @@ export function DestinationMarker({
   label: string;
 }) {
   return (
-    <Marker position={[latitude, longitude]}>
+    <Marker position={[latitude, longitude]} title={label} alt={label}>
       <Popup>{label}</Popup>
     </Marker>
   );

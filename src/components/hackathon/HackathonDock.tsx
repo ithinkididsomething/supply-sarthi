@@ -33,7 +33,7 @@ export function HackathonDock() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { activeOrg } = useAuth();
+  const { activeOrg, activeRole, isDemoSession, setDemoRole } = useAuth();
   const orgId = activeOrg?.id ?? '';
   const { resolvedTheme, toggleTheme } = useTheme();
   const { pushToast } = useToast();
@@ -193,6 +193,29 @@ export function HackathonDock() {
               {t('hackathon.actionsLabel')}
             </div>
             <div className="flex flex-wrap gap-1.5">
+              {isDemoSession && setDemoRole ? (
+                <select
+                  aria-label={t('users.role')}
+                  value={activeRole ?? 'admin'}
+                  onChange={(e) =>
+                    setDemoRole(
+                      e.target.value as
+                        | 'admin'
+                        | 'warehouse_manager'
+                        | 'inventory_staff'
+                        | 'logistics_staff'
+                        | 'viewer',
+                    )
+                  }
+                  className="h-8 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs font-medium"
+                >
+                  <option value="admin">{t('roles.admin')}</option>
+                  <option value="warehouse_manager">{t('roles.warehouse_manager')}</option>
+                  <option value="inventory_staff">{t('roles.inventory_staff')}</option>
+                  <option value="logistics_staff">{t('roles.logistics_staff')}</option>
+                  <option value="viewer">{t('roles.viewer')}</option>
+                </select>
+              ) : null}
               <Button
                 size="sm"
                 variant="secondary"

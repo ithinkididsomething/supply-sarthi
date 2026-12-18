@@ -1,3 +1,4 @@
+import { DEMO_VEHICLES, isDemoSessionActive } from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import type { VehicleOperationalStatus } from '@/lib/validation/logistics';
 
@@ -25,6 +26,17 @@ export async function fetchVehicles(
   pageSize: number,
   search?: string,
 ): Promise<{ rows: VehicleRow[]; total: number }> {
+  if (isDemoSessionActive()) {
+    const q = search?.trim().toLowerCase() ?? '';
+    const filtered = q
+      ? DEMO_VEHICLES.filter(
+          (v) =>
+            v.vehicle_number.toLowerCase().includes(q) ||
+            v.vehicle_type.toLowerCase().includes(q),
+        )
+      : DEMO_VEHICLES;
+    return { rows: filtered, total: filtered.length };
+  }
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
   let query = supabase

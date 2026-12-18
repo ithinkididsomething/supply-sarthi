@@ -1,3 +1,9 @@
+import {
+  DEMO_LOCATIONS,
+  DEMO_OCCUPANCY,
+  DEMO_WAREHOUSES,
+  isDemoSessionActive,
+} from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import type { Database, LocationType, WarehouseStatus } from '@/lib/supabase/database.types';
 
@@ -21,6 +27,15 @@ export async function fetchWarehouses(
   pageSize: number,
   search?: string,
 ): Promise<{ rows: WarehouseRow[]; total: number }> {
+  if (isDemoSessionActive()) {
+    const q = search?.trim().toLowerCase() ?? '';
+    const filtered = q
+      ? DEMO_WAREHOUSES.filter(
+          (w) => w.name.toLowerCase().includes(q) || w.warehouse_code.toLowerCase().includes(q),
+        )
+      : DEMO_WAREHOUSES;
+    return { rows: filtered, total: filtered.length };
+  }
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
   let query = supabase
@@ -80,6 +95,11 @@ export async function updateWarehouse(
 }
 
 export async function fetchLocations(orgId: string, warehouseId?: string): Promise<LocationRow[]> {
+  if (isDemoSessionActive()) {
+    return warehouseId
+      ? DEMO_LOCATIONS.filter((l) => l.warehouse_id === warehouseId)
+      : DEMO_LOCATIONS;
+  }
   let query = supabase
     .from('locations')
     .select('*')
@@ -117,6 +137,11 @@ export async function fetchLocationOccupancy(
   orgId: string,
   warehouseId?: string,
 ): Promise<LocationOccupancyRow[]> {
+  if (isDemoSessionActive()) {
+    return warehouseId
+      ? DEMO_OCCUPANCY.filter((o) => o.warehouse_id === warehouseId)
+      : DEMO_OCCUPANCY;
+  }
   let query = supabase
     .from('location_occupancy')
     .select('*')
