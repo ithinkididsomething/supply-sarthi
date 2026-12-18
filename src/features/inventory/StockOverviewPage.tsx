@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { useEntityDrawer } from '@/components/drawer/EntityDrawer';
 import { FormField } from '@/components/forms/FormField';
@@ -216,10 +216,16 @@ export function StockOverviewPage() {
         actions={
           canWrite ? (
             <div className="flex flex-wrap gap-2">
+              <Link
+                to="/scan?mode=receive"
+                className="rounded-md bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white"
+              >
+                {t('cvCapture.scanToReceive')}
+              </Link>
               <button
                 type="button"
                 onClick={() => openAction('receive')}
-                className="rounded-md bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white"
+                className="rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 py-1.5 text-sm font-medium text-[var(--color-text)]"
               >
                 {t('inventory.receiveStock')}
               </button>

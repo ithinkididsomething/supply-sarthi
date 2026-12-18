@@ -208,7 +208,7 @@
     "operationalStatus": "Operational status",
     "shipmentsTitle": "Shipments",
     "shipmentsDescription": "Create, reserve, assign, dispatch, and track shipment lifecycles.",
-    "createShipment": "Create shipment",
+    "createShipment": "Transfer Shipment",
     "shipmentNumber": "Shipment #",
     "destination": "Destination address",
     "status": "Status",
@@ -347,6 +347,9 @@
     "dropSubtitle": "or click to browse from your device (decoded locally, never uploaded)",
     "dropActive": "Release image to scan",
     "dropInvalidType": "Please drop an image file (PNG, JPG, WebP).",
+    "scanToReceive": "Scan to Receive",
+    "receiveDirectly": "Receive Directly to Stock",
+    "receivedDirectlyToast": "Stock received directly into inventory.",
     "clearImages": "Clear",
     "barcodeHintLabel": "Barcode hint (optional cross-check)",
     "manualBarcodeLabel": "Manual barcode entry (always available)",
@@ -646,7 +649,7 @@
     "transferHere": "Transfer",
     "adjustCount": "Adjust / Count",
     "printLabel": "Print label",
-    "createShipment": "Create shipment",
+    "createShipment": "Transfer Shipment",
     "selectedCount": "{{count}} selected",
     "reservedForShipments": "Reserved / Outbound",
     "stockImpactSummary": "Dispatching deducts reserved quantities from source locations.",
@@ -664,7 +667,7 @@
       "outbound": "Outbound / Reserved"
     },
     "bulk": {
-      "createShipment": "Create shipment",
+      "createShipment": "Transfer Shipment",
       "transfer": "Transfer",
       "printLabels": "Print labels"
     }

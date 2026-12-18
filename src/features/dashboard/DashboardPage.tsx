@@ -166,17 +166,12 @@ export function DashboardPage() {
         description={t('dashboard.description')}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link to="/stock?tab=items&action=receive">
-              <Button size="sm">{t('inventory.receiveStock')}</Button>
+            <Link to="/scan?mode=receive">
+              <Button size="sm">{t('cvCapture.scanToReceive')}</Button>
             </Link>
             <Link to="/shipments?tab=shipments&action=new">
               <Button size="sm" variant="secondary">
-                {t('commandPalette.newShipment')}
-              </Button>
-            </Link>
-            <Link to="/scan">
-              <Button size="sm" variant="secondary">
-                {t('ia.scan')}
+                {t('logistics.createShipment')}
               </Button>
             </Link>
             <Link to="/stock?tab=items&action=transfer">

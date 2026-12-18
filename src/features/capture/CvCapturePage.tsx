@@ -15,12 +15,14 @@ import {
 } from 'lucide-react';
 import { type ChangeEvent, type DragEvent, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { PageHeader } from '@/components/navigation/PageHeader';
+import { useToast } from '@/components/ui/Toast';
 import { cn } from '@/lib/utils/cn';
 import { formatDateTime } from '@/lib/utils/formatters';
+import { generateOperationId } from '@/lib/validation/inventory';
 import { integrationKeys } from '@/services/integrations.service';
 import {
   createBatch,
@@ -29,6 +31,7 @@ import {
   fetchProducts,
   inventoryKeys,
   type ProductRow,
+  receiveStock,
 } from '@/services/inventory.service';
 import { fetchLocations, fetchWarehouses, warehouseKeys } from '@/services/warehouse.service';
 import { ScanOverlay } from './ScanOverlay';
@@ -79,6 +82,8 @@ export function CvCapturePage() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { activeOrg, profile } = useAuth();
+  const { pushToast } = useToast();
+  const [searchParams] = useSearchParams();
   const orgId = activeOrg?.id ?? '';
   const profileId = profile?.id ?? null;
   const showDebug = isDebugFlagEnabled();
@@ -108,12 +113,14 @@ export function CvCapturePage() {
   const [newUnit, setNewUnit] = useState('unit');
 
   // Stock queue form
-  const [productId, setProductId] = useState('');
+  const [productId, setProductId] = useState(() => searchParams.get('productId') ?? '');
   const [warehouseId, setWarehouseId] = useState('');
   const [batchId, setBatchId] = useState('');
   const [locationId, setLocationId] = useState('');
   const [quantity, setQuantity] = useState('1');
-  const [direction, setDirection] = useState<'inbound' | 'outbound'>('inbound');
+  const [direction, setDirection] = useState<'inbound' | 'outbound'>(() =>
+    searchParams.get('mode') === 'outbound' ? 'outbound' : 'inbound',
+  );
   const [confirmedBatch, setConfirmedBatch] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -444,6 +451,32 @@ export function CvCapturePage() {
     },
     onError: (err) => {
       setUiError(errorMessageFromUnknown(err, t('errors.external')));
+    },
+  });
+
+  const directReceiveMutation = useMutation({
+    mutationFn: async () => {
+      const qty = Number(quantity);
+      if (!productId || !batchId || !locationId || Number.isNaN(qty) || qty <= 0) {
+        throw new Error(t('cvCapture.noBarcodeFound'));
+      }
+      return receiveStock({
+        productId,
+        batchId,
+        locationId,
+        quantity: qty,
+        operationId: generateOperationId(),
+        reason: notes.trim() || t('cvCapture.scanToReceive'),
+      });
+    },
+    onSuccess: () => {
+      setUiError(null);
+      void queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: warehouseKeys.all });
+      pushToast({ title: t('cvCapture.receivedDirectlyToast'), variant: 'success' });
+    },
+    onError: (err) => {
+      setUiError(errorMessageFromUnknown(err, t('errors.generic')));
     },
   });
 
@@ -1030,7 +1063,21 @@ export function CvCapturePage() {
           <p className="mt-2 text-xs font-medium text-[var(--color-success)]">{batchCreatedMsg}</p>
         ) : null}
 
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap gap-2">
+          {direction === 'inbound' ? (
+            <button
+              type="button"
+              disabled={
+                directReceiveMutation.isPending || !productId || !batchId || !locationId
+              }
+              onClick={() => directReceiveMutation.mutate()}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--color-success)] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            >
+              {directReceiveMutation.isPending
+                ? t('cvCapture.submitting')
+                : t('cvCapture.receiveDirectly')}
+            </button>
+          ) : null}
           <button
             type="button"
             disabled={submitMutation.isPending}

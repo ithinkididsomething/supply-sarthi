@@ -208,7 +208,7 @@
     "operationalStatus": "परिचालन स्थिति",
     "shipmentsTitle": "शिपमेंट",
     "shipmentsDescription": "शिपमेंट बनाएं, स्टॉक आरक्षित करें, वाहन असाइन करें और डिस्पैच करें।",
-    "createShipment": "शिपमेंट बनाएं",
+    "createShipment": "स्थानांतरण शिपमेंट",
     "shipmentNumber": "शिपमेंट #",
     "destination": "गंतव्य पता",
     "status": "स्थिति",
@@ -347,6 +347,9 @@
     "dropSubtitle": "या डिवाइस से चुनने के लिए क्लिक करें (लोकल डिकोडिंग, अपलोड नहीं)",
     "dropActive": "स्कैन करने के लिए इमेज छोड़ें",
     "dropInvalidType": "कृपया एक इमेज फ़ाइल (PNG, JPG, WebP) ड्रॉप करें।",
+    "scanToReceive": "प्राप्त करने के लिए स्कैन करें",
+    "receiveDirectly": "सीधे स्टॉक में प्राप्त करें",
+    "receivedDirectlyToast": "स्टॉक सीधे इन्वेंटरी में प्राप्त हो गया।",
     "clearImages": "साफ़ करें",
     "barcodeHintLabel": "बारकोड संकेत (वैकल्पिक जांच)",
     "manualBarcodeLabel": "मैन्युअल बारकोड प्रविष्टि (हमेशा उपलब्ध)",
@@ -646,7 +649,7 @@
     "transferHere": "स्थानांतरण",
     "adjustCount": "समायोजन / गिनती",
     "printLabel": "लेबल प्रिंट करें",
-    "createShipment": "शिपमेंट बनाएं",
+    "createShipment": "स्थानांतरण शिपमेंट",
     "selectedCount": "{{count}} चयनित",
     "reservedForShipments": "आरक्षित / आउटबाउंड",
     "stockImpactSummary": "डिस्पैच करने पर स्रोत स्थानों से आरक्षित मात्रा घट जाएगी।",
@@ -664,7 +667,7 @@
       "outbound": "आउटबाउंड / आरक्षित"
     },
     "bulk": {
-      "createShipment": "शिपमेंट बनाएं",
+      "createShipment": "स्थानांतरण शिपमेंट",
       "transfer": "स्थानांतरण",
       "printLabels": "लेबल प्रिंट करें"
     }
