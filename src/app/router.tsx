@@ -20,6 +20,7 @@ import { StockMovementsPage } from '@/features/movements/StockMovementsPage';
 import { ProductDetailPage } from '@/features/products/ProductDetailPage';
 import { ProductsPage } from '@/features/products/ProductsPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
+import { AboutPage } from '@/features/settings/AboutPage';
 import { OrganizationSettingsPage } from '@/features/settings/OrganizationSettingsPage';
 import { UserManagementPage } from '@/features/settings/UserManagementPage';
 import { ShipmentDetailPage } from '@/features/shipments/ShipmentDetailPage';
@@ -30,6 +31,9 @@ import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
 
 const CvCapturePage = lazy(() =>
   import('@/features/capture/CvCapturePage').then((m) => ({ default: m.CvCapturePage })),
+);
+const DriverTripPage = lazy(() =>
+  import('@/features/mobile/DriverTripPage').then((m) => ({ default: m.DriverTripPage })),
 );
 const UiKitchenSinkPage = import.meta.env.DEV
   ? lazy(() =>
@@ -262,6 +266,22 @@ const router = createBrowserRouter([
             path: 'settings/preferences',
             element: <ModulePlaceholder titleKey="nav.applicationPreferences" />,
             handle: { titleKey: 'nav.applicationPreferences' },
+          },
+          {
+            path: 'm/driver',
+            element: (
+              <RoleGuard permissions={['logistics:write']}>
+                <Suspense fallback={<LoadingState />}>
+                  <DriverTripPage />
+                </Suspense>
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'nav.driverMode' },
+          },
+          {
+            path: 'about',
+            element: <AboutPage />,
+            handle: { titleKey: 'nav.about' },
           },
           {
             path: 'unauthorized',

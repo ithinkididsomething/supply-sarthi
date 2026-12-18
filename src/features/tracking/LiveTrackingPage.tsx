@@ -327,7 +327,7 @@ export function LiveTrackingPage() {
         </div>
 
         {/* Map */}
-        <div className="lg:col-span-2">
+        <div className="order-first lg:order-2 lg:col-span-2">
           <BaseMap
             center={
               displayedLat !== undefined && displayedLng !== undefined
@@ -352,6 +352,7 @@ export function LiveTrackingPage() {
                 latitude={displayedLat}
                 longitude={displayedLng}
                 label={activeVehicle?.vehicle_number ?? t('tracking.title')}
+                status={freshness}
               />
             ) : null}
 

@@ -708,12 +708,15 @@ export function CvCapturePage() {
             </div>
           ) : null}
 
-          <div>
+          <div className="sticky bottom-16 z-[var(--z-sticky)] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/95 p-2.5 shadow-[var(--shadow-md)] backdrop-blur-sm sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
             <button
               type="button"
               disabled={files.length === 0 || analyzeMutation.isPending}
-              onClick={() => analyzeMutation.mutate()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() => {
+                navigator.vibrate?.(40);
+                analyzeMutation.mutate();
+              }}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {analyzeMutation.isPending ? t('cvCapture.analyzing') : t('cvCapture.analyze')}
             </button>

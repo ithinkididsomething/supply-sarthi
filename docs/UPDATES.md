@@ -4,4 +4,7 @@
 |---|---|---|---|---|
 | UI-001 | 2026-12-18T12:57:00Z | Document current UI/UX & release state (`docs/ui/CURRENT_STATE.md`) | `8046f56` | docs-only |
 | UI-002 | 2026-12-18T13:01:00Z | Add `npm run ui:shots`, capture baseline screenshots, and write `docs/ui/AUDIT.md` | `e91af7c` | `ui:shots` green |
-| UI-003 | 2026-12-18T13:04:00Z | Package B: Dark/light design tokens, `ThemeProvider`, UI primitives, `/dev/ui` kitchen sink | pending | `typecheck`, `lint`, `test` green |
+| UI-003 | 2026-12-18T13:04:00Z | Package B: Dark/light design tokens, `ThemeProvider`, UI primitives, `/dev/ui` kitchen sink | `c15f549` | `typecheck`, `lint`, `test` green |
+| UI-004 | 2026-12-18T13:06:00Z | Package C: Collapsible sidebar, Command Palette (`Ctrl+K`), mobile bottom nav, `/m/driver`, `/about`, offline/unconfigured guards | `ad5a2a7` | `typecheck`, `lint`, `test` green |
+| UI-005 | 2026-12-18T13:11:00Z | Packages D-G: Mobile card-list `DataTable`, Dashboard KPIs/onboarding/charts, thumb-zone `CvCapturePage`, status-colored `LiveTrackingPage` | `1574074` | `typecheck`, `lint`, `test` green |
+| UI-006 | 2026-12-18T13:16:00Z | Packages I-K: `UiPrimitives.test.tsx`, `@axe-core/playwright` AA + 390px overflow E2E checks, `after` screenshots, `AUDIT.md` & `PERFORMANCE.md` | `ui-006` | `typecheck`, `lint`, `test` (47), `build`, `test:e2e` (2) green |

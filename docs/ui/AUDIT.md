@@ -19,3 +19,13 @@ Baseline screenshots captured via `npm run ui:shots -- --tag before` across `pho
 8. **Maps & Tracking Controls (`light/phone/tracking.png`):** Vehicle markers all look identical regardless of freshness/status; on phones, vehicle details stack above the map pushing the map below the fold instead of using a bottom sheet; dense markers are not clustered.
 9. **Onboarding, Offline & About Screens:** No first-run onboarding checklist when an organization has empty data, no offline/slow-network banner, no "not connected to server" fallback when `VITE_SUPABASE_*` env vars are absent, and no `/about` version screen.
 10. **Accessibility & Focus Rings:** Focus-visible outlines, keyboard shortcut help (`?`), and automated `axe` Playwright assertions are missing.
+
+## After Verification (`docs/ui/screenshots/after/`)
+
+After completing Packages B–K, `npm run ui:shots -- --tag after` captured updated screenshots across `phone` (`390×844`), `tablet` (`768×1024`), and `desktop` (`1440×900`) in `light` and `dark` themes:
+
+- **Dark Mode (`after/dark/desktop/dashboard.png` vs `before/dark/desktop/dashboard.png`):** Full dark surface/text/border token system active; all 8 KPI cards display icons, semantic tones, and sparklines; all 3 warehouse X-axis labels render cleanly; collapsible sidebar and `Ctrl+K` command palette trigger in top bar.
+- **Phone Table Cards & Bottom Nav (`after/light/phone/products.png` vs `before/light/phone/products.png`):** `DataTable` renders scannable single-column cards (`SKU-APPL-01`, `Product name`, `Category`, `Unit`, `Disable` button) with sticky 5-item mobile bottom navigation (`Overview`, `CV Scanner`, `Shipments`, `Live Tracking`, `More`) and `0` horizontal overflow.
+- **Phone Thumb-Zone Scanner (`after/light/phone/scan.png` vs `before/light/phone/scan.png`):** `CV service online` badge, large mode pills, and `>= 48px` full-width `Analyze image` action bar above the mobile bottom nav.
+- **Phone Live Tracking (`after/light/phone/tracking.png` vs `before/light/phone/tracking.png`):** Map renders first above the fold with status-colored vehicle markers, `SIMULATED` badge, and `Live` freshness badge.
+- **Accessibility (`e2e/main.spec.ts`):** `@axe-core/playwright` WCAG 2.0/2.2 AA scan passes with `0` critical/serious violations and `0` horizontal overflow at `390px`.
