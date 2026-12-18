@@ -1,6 +1,7 @@
-import { AlertCircle, Inbox, Loader2 } from 'lucide-react';
+import { AlertCircle, Inbox } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 export function LoadingState({ message }: { message?: string }) {
   const { t } = useTranslation();
@@ -8,12 +9,16 @@ export function LoadingState({ message }: { message?: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center"
+      className="space-y-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
     >
-      <Loader2 className="h-6 w-6 animate-spin text-[var(--color-primary)]" aria-hidden="true" />
-      <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-        {message ?? t('states.loading')}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-5 w-20" />
+      </div>
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-10 w-3/4" />
+      <p className="sr-only">{message ?? t('states.loading')}</p>
     </div>
   );
 }

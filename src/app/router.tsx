@@ -31,6 +31,11 @@ import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
 const CvCapturePage = lazy(() =>
   import('@/features/capture/CvCapturePage').then((m) => ({ default: m.CvCapturePage })),
 );
+const UiKitchenSinkPage = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/features/dev/UiKitchenSinkPage').then((m) => ({ default: m.UiKitchenSinkPage })),
+    )
+  : null;
 
 function ModulePlaceholder({ titleKey }: { titleKey: string }) {
   const { t } = useTranslation();
@@ -263,6 +268,19 @@ const router = createBrowserRouter([
             element: <UnauthorizedPage />,
             handle: { titleKey: 'unauthorized.title' },
           },
+          ...(UiKitchenSinkPage
+            ? [
+                {
+                  path: 'dev/ui',
+                  element: (
+                    <Suspense fallback={<LoadingState />}>
+                      <UiKitchenSinkPage />
+                    </Suspense>
+                  ),
+                  handle: { titleKey: 'devUi.title' },
+                },
+              ]
+            : []),
         ],
       },
     ],

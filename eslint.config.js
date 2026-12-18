@@ -14,6 +14,7 @@ export default tseslint.config(
       'supabase/.branches',
       'cv_service/.venv',
       'android',
+      'scripts/ui-shots.mjs',
     ],
   },
   js.configs.recommended,

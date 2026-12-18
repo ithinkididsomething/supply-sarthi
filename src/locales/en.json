@@ -29,7 +29,13 @@
     "rolesAndPermissions": "Roles and Permissions",
     "applicationPreferences": "Application Preferences",
     "openMenu": "Open navigation menu",
-    "closeMenu": "Close navigation menu"
+    "closeMenu": "Close navigation menu",
+    "driverMode": "Driver Trip",
+    "about": "About",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "more": "More",
+    "breadcrumbs": "Breadcrumb"
   },
   "topbar": {
     "searchPlaceholder": "Search products, shipments, vehicles...",
@@ -405,7 +411,11 @@
     "actions": "Actions",
     "pageSummary": "Page {{page}} of {{totalPages}} ({{total}} total)",
     "previousPage": "Previous page",
-    "nextPage": "Next page"
+    "nextPage": "Next page",
+    "sortAsc": "Sorted ascending",
+    "sortDesc": "Sorted descending",
+    "showing": "Showing {{count}} items",
+    "viewDetails": "View details"
   },
   "states": {
     "loading": "Loading...",
@@ -427,7 +437,15 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "save": "Save",
-    "create": "Create"
+    "create": "Create",
+    "close": "Close",
+    "clearAll": "Clear all",
+    "columns": "Columns",
+    "density": "Density",
+    "compact": "Compact",
+    "comfortable": "Comfortable",
+    "back": "Back",
+    "next": "Next"
   },
   "errors": {
     "boundaryTitle": "Something went wrong",
@@ -443,5 +461,87 @@
     "database": "A system error occurred while processing your request.",
     "network": "Network error. Please check your connection and try again.",
     "external": "An external service is temporarily unavailable."
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "system": "System theme"
+  },
+  "commandPalette": {
+    "trigger": "Search or jump...",
+    "shortcut": "Ctrl+K",
+    "title": "Command Palette",
+    "placeholder": "Type a command, page, or search term...",
+    "empty": "No matching commands or records.",
+    "quickActions": "Quick Actions",
+    "navigation": "Navigation",
+    "searchResults": "Search Results",
+    "newShipment": "New Shipment",
+    "receiveStock": "Receive Stock",
+    "openScanner": "Open CV Scanner"
+  },
+  "shortcuts": {
+    "title": "Keyboard Shortcuts",
+    "description": "Navigate SUPPLY SARTHI faster using keyboard shortcuts.",
+    "openPalette": "Open command palette",
+    "showHelp": "Show keyboard shortcuts",
+    "toggleTheme": "Toggle dark / light mode",
+    "closeModal": "Close dialog or sheet"
+  },
+  "offline": {
+    "banner": "You are offline or on a slow connection. Read-only cache active; stock and shipment writes are paused.",
+    "notConnectedTitle": "Backend Not Connected",
+    "notConnectedBody": "VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY is not configured for this build. Configure your backend environment variables and rebuild."
+  },
+  "about": {
+    "title": "About SUPPLY SARTHI",
+    "description": "Application version, build details, and release updates.",
+    "version": "App Version",
+    "environment": "Environment",
+    "checkUpdates": "Check for updates on GitHub Releases",
+    "githubReleases": "View Releases"
+  },
+  "driver": {
+    "title": "Driver Trip Console",
+    "description": "Active delivery run, live telemetry indicator, and one-tap proof of delivery.",
+    "activeBanner": "Tracking active",
+    "idleBanner": "Trip paused",
+    "startTrip": "Start Trip",
+    "stopTrip": "Stop Trip",
+    "nextStop": "Next Stop",
+    "markDelivered": "Mark Delivered",
+    "markFailed": "Mark Delivery Failed",
+    "noActiveShipment": "No active assigned shipment found."
+  },
+  "devUi": {
+    "title": "Design System Kitchen Sink",
+    "description": "Interactive preview of all SUPPLY SARTHI primitives in light and dark mode.",
+    "buttons": "Buttons",
+    "badges": "Badges & Status",
+    "inputs": "Inputs & Controls",
+    "cards": "Cards & KPIs",
+    "feedback": "Tabs, Dialog, Sheet, Tooltip & Toast",
+    "triggerToast": "Show Toast",
+    "openDialog": "Open Dialog",
+    "openSheet": "Open Bottom Sheet",
+    "sampleToast": "Saved changes successfully",
+    "sampleUndo": "Undo"
+  },
+  "setupChecklist": {
+    "title": "Get started with SUPPLY SARTHI",
+    "subtitle": "Set up your warehouse organization to start managing inventory and logistics.",
+    "orgNameLabel": "Organization name",
+    "orgNamePlaceholder": "Acme Logistics Pvt Ltd",
+    "orgCodeLabel": "Organization code (optional)",
+    "orgCodePlaceholder": "acme-logistics",
+    "submit": "Create organization",
+    "submitting": "Creating organization...",
+    "description": "Complete these three steps to set up your operations workspace.",
+    "stepWarehouse": "Create your first warehouse",
+    "stepProduct": "Add a product SKU",
+    "stepStock": "Receive initial stock",
+    "done": "Done",
+    "start": "Go"
   }
 }

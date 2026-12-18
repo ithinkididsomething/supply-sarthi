@@ -29,7 +29,13 @@
     "rolesAndPermissions": "भूमिकाएं और अनुमतियां",
     "applicationPreferences": "एप्लिकेशन प्राथमिकताएं",
     "openMenu": "नेविगेशन मेनू खोलें",
-    "closeMenu": "नेविगेशन मेनू बंद करें"
+    "closeMenu": "नेविगेशन मेनू बंद करें",
+    "driverMode": "ड्राइवर ट्रिप",
+    "about": "ऐप के बारे में",
+    "collapseSidebar": "साइडबार समेटें",
+    "expandSidebar": "साइडबार फैलाएं",
+    "more": "अधिक",
+    "breadcrumbs": "नेविगेशन पथ"
   },
   "topbar": {
     "searchPlaceholder": "उत्पाद, शिपमेंट, वाहन खोजें...",
@@ -405,7 +411,11 @@
     "actions": "कार्रवाई",
     "pageSummary": "पृष्ठ {{page}} / {{totalPages}} (कुल {{total}})",
     "previousPage": "पिछला पृष्ठ",
-    "nextPage": "अगला पृष्ठ"
+    "nextPage": "अगला पृष्ठ",
+    "sortAsc": "बढ़ते क्रम में",
+    "sortDesc": "घटते क्रम में",
+    "showing": "{{count}} आइटम दिखाए जा रहे हैं",
+    "viewDetails": "विवरण देखें"
   },
   "states": {
     "loading": "लोड हो रहा है...",
@@ -427,7 +437,15 @@
     "confirm": "पुष्टि करें",
     "cancel": "रद्द करें",
     "save": "सहेजें",
-    "create": "बनाएं"
+    "create": "बनाएं",
+    "close": "बंद करें",
+    "clearAll": "सभी हटाएं",
+    "columns": "कॉलम",
+    "density": "घनत्व",
+    "compact": "सघन",
+    "comfortable": "आरामदायक",
+    "back": "पीछे",
+    "next": "आगे"
   },
   "errors": {
     "boundaryTitle": "कुछ गलत हो गया",
@@ -443,5 +461,87 @@
     "database": "आपके अनुरोध को संसाधित करते समय एक सिस्टम त्रुटि हुई।",
     "network": "नेटवर्क त्रुटि। कृपया अपना कनेक्शन जांचें।",
     "external": "एक बाहरी सेवा अस्थायी रूप से अनुपलब्ध है।"
+  },
+  "theme": {
+    "toggle": "थीम बदलें",
+    "light": "लाइट मोड",
+    "dark": "डार्क मोड",
+    "system": "सिस्टम थीम"
+  },
+  "commandPalette": {
+    "trigger": "खोजें या जाएं...",
+    "shortcut": "Ctrl+K",
+    "title": "कमांड पैलेट",
+    "placeholder": "कमांड, पेज या खोज शब्द लिखें...",
+    "empty": "कोई मिलान नहीं मिला।",
+    "quickActions": "त्वरित क्रियाएं",
+    "navigation": "नेविगेशन",
+    "searchResults": "खोज परिणाम",
+    "newShipment": "नया शिपमेंट",
+    "receiveStock": "स्टॉक प्राप्त करें",
+    "openScanner": "सीवी स्कैनर खोलें"
+  },
+  "shortcuts": {
+    "title": "कीबोर्ड शॉर्टकट",
+    "description": "कीबोर्ड शॉर्टकट से तेज़ी से नेविगेट करें।",
+    "openPalette": "कमांड पैलेट खोलें",
+    "showHelp": "कीबोर्ड शॉर्टकट दिखाएं",
+    "toggleTheme": "डार्क / लाइट मोड बदलें",
+    "closeModal": "डायलॉग या शीट बंद करें"
+  },
+  "offline": {
+    "banner": "आप ऑफ़लाइन हैं या कनेक्शन धीमा है। स्टॉक और शिपमेंट बदलाव अस्थायी रूप से रुके हैं।",
+    "notConnectedTitle": "बैकएंड कनेक्ट नहीं है",
+    "notConnectedBody": "इस बिल्ड के लिए VITE_SUPABASE_URL या VITE_SUPABASE_ANON_KEY कॉन्फ़िगर नहीं है।"
+  },
+  "about": {
+    "title": "SUPPLY SARTHI के बारे में",
+    "description": "ऐप संस्करण, बिल्ड विवरण और रिलीज़ अपडेट।",
+    "version": "ऐप संस्करण",
+    "environment": "पर्यावरण",
+    "checkUpdates": "GitHub Releases पर अपडेट जांचें",
+    "githubReleases": "रिलीज़ देखें"
+  },
+  "driver": {
+    "title": "ड्राइवर ट्रिप कंसोल",
+    "description": "सक्रिय डिलीवरी ट्रिप, लाइव टेलीमेट्री संकेतक और त्वरित डिलीवरी स्थिति।",
+    "activeBanner": "ट्रैकिंग सक्रिय",
+    "idleBanner": "ट्रिप रुकी है",
+    "startTrip": "ट्रिप शुरू करें",
+    "stopTrip": "ट्रिप रोकें",
+    "nextStop": "अगला स्टॉप",
+    "markDelivered": "डिलीवर चिह्नित करें",
+    "markFailed": "डिलीवरी विफल चिह्नित करें",
+    "noActiveShipment": "कोई सक्रिय असाइन किया गया शिपमेंट नहीं मिला।"
+  },
+  "devUi": {
+    "title": "डिज़ाइन सिस्टम किचन सिंक",
+    "description": "लाइट और डार्क मोड में सभी UI घटकों का पूर्वावलोकन।",
+    "buttons": "बटन",
+    "badges": "बैज और स्थिति",
+    "inputs": "इनपुट और नियंत्रण",
+    "cards": "कार्ड और KPI",
+    "feedback": "टैब, डायलॉग, शीट, टूलटिप और टोस्ट",
+    "triggerToast": "टोस्ट दिखाएं",
+    "openDialog": "डायलॉग खोलें",
+    "openSheet": "बॉटम शीट खोलें",
+    "sampleToast": "बदलाव सफलतापूर्वक सहेजे गए",
+    "sampleUndo": "पूर्ववत करें"
+  },
+  "setupChecklist": {
+    "title": "SUPPLY SARTHI के साथ शुरू करें",
+    "subtitle": "इन्वेंटरी और लॉजिस्टिक्स प्रबंधन शुरू करने के लिए अपना वेयरहाउस संगठन सेट करें।",
+    "orgNameLabel": "संगठन का नाम",
+    "orgNamePlaceholder": "एक्मे लॉजिस्टिक्स",
+    "orgCodeLabel": "संगठन कोड (वैकल्पिक)",
+    "orgCodePlaceholder": "acme-logistics",
+    "submit": "संगठन बनाएं",
+    "submitting": "संगठन बन रहा है...",
+    "description": "अपना कार्यक्षेत्र सेट करने के लिए ये तीन चरण पूरे करें।",
+    "stepWarehouse": "अपना पहला गोदाम बनाएं",
+    "stepProduct": "एक उत्पाद SKU जोड़ें",
+    "stepStock": "प्रारंभिक स्टॉक प्राप्त करें",
+    "done": "पूर्ण",
+    "start": "जाएं"
   }
 }
