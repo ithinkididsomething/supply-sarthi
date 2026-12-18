@@ -52,23 +52,23 @@ def test_correction_summary_aggregates_honestly() -> None:
 def test_evaluation_harness_computes_accuracy_calibration_and_confusion(tmp_path: Path) -> None:
     records = [
         {
-            "expected": {"fruit": "banana", "ripeness": "ripe"},
-            "predicted": {"fruit": "banana", "ripeness": "ripe"},
-            "confidences": {"fruit": 0.80, "ripeness": 0.70},
+            "expected": {"barcode_format": "Code128", "expiry_status": "ok"},
+            "predicted": {"barcode_format": "Code128", "expiry_status": "ok"},
+            "confidences": {"barcode_format": 0.80, "expiry_status": 0.70},
         },
         {
-            "expected": {"fruit": "banana", "ripeness": "overripe"},
-            "predicted": {"fruit": "banana", "ripeness": "ripe"},
-            "confidences": {"fruit": 0.80, "ripeness": 0.70},
+            "expected": {"barcode_format": "Code128", "expiry_status": "expired"},
+            "predicted": {"barcode_format": "Code128", "expiry_status": "ok"},
+            "confidences": {"barcode_format": 0.80, "expiry_status": 0.70},
         },
     ]
     report = evaluate_records(records)
     assert report.total_samples == 2
     by_field = {m.field: m for m in report.fields}
-    assert by_field["fruit"].exact_match_accuracy == 1.0
-    assert by_field["ripeness"].exact_match_accuracy == 0.5
-    assert by_field["ripeness"].calibration_gap == 0.2
-    assert report.confusion_matrices["ripeness"]["overripe"]["ripe"] == 1
+    assert by_field["barcode_format"].exact_match_accuracy == 1.0
+    assert by_field["expiry_status"].exact_match_accuracy == 0.5
+    assert by_field["expiry_status"].calibration_gap == 0.2
+    assert report.confusion_matrices["expiry_status"]["expired"]["ok"] == 1
 
     jsonl = tmp_path / "empty.jsonl"
     jsonl.write_text("", encoding="utf-8")

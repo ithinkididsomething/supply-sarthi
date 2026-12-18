@@ -11,7 +11,13 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.auth import CallerIdentity, get_bearer_token
-from app.barcode import BarcodeCandidate, decode_barcode_bytes, validate_image_upload
+from app.barcode import (
+    BarcodeCandidate,
+    FailureReason,
+    decode_barcodes_detailed,
+    validate_image_upload,
+)
+from app.barcode_utils import Gs1Fields
 from app.confidence import (
     ConfidenceGateResult,
     compute_correction_summary,
@@ -26,12 +32,6 @@ from app.contracts import (
 )
 from app.errors import CvServiceError
 from app.expiry import compute_expiry_status, to_contract_payload
-from app.fruit_ripeness import (
-    FruitRipenessModel,
-    FruitRipenessResult,
-    HeuristicFruitRipenessModel,
-    classify_fruit_bytes,
-)
 from app.logging_config import configure_logging
 from app.packaging_ocr import (
     CrossCheckResult,
@@ -47,7 +47,7 @@ from app.web_lookup import OpenFoodFactsClient, WebProductSuggestion
 
 logger = logging.getLogger(__name__)
 
-ScanType = Literal["barcode", "packaging", "scale", "fruit"]
+ScanType = Literal["barcode", "packaging", "scale"]
 
 
 class HealthResponse(BaseModel):
@@ -62,7 +62,7 @@ class HealthResponse(BaseModel):
     auto_approve: Literal[False]
     vlm_fallback_enabled: bool
     supported_scan_types: list[ScanType] = Field(
-        default_factory=lambda: ["barcode", "packaging", "scale", "fruit"]
+        default_factory=lambda: ["barcode", "packaging", "scale"]
     )
 
 
@@ -72,9 +72,13 @@ class AnalyzeResponse(BaseModel):
     scan_id: UUID
     scan_type: ScanType
     storage_path: str
-    # Barcode fields (CV-2)
+    # Barcode fields (CV-2 / CV-2R: supports 1D + 2D symbologies)
     barcodes: list[BarcodeCandidate] = Field(default_factory=list)
+    symbols: list[BarcodeCandidate] = Field(default_factory=list)
     selected_barcode: str | None = None
+    failure_reason: FailureReason | None = None
+    decode_ms: float | None = None
+    gs1_suggestions: Gs1Fields | None = None
     product_matches: list[ProductMatch] = Field(default_factory=list)
     web_suggestion: WebProductSuggestion | None = None
     # Packaging OCR fields (CV-3)
@@ -82,8 +86,6 @@ class AnalyzeResponse(BaseModel):
     cross_check: CrossCheckResult | None = None
     # Scale fields (CV-6)
     scale: ScaleConsensus | None = None
-    # Fruit & ripeness fields (CV-7)
-    fruit_ripeness: FruitRipenessResult | None = None
     # Shared confidence gate (CV-4)
     field_confidences: dict[str, float]
     confidence_gate: ConfidenceGateResult
@@ -146,10 +148,6 @@ def _suggested_value_for_field(raw_fields: dict[str, Any], field_name: str) -> A
         scale = raw_fields.get("scale")
         if isinstance(scale, dict):
             return scale.get("weight_kg")
-    if field_name in ("fruit", "ripeness"):
-        fruit = raw_fields.get("fruit_ripeness")
-        if isinstance(fruit, dict):
-            return fruit.get(field_name)
     return raw_fields.get(field_name)
 
 
@@ -158,7 +156,6 @@ def create_app(
     supabase_client: SupabaseClient | None = None,
     web_lookup_client: OpenFoodFactsClient | None = None,
     ocr_engine: OcrEngine | None = None,
-    fruit_model: FruitRipenessModel | None = None,
 ) -> FastAPI:
     """Build and configure the FastAPI application instance."""
     cfg = settings or get_settings()
@@ -174,7 +171,6 @@ def create_app(
         timeout_seconds=cfg.cv_web_lookup_timeout_seconds,
     )
     active_ocr: OcrEngine = ocr_engine or RapidOcrEngine()
-    active_fruit_model: FruitRipenessModel = fruit_model or HeuristicFruitRipenessModel()
 
     application = FastAPI(
         title="SUPPLY SARTHI CV Service",
@@ -227,14 +223,13 @@ def create_app(
         files: Annotated[list[UploadFile] | None, File()] = None,
         scan_type: Annotated[str, Form()] = "barcode",
         barcode_hint: Annotated[str | None, Form()] = None,
-        fruit_hint: Annotated[str | None, Form()] = None,
         unit_hint: Annotated[str, Form()] = "kg",
     ) -> AnalyzeResponse:
-        """Analyze uploaded image(s) for barcode, packaging OCR, scale, or fruit ripeness."""
-        if scan_type not in ("barcode", "packaging", "scale", "fruit"):
+        """Analyze uploaded image(s) for 1D/2D barcode, packaging OCR, or scale weight."""
+        if scan_type not in ("barcode", "packaging", "scale"):
             raise CvServiceError(
                 "validation",
-                f"Unsupported scan_type '{scan_type}'. Use barcode, packaging, scale, or fruit.",
+                f"Unsupported scan_type '{scan_type}'. Use barcode, packaging, or scale.",
                 status_code=400,
             )
 
@@ -252,35 +247,63 @@ def create_app(
             ext = validate_image_upload(
                 upload.content_type, raw_bytes, max_bytes=cfg.cv_max_upload_bytes
             )
-            norm_ct = (upload.content_type or "image/png").split(";")[0].strip().lower()
+            norm_ct = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}[ext]
             frames.append((raw_bytes, upload.content_type, ext, norm_ct))
 
         primary_bytes, primary_ct, primary_ext, primary_norm_ct = frames[0]
 
         barcodes: list[BarcodeCandidate] = []
         selected_barcode: str | None = None
+        failure_reason: FailureReason | None = None
+        decode_ms: float | None = None
+        gs1_suggestions: Gs1Fields | None = None
         product_matches: list[ProductMatch] = []
         web_suggestion: WebProductSuggestion | None = None
         packaging: PackagingFields | None = None
         cross_check: CrossCheckResult | None = None
         scale_result: ScaleConsensus | None = None
-        fruit_result: FruitRipenessResult | None = None
         field_confidences: dict[str, float] = {}
         extra_reasons: list[str] = []
 
         if scan_type == "barcode":
-            barcodes = decode_barcode_bytes(
-                primary_bytes, primary_ct, max_bytes=cfg.cv_max_upload_bytes
+            outcome = decode_barcodes_detailed(
+                primary_bytes,
+                primary_ct,
+                max_bytes=cfg.cv_max_upload_bytes,
+                time_budget_ms=cfg.cv_barcode_time_budget_ms,
             )
-            selected = barcodes[0] if barcodes else None
-            selected_barcode = selected.value if selected else None
+            barcodes = outcome.symbols
+            failure_reason = outcome.failure_reason
+            decode_ms = outcome.elapsed_ms
 
-            if selected_barcode is not None:
-                product_matches = await sb_client.lookup_products_by_barcode(
-                    token, organization_id, selected_barcode
-                )
-                if not product_matches and cfg.cv_web_lookup_enabled:
-                    web_suggestion = await web_client.lookup(selected_barcode)
+            selected: BarcodeCandidate | None = barcodes[0] if barcodes else None
+            # Try every normalized lookup variant across all decoded symbols so a matching
+            # 1D EAN/UPC/Code128 or GS1 GTIN wins over an unrelated 2D label code.
+            seen_variants: set[str] = set()
+            for candidate in barcodes:
+                if gs1_suggestions is None and candidate.gs1 is not None:
+                    gs1_suggestions = candidate.gs1
+                for variant in candidate.lookup_variants or [candidate.value]:
+                    if variant in seen_variants:
+                        continue
+                    seen_variants.add(variant)
+                    matches = await sb_client.lookup_products_by_barcode(
+                        token, organization_id, variant
+                    )
+                    if matches:
+                        selected = candidate
+                        product_matches = matches
+                        break
+                if product_matches:
+                    break
+
+            selected_barcode = selected.value if selected else None
+            if selected is not None and selected.check_digit_valid is False:
+                extra_reasons.append("invalid_check_digit")
+            if failure_reason is not None:
+                extra_reasons.append(failure_reason)
+            if selected_barcode is not None and not product_matches and cfg.cv_web_lookup_enabled:
+                web_suggestion = await web_client.lookup(selected_barcode)
 
             barcode_conf = selected.confidence if selected else 0.0
             if len(product_matches) == 1:
@@ -348,17 +371,6 @@ def create_app(
             if len(frames) == 1:
                 extra_reasons.append("single_scale_frame")
 
-        elif scan_type == "fruit":
-            fruit_result = classify_fruit_bytes(
-                primary_bytes,
-                primary_ct,
-                active_fruit_model,
-                fruit_hint=fruit_hint,
-                max_bytes=cfg.cv_max_upload_bytes,
-            )
-            field_confidences = dict(fruit_result.field_confidences)
-            extra_reasons.append("estimate_only")
-
         gate = evaluate_confidence_gate(
             field_confidences,
             threshold=cfg.cv_confidence_threshold,
@@ -377,13 +389,15 @@ def create_app(
 
         raw_fields_doc: dict[str, Any] = {
             "selected_barcode": selected_barcode,
-            "barcodes": [c.model_dump() for c in barcodes],
+            "barcodes": [c.model_dump(mode="json") for c in barcodes],
+            "failure_reason": failure_reason,
+            "decode_ms": decode_ms,
+            "gs1_suggestions": gs1_suggestions.model_dump(mode="json") if gs1_suggestions else None,
             "product_match_ids": [str(p.id) for p in product_matches],
             "web_suggestion": web_suggestion.model_dump(mode="json") if web_suggestion else None,
             "packaging": packaging.model_dump(mode="json") if packaging else None,
             "cross_check": cross_check.model_dump(mode="json") if cross_check else None,
             "scale": scale_result.model_dump(mode="json") if scale_result else None,
-            "fruit_ripeness": fruit_result.model_dump(mode="json") if fruit_result else None,
             "gate_reasons": gate.reasons,
         }
 
@@ -406,13 +420,16 @@ def create_app(
             scan_type=scan_type,  # type: ignore[arg-type]
             storage_path=storage_path,
             barcodes=barcodes,
+            symbols=barcodes,
             selected_barcode=selected_barcode,
+            failure_reason=failure_reason,
+            decode_ms=decode_ms,
+            gs1_suggestions=gs1_suggestions,
             product_matches=product_matches,
             web_suggestion=web_suggestion,
             packaging=packaging,
             cross_check=cross_check,
             scale=scale_result,
-            fruit_ripeness=fruit_result,
             field_confidences=field_confidences,
             confidence_gate=gate,
             low_confidence_flag=gate.low_confidence_flag,
@@ -480,11 +497,6 @@ def create_app(
             "has_corrections": bool(corrections),
             "notes": body.notes.strip(),
         }
-        fruit_meta = raw_fields_dict.get("fruit_ripeness")
-        if isinstance(fruit_meta, dict):
-            extra_meta["is_estimate"] = True
-            extra_meta["estimated_shelf_life_days"] = fruit_meta.get("estimated_shelf_life_days")
-            extra_meta["estimated_expiry_date"] = fruit_meta.get("estimated_expiry_date")
 
         event_payload = CvEventPayload(
             organization_id=body.organization_id,
