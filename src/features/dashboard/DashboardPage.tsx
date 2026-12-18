@@ -161,7 +161,32 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('dashboard.title')} description={t('dashboard.description')} />
+      <PageHeader
+        title={t('dashboard.title')}
+        description={t('dashboard.description')}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Link to="/stock?tab=items&action=receive">
+              <Button size="sm">{t('inventory.receiveStock')}</Button>
+            </Link>
+            <Link to="/shipments?tab=shipments&action=new">
+              <Button size="sm" variant="secondary">
+                {t('commandPalette.newShipment')}
+              </Button>
+            </Link>
+            <Link to="/scan">
+              <Button size="sm" variant="secondary">
+                {t('ia.scan')}
+              </Button>
+            </Link>
+            <Link to="/stock?tab=items&action=transfer">
+              <Button size="sm" variant="ghost">
+                {t('inventory.transferStock')}
+              </Button>
+            </Link>
+          </div>
+        }
+      />
 
       {showOnboarding ? (
         <Card className="border-[var(--color-info-border)] bg-[var(--color-info-bg)]/30">

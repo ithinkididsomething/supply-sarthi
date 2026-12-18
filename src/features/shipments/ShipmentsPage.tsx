@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
+import { useWarehouseScope } from '@/app/WarehouseScopeProvider';
+import { useEntityDrawer } from '@/components/drawer/EntityDrawer';
 import { StatusBadge, type SemanticStatus } from '@/components/feedback/StatusBadge';
 import { FormField } from '@/components/forms/FormField';
 import { PageHeader } from '@/components/navigation/PageHeader';
@@ -45,17 +47,22 @@ const SHIPMENT_SEMANTIC: Record<ShipmentStatus, SemanticStatus> = {
 
 export function ShipmentsPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { activeOrg, activeRole } = useAuth();
   const orgId = activeOrg?.id ?? '';
   const canWrite = hasPermission(activeRole, 'logistics:write');
+  const [searchParams] = useSearchParams();
+  const { warehouseId: scopedWarehouseId } = useWarehouseScope();
+  const { openDrawer } = useEntityDrawer();
+
+  const urlStatus = searchParams.get('status') as ShipmentStatus | null;
+  const initialStatus = urlStatus && ALL_STATUSES.includes(urlStatus) ? urlStatus : '';
 
   const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState<ShipmentStatus | ''>('');
-  const [warehouseFilter, setWarehouseFilter] = useState('');
-  const [showCreate, setShowCreate] = useState(false);
-  const [warehouseId, setWarehouseId] = useState('');
+  const [statusFilter, setStatusFilter] = useState<ShipmentStatus | ''>(initialStatus);
+  const [warehouseFilter, setWarehouseFilter] = useState(scopedWarehouseId ?? '');
+  const [showCreate, setShowCreate] = useState(() => searchParams.get('action') === 'new');
+  const [warehouseId, setWarehouseId] = useState(scopedWarehouseId ?? '');
   const [destination, setDestination] = useState('');
   const [errorKey, setErrorKey] = useState<string | null>(null);
 
@@ -89,7 +96,7 @@ export function ShipmentsPage() {
       setDestination('');
       setErrorKey(null);
       void queryClient.invalidateQueries({ queryKey: shipmentKeys.all });
-      navigate(`/logistics/shipments/${created.id}`);
+      openDrawer('shipment', created.id);
     },
     onError: (err) => setErrorKey(mapAppError(err).messageKey),
   });
@@ -109,12 +116,13 @@ export function ShipmentsPage() {
       key: 'number',
       header: t('logistics.shipmentNumber'),
       render: (r) => (
-        <Link
-          to={`/logistics/shipments/${r.id}`}
-          className="font-medium text-[var(--color-primary)] hover:underline"
+        <button
+          type="button"
+          onClick={() => openDrawer('shipment', r.id)}
+          className="cursor-pointer font-medium text-[var(--color-primary)] hover:underline"
         >
           {r.shipment_number}
-        </Link>
+        </button>
       ),
     },
     { key: 'dest', header: t('logistics.destination'), render: (r) => r.destination_address },

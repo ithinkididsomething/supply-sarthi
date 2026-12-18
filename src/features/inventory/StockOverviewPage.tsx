@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
+import { useEntityDrawer } from '@/components/drawer/EntityDrawer';
 import { FormField } from '@/components/forms/FormField';
 import { PageHeader } from '@/components/navigation/PageHeader';
 import { DataTable, type DataTableColumn } from '@/components/tables/DataTable';
@@ -34,15 +36,25 @@ export function StockOverviewPage() {
   const orgId = activeOrg?.id ?? '';
   const canWrite = hasPermission(activeRole, 'inventory:write');
   const canAdjust = activeRole === 'admin' || activeRole === 'warehouse_manager';
+  const [searchParams] = useSearchParams();
+  const { openDrawer } = useEntityDrawer();
+
+  const initialActionParam = searchParams.get('action');
+  const initialAction: ActiveAction =
+    initialActionParam === 'receive' ||
+    initialActionParam === 'transfer' ||
+    initialActionParam === 'adjust'
+      ? initialActionParam
+      : null;
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [action, setAction] = useState<ActiveAction>(null);
+  const [action, setAction] = useState<ActiveAction>(initialAction);
   const operationIdRef = useRef<string>(generateOperationId());
 
-  const [productId, setProductId] = useState('');
+  const [productId, setProductId] = useState(() => searchParams.get('productId') ?? '');
   const [batchId, setBatchId] = useState('');
-  const [locationId, setLocationId] = useState('');
+  const [locationId, setLocationId] = useState(() => searchParams.get('locationId') ?? '');
   const [destLocationId, setDestLocationId] = useState('');
   const [qty, setQty] = useState('');
   const [reason, setReason] = useState('');
@@ -167,7 +179,19 @@ export function StockOverviewPage() {
 
   const columns: DataTableColumn<InventoryOverviewRow>[] = [
     { key: 'sku', header: t('inventory.sku'), render: (r) => r.sku },
-    { key: 'product', header: t('inventory.name'), render: (r) => r.product_name },
+    {
+      key: 'product',
+      header: t('inventory.name'),
+      render: (r) => (
+        <button
+          type="button"
+          onClick={() => openDrawer('product', r.product_id)}
+          className="cursor-pointer font-medium text-[var(--color-primary)] hover:underline"
+        >
+          {r.product_name}
+        </button>
+      ),
+    },
     { key: 'warehouse', header: t('inventory.warehouse'), render: (r) => r.warehouse_name },
     { key: 'location', header: t('inventory.location'), render: (r) => r.location_code },
     { key: 'batch', header: t('inventory.batchNumber'), render: (r) => r.batch_number },
