@@ -14,6 +14,8 @@ const authMock: AuthContextValue = {
   user: { id: 'u1' } as AuthContextValue['user'],
   profile: null,
   memberships: [],
+  pendingInvitations: [],
+  disabledMemberships: [],
   activeOrg: {
     id: 'org-1',
     name: 'Alpha',
@@ -22,9 +24,11 @@ const authMock: AuthContextValue = {
     updated_at: '',
   },
   activeRole: 'admin',
-  isLoading: false,
+  contextStatus: 'ready',
+  contextError: null,
   setActiveOrgId: vi.fn(),
   refreshAuthContext: vi.fn().mockResolvedValue(undefined),
+  retryLoadContext: vi.fn().mockResolvedValue(undefined),
   signOut: vi.fn().mockResolvedValue(undefined),
 };
 

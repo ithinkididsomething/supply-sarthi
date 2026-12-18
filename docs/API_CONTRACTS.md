@@ -45,3 +45,13 @@
 - `upsert_batch_expiry_status(p_org_id, p_sku, p_batch_number, p_expiry_status, p_days_remaining, p_checked_at, ...)` → upserts external expiry status per `(organization_id, batch_id)`
 - Edge Function `POST /functions/v1/ingest-cv-event` → integration client token auth, Zod payload validation, idempotent replay
 - Edge Function `POST /functions/v1/ingest-expiry-status` → integration client token auth, Zod payload validation, upserts `batch_expiry_status`
+
+## Auth Context & Scan Handoff RPCs (`SECURITY DEFINER`, `authenticated` only)
+- `get_my_context()` → single-round-trip `{ profile, memberships, pending_invitations, disabled_memberships }`
+- `create_organization(p_name, p_code?)` → idempotent for normalized org name where caller is already an active admin
+- `create_scan_handoff(p_org_id, p_barcode, p_format, p_gs1, p_source_device, p_target_devices, p_matched_product_ids?)` → `admin | warehouse_manager | inventory_staff`; lazily runs `expire_stale_scan_handoffs()`
+- `update_scan_handoff_draft(p_handoff_id, p_draft, p_expected_version)` → optimistic concurrency check (`40001` `version_conflict` on mismatch)
+- `claim_scan_handoff(p_handoff_id, p_device_id)` → atomically decides winner before stock/scan write (`already_completed` on loss)
+- `complete_scan_handoff(p_handoff_id, p_device_id, p_resulting_scan_id?)` → atomically flips `pending`/`claimed` → `completed` (`already_completed` if zero rows updated)
+- `cancel_scan_handoff(p_handoff_id)` → cancels open handoff
+- `expire_stale_scan_handoffs()` → internal helper (revoked from `PUBLIC`, `anon`, `authenticated`)

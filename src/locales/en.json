@@ -94,6 +94,18 @@
     "submit": "Create organization",
     "submitting": "Creating organization..."
   },
+  "authContext": {
+    "errorTitle": "Could not verify your workspace",
+    "errorDescription": "We could not load your organization access right now. Your account was not changed.",
+    "retry": "Retry",
+    "signOut": "Sign out",
+    "invitedTitle": "Invitation pending",
+    "invitedDescription": "Your account has a pending invitation. Ask your organization administrator to activate your membership.",
+    "disabledTitle": "Membership suspended",
+    "disabledDescription": "Your access to this organization is currently disabled. Contact your organization administrator to restore access.",
+    "organizationsLabel": "Organizations",
+    "profileMissing": "Your profile is still being initialized. Please try again in a moment."
+  },
   "unauthorized": {
     "title": "Access restricted",
     "description": "Your current role does not have permission to view this page.",
@@ -460,6 +472,34 @@
     "emptyTitle": "No records found",
     "emptyDescription": "There are no items matching your current view.",
     "errorTitle": "Unable to load data"
+  },
+  "realtime": {
+    "live": "Live",
+    "reconnecting": "Reconnecting",
+    "offline": "Offline",
+    "statusLabel": "Realtime sync status"
+  },
+  "handoff": {
+    "chooserTitle": "Add details on:",
+    "chooserSubtitle": "Barcode {{barcode}} scanned. Choose where to enter product and stock details.",
+    "thisPhone": "This phone",
+    "both": "Both",
+    "sentTo": "Sent to {{device}}",
+    "sentHint": "Waiting for the other device to open this scan. Expires in 10 minutes.",
+    "fallbackNotice": "The other device did not respond in 15 seconds. You can continue on this phone.",
+    "openHere": "Open here",
+    "cancel": "Cancel handoff",
+    "incomingTitle": "Incoming barcode scan",
+    "incomingDescription": "Barcode {{barcode}} ({{format}}) was sent from another device.",
+    "openForm": "Open form",
+    "dismiss": "Dismiss",
+    "liveMirrorBadge": "Live sync with other device",
+    "savedFromOther": "Saved from {{device}}",
+    "otherDeviceFallback": "another device",
+    "expiredNotice": "This handoff expired after 10 minutes.",
+    "cancelledNotice": "This handoff was cancelled.",
+    "conflictNotice": "Draft updated on the other device — synced latest fields.",
+    "alreadyCompletedNotice": "This scan was already saved from {{device}}. No duplicate entry was created."
   },
   "form": {
     "requiredMark": "*"

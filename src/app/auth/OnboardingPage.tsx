@@ -1,7 +1,12 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
+import {
+  ErrorState,
+  LoadingState,
+  MembershipNoticeState,
+} from '@/components/feedback/StateViews';
 import { FormField } from '@/components/forms/FormField';
 import { mapAppError } from '@/lib/errors';
 import { createOrganization } from '@/services/organization.service';
@@ -9,11 +14,64 @@ import { createOrganization } from '@/services/organization.service';
 export function OnboardingPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { refreshAuthContext, setActiveOrgId } = useAuth();
+  const {
+    memberships,
+    pendingInvitations,
+    disabledMemberships,
+    contextStatus,
+    contextError,
+    refreshAuthContext,
+    retryLoadContext,
+    setActiveOrgId,
+    signOut,
+  } = useAuth();
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  if (contextStatus === 'loading') {
+    return <LoadingState />;
+  }
+
+  if (contextStatus === 'error') {
+    return (
+      <ErrorState
+        message={contextError ?? undefined}
+        onRetry={() => void retryLoadContext()}
+      />
+    );
+  }
+
+  if (memberships.length > 0) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (pendingInvitations.length > 0) {
+    return (
+      <MembershipNoticeState
+        variant="invited"
+        organizationNames={pendingInvitations
+          .map((m) => m.organization?.name)
+          .filter((n): n is string => Boolean(n))}
+        onRetry={() => void retryLoadContext()}
+        onSignOut={() => void signOut()}
+      />
+    );
+  }
+
+  if (disabledMemberships.length > 0) {
+    return (
+      <MembershipNoticeState
+        variant="disabled"
+        organizationNames={disabledMemberships
+          .map((m) => m.organization?.name)
+          .filter((n): n is string => Boolean(n))}
+        onRetry={() => void retryLoadContext()}
+        onSignOut={() => void signOut()}
+      />
+    );
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

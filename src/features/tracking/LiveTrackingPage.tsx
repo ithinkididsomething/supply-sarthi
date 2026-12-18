@@ -92,7 +92,7 @@ export function LiveTrackingPage() {
     enabled: Boolean(activeVehicleId),
   });
 
-  // Scoped Realtime subscription for vehicle_current_locations and shipments
+  // Targeted monotonic Realtime merge for vehicle_current_locations (shipments synced centrally in useOrgRealtimeSync)
   useEffect(() => {
     if (!orgId) {
       return;
@@ -122,18 +122,6 @@ export function LiveTrackingPage() {
               queryKey: trackingKeys.history(incoming.vehicle_id),
             });
           }
-        },
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'shipments',
-          filter: `organization_id=eq.${orgId}`,
-        },
-        () => {
-          void queryClient.invalidateQueries({ queryKey: shipmentKeys.all });
         },
       )
       .subscribe((status) => {

@@ -26,11 +26,16 @@ jobs:
 
       - name: Build web bundle & sync Capacitor Android
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://wrobyyqkpecwxfawdbvo.supabase.co' }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || 'sb_publishable_XrPdy72BQ_EysBCOHbhu0A_nReeVKD2' }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_MAP_TILE_URL: ${{ vars.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' }}
           VITE_MAP_ATTRIBUTION: ${{ vars.VITE_MAP_ATTRIBUTION || 'OpenStreetMap contributors' }}
-        run: npm run android:sync
+        run: |
+          if [[ -z "${VITE_SUPABASE_URL}" || -z "${VITE_SUPABASE_ANON_KEY}" ]]; then
+            echo "Missing required repository variables: VITE_SUPABASE_URL and/or VITE_SUPABASE_ANON_KEY" >&2
+            exit 1
+          fi
+          npm run android:sync
 
       - name: Build Debug APK
         run: |

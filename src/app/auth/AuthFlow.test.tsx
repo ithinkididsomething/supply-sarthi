@@ -36,11 +36,15 @@ let authState: AuthContextValue = {
   user: null,
   profile: null,
   memberships: [],
+  pendingInvitations: [],
+  disabledMemberships: [],
   activeOrg: null,
   activeRole: null,
-  isLoading: false,
+  contextStatus: 'ready',
+  contextError: null,
   setActiveOrgId: vi.fn(),
   refreshAuthContext: vi.fn().mockResolvedValue(undefined),
+  retryLoadContext: vi.fn().mockResolvedValue(undefined),
   signOut: vi.fn().mockResolvedValue(undefined),
 };
 

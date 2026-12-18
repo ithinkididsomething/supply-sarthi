@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/AuthProvider';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
@@ -36,6 +36,7 @@ export function StockMovementsPage() {
   const [page, setPage] = useState(1);
   const [movementType, setMovementType] = useState<MovementType | ''>('');
   const [reverseTarget, setReverseTarget] = useState<StockMovementPageRow | null>(null);
+  const reverseOpIdRef = useRef<string>('');
   const [errorKey, setErrorKey] = useState<string | null>(null);
 
   const query = useQuery({
@@ -51,13 +52,18 @@ export function StockMovementsPage() {
   });
 
   const reverseMutation = useMutation({
-    mutationFn: (row: StockMovementPageRow) =>
-      reverseMovement({
+    mutationFn: (row: StockMovementPageRow) => {
+      if (!reverseOpIdRef.current) {
+        reverseOpIdRef.current = generateOperationId();
+      }
+      return reverseMovement({
         movementId: row.id,
-        operationId: generateOperationId(),
+        operationId: reverseOpIdRef.current,
         reason: 'Reversed from movements log',
-      }),
+      });
+    },
     onSuccess: () => {
+      reverseOpIdRef.current = '';
       setReverseTarget(null);
       setErrorKey(null);
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
@@ -137,7 +143,10 @@ export function StockMovementsPage() {
                 row.movement_type !== 'correction' ? (
                   <button
                     type="button"
-                    onClick={() => setReverseTarget(row)}
+                    onClick={() => {
+                      reverseOpIdRef.current = generateOperationId();
+                      setReverseTarget(row);
+                    }}
                     className="rounded-md border border-[var(--color-border)] px-2.5 py-1 text-xs font-medium text-[var(--color-critical)]"
                   >
                     {t('inventory.reverse')}

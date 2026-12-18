@@ -33,6 +33,8 @@ import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { EntityDrawersHost } from '@/components/drawer/EntityDrawers';
 import { CommandPalette } from '@/components/navigation/CommandPalette';
 import { Dialog } from '@/components/ui/Dialog';
+import { IncomingHandoffHost } from '@/features/capture/handoff/IncomingHandoffPrompt';
+import { useOrgRealtimeSync } from '@/hooks/useOrgRealtimeSync';
 import { hasAnyPermission, type Permission } from '@/lib/permissions';
 import { cn } from '@/lib/utils/cn';
 
@@ -112,6 +114,8 @@ function AppLayoutShell() {
   const [isOffline, setIsOffline] = useState(() =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
   );
+  const realtimeState = useOrgRealtimeSync(activeOrg?.id ?? '');
+  const effectiveRealtimeState = isOffline ? 'offline' : realtimeState;
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(max-width: 1023px)').matches
@@ -318,6 +322,34 @@ function AppLayoutShell() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {activeOrg ? (
+              <span
+                role="status"
+                aria-label={t('realtime.statusLabel')}
+                className={cn(
+                  'hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium md:inline-flex',
+                  effectiveRealtimeState === 'live'
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    : effectiveRealtimeState === 'offline'
+                      ? 'border-[var(--color-critical-border)] bg-[var(--color-critical-bg)] text-[var(--color-critical)]'
+                      : 'border-[var(--color-warning-border)] bg-[var(--color-warning-bg)] text-[var(--color-warning)]',
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'h-1.5 w-1.5 rounded-full',
+                    effectiveRealtimeState === 'live'
+                      ? 'bg-emerald-500'
+                      : effectiveRealtimeState === 'offline'
+                        ? 'bg-[var(--color-critical)]'
+                        : 'bg-[var(--color-warning)]',
+                  )}
+                />
+                <span>{t(`realtime.${effectiveRealtimeState}`)}</span>
+              </span>
+            ) : null}
+
             {/* Global Warehouse Switcher */}
             <div className="relative hidden items-center sm:inline-flex">
               <Warehouse
@@ -554,6 +586,7 @@ function AppLayoutShell() {
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <EntityDrawersHost />
+      <IncomingHandoffHost />
 
       <Dialog
         open={shortcutsOpen}

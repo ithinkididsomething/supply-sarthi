@@ -11,30 +11,106 @@ import {
 } from 'react';
 import type { AppRole } from '@/lib/permissions';
 import { supabase } from '@/lib/supabase/client';
+import { type ProfileRow, signOut as authSignOut } from '@/services/auth.service';
 import {
-  fetchMyProfile,
-  type ProfileRow,
-  signOut as authSignOut,
-} from '@/services/auth.service';
-import {
-  fetchMyMemberships,
+  fetchMyContext,
   type OrganizationRow,
   type UserMembershipWithOrg,
 } from '@/services/organization.service';
+
+export type AuthContextStatus = 'loading' | 'ready' | 'error';
 
 export interface AuthContextValue {
   session: Session | null;
   user: User | null;
   profile: ProfileRow | null;
   memberships: readonly UserMembershipWithOrg[];
+  pendingInvitations: readonly UserMembershipWithOrg[];
+  disabledMemberships: readonly UserMembershipWithOrg[];
   activeOrg: OrganizationRow | null;
   activeRole: AppRole | null;
-  isLoading: boolean;
+  contextStatus: AuthContextStatus;
+  contextError: string | null;
   authCallbackErrorKey?: string | null;
   clearAuthCallbackError?: () => void;
   setActiveOrgId: (orgId: string) => void;
   refreshAuthContext: () => Promise<void>;
+  retryLoadContext: () => Promise<void>;
   signOut: () => Promise<void>;
+}
+
+interface CachedUserContext {
+  profile: ProfileRow | null;
+  memberships: UserMembershipWithOrg[];
+  pendingInvitations: UserMembershipWithOrg[];
+  disabledMemberships: UserMembershipWithOrg[];
+}
+
+interface LastGoodContext extends CachedUserContext {
+  userId: string;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+const ACTIVE_ORG_STORAGE_KEY = 'supply_sarthi_active_org_id';
+const AUTH_CONTEXT_CACHE_PREFIX = 'supply_sarthi_auth_context_v1:';
+const TRANSIENT_RETRY_DELAYS_MS = [250, 750] as const;
+const PROFILE_MISSING_RETRY_DELAYS_MS = [400, 800, 1200, 1500, 1500] as const;
+
+function getCacheKey(userId: string): string {
+  return `${AUTH_CONTEXT_CACHE_PREFIX}${userId}`;
+}
+
+function readCachedContext(userId: string): CachedUserContext | null {
+  try {
+    const raw = window.localStorage.getItem(getCacheKey(userId));
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw) as Partial<CachedUserContext>;
+    if (!Array.isArray(parsed.memberships)) {
+      return null;
+    }
+    return {
+      profile: parsed.profile ?? null,
+      memberships: parsed.memberships,
+      pendingInvitations: Array.isArray(parsed.pendingInvitations)
+        ? parsed.pendingInvitations
+        : [],
+      disabledMemberships: Array.isArray(parsed.disabledMemberships)
+        ? parsed.disabledMemberships
+        : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedContext(userId: string, ctx: CachedUserContext): void {
+  try {
+    window.localStorage.setItem(getCacheKey(userId), JSON.stringify(ctx));
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+function removeCachedContext(userId: string | null): void {
+  if (!userId) {
+    return;
+  }
+  try {
+    window.localStorage.removeItem(getCacheKey(userId));
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+function clearActiveOrgStorage(): void {
+  try {
+    window.localStorage.removeItem(ACTIVE_ORG_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures
+  }
 }
 
 function readAuthCallbackErrorKey(): string | null {
@@ -67,14 +143,76 @@ function readAuthCallbackErrorKey(): string | null {
   return 'errors.auth';
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+function shouldRetryTransientError(error: unknown): boolean {
+  const errObj = error as { status?: number; code?: string } | null;
+  if (errObj?.code === '42501') {
+    return false;
+  }
+  if (typeof errObj?.status === 'number' && errObj.status >= 400 && errObj.status < 500) {
+    return errObj.status === 408 || errObj.status === 429;
+  }
+  return true;
+}
 
-const ACTIVE_ORG_STORAGE_KEY = 'supply_sarthi_active_org_id';
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
+
+async function fetchContextWithRetry(isStale: () => boolean): Promise<CachedUserContext> {
+  let transientAttempts = 0;
+  let profileMissingAttempts = 0;
+
+  while (true) {
+    try {
+      const ctx = await fetchMyContext();
+      if (ctx.profile === null) {
+        const delay = PROFILE_MISSING_RETRY_DELAYS_MS[profileMissingAttempts];
+        if (delay !== undefined && !isStale()) {
+          profileMissingAttempts += 1;
+          await sleep(delay);
+          if (isStale()) {
+            throw new Error('Stale context request');
+          }
+          continue;
+        }
+        throw new Error('Profile not initialized yet');
+      }
+
+      return {
+        profile: ctx.profile,
+        memberships: ctx.memberships,
+        pendingInvitations: ctx.pending_invitations,
+        disabledMemberships: ctx.disabled_memberships,
+      };
+    } catch (error) {
+      if (isStale()) {
+        throw error;
+      }
+      const errMsg = error instanceof Error ? error.message : '';
+      if (errMsg === 'Profile not initialized yet' || !shouldRetryTransientError(error)) {
+        throw error;
+      }
+      const delay = TRANSIENT_RETRY_DELAYS_MS[transientAttempts];
+      if (delay === undefined) {
+        throw error;
+      }
+      transientAttempts += 1;
+      await sleep(delay);
+      if (isStale()) {
+        throw new Error('Stale context request');
+      }
+    }
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [memberships, setMemberships] = useState<UserMembershipWithOrg[]>([]);
+  const [pendingInvitations, setPendingInvitations] = useState<UserMembershipWithOrg[]>([]);
+  const [disabledMemberships, setDisabledMemberships] = useState<UserMembershipWithOrg[]>([]);
   const [selectedOrgId, setSelectedOrgId] = useState<string | null>(() => {
     try {
       return window.localStorage.getItem(ACTIVE_ORG_STORAGE_KEY);
@@ -82,75 +220,175 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
   });
-  const [isLoading, setIsLoading] = useState(true);
+  const [contextStatus, setContextStatus] = useState<AuthContextStatus>('loading');
+  const [contextError, setContextError] = useState<string | null>(null);
   const [authCallbackErrorKey, setAuthCallbackErrorKey] = useState<string | null>(() =>
     readAuthCallbackErrorKey(),
   );
+
   const requestSeqRef = useRef(0);
+  const currentUserIdRef = useRef<string | null>(null);
+  const lastGoodContextRef = useRef<LastGoodContext | null>(null);
+  const hasBootstrappedRef = useRef(false);
 
   const clearAuthCallbackError = useCallback(() => {
     setAuthCallbackErrorKey(null);
   }, []);
 
-  const loadUserContext = useCallback(async (nextSession: Session | null) => {
-    const seq = requestSeqRef.current + 1;
-    requestSeqRef.current = seq;
-    setSession(nextSession);
-    if (!nextSession?.user) {
-      setProfile(null);
-      setMemberships([]);
-      setIsLoading(false);
-      return;
-    }
+  const applyContext = useCallback((userId: string, ctx: CachedUserContext) => {
+    lastGoodContextRef.current = { userId, ...ctx };
+    setProfile(ctx.profile);
+    setMemberships(ctx.memberships);
+    setPendingInvitations(ctx.pendingInvitations);
+    setDisabledMemberships(ctx.disabledMemberships);
+    setContextError(null);
+    setContextStatus('ready');
+    writeCachedContext(userId, ctx);
+  }, []);
 
-    setIsLoading(true);
-    try {
-      const nextProfile = await fetchMyProfile(nextSession.user.id);
-      if (seq !== requestSeqRef.current) {
+  const clearUserState = useCallback(() => {
+    currentUserIdRef.current = null;
+    lastGoodContextRef.current = null;
+    setProfile(null);
+    setMemberships([]);
+    setPendingInvitations([]);
+    setDisabledMemberships([]);
+  }, []);
+
+  const loadUserContext = useCallback(
+    async (nextSession: Session | null, options?: { silent?: boolean }) => {
+      const seq = requestSeqRef.current + 1;
+      requestSeqRef.current = seq;
+      const isStale = () => seq !== requestSeqRef.current;
+
+      setSession(nextSession);
+      if (!nextSession?.user) {
+        clearUserState();
+        setContextError(null);
+        setContextStatus('ready');
         return;
       }
-      setProfile(nextProfile);
-      if (nextProfile) {
-        const nextMemberships = await fetchMyMemberships(nextProfile.id);
-        if (seq !== requestSeqRef.current) {
+
+      const nextUserId = nextSession.user.id;
+      const sameUser = currentUserIdRef.current === nextUserId;
+
+      if (!sameUser) {
+        currentUserIdRef.current = nextUserId;
+        const cached = readCachedContext(nextUserId);
+        if (cached) {
+          lastGoodContextRef.current = { userId: nextUserId, ...cached };
+          setProfile(cached.profile);
+          setMemberships(cached.memberships);
+          setPendingInvitations(cached.pendingInvitations);
+          setDisabledMemberships(cached.disabledMemberships);
+          setContextError(null);
+          setContextStatus('ready');
+        } else {
+          lastGoodContextRef.current = null;
+          setProfile(null);
+          setMemberships([]);
+          setPendingInvitations([]);
+          setDisabledMemberships([]);
+          setContextError(null);
+          setContextStatus('loading');
+        }
+      } else if (!options?.silent && lastGoodContextRef.current?.userId !== nextUserId) {
+        setContextError(null);
+        setContextStatus('loading');
+      }
+
+      try {
+        const nextContext = await fetchContextWithRetry(isStale);
+        if (isStale()) {
           return;
         }
-        setMemberships(nextMemberships);
-      } else {
-        setMemberships([]);
+        applyContext(nextUserId, nextContext);
+      } catch (error) {
+        if (isStale()) {
+          return;
+        }
+        const message = error instanceof Error ? error.message : 'Failed to load auth context';
+        console.error('Failed to load auth context:', error);
+        if (lastGoodContextRef.current?.userId === nextUserId) {
+          // Keep the last known good context on transient/background errors so existing users are never sent to onboarding.
+          setContextError(message);
+          setContextStatus('ready');
+        } else {
+          setProfile(null);
+          setMemberships([]);
+          setPendingInvitations([]);
+          setDisabledMemberships([]);
+          setContextError(message);
+          setContextStatus('error');
+        }
       }
-    } catch (error) {
-      if (seq !== requestSeqRef.current) {
-        return;
-      }
-      console.error('Failed to load auth context:', error);
-      setMemberships([]);
-    } finally {
-      if (seq === requestSeqRef.current) {
-        setIsLoading(false);
-      }
-    }
-  }, []);
+    },
+    [applyContext, clearUserState],
+  );
 
   useEffect(() => {
     let mounted = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (mounted) {
-        void loadUserContext(data.session);
-      }
-    });
+    hasBootstrappedRef.current = true;
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (mounted) {
-        void loadUserContext(nextSession);
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (mounted) {
+          void loadUserContext(data.session);
+        }
+      })
+      .catch((error: unknown) => {
+        if (mounted) {
+          console.error('Failed to get auth session:', error);
+          const message = error instanceof Error ? error.message : 'Failed to get auth session';
+          setSession(null);
+          clearUserState();
+          setContextError(message);
+          setContextStatus('error');
+        }
+      });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!mounted) {
+        return;
       }
+      const nextUserId = nextSession?.user?.id ?? null;
+      const sameUser = nextUserId !== null && nextUserId === currentUserIdRef.current;
+
+      if (event === 'INITIAL_SESSION' && hasBootstrappedRef.current && sameUser) {
+        setSession(nextSession);
+        return;
+      }
+
+      if ((event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && sameUser) {
+        setSession(nextSession);
+        void loadUserContext(nextSession, { silent: true });
+        return;
+      }
+
+      if (event === 'SIGNED_OUT') {
+        const prevUserId = currentUserIdRef.current;
+        removeCachedContext(prevUserId);
+        clearActiveOrgStorage();
+        setSelectedOrgId(null);
+        void loadUserContext(null);
+        return;
+      }
+
+      if (event === 'SIGNED_IN' && sameUser && lastGoodContextRef.current?.userId === nextUserId) {
+        setSession(nextSession);
+        void loadUserContext(nextSession, { silent: true });
+        return;
+      }
+
+      void loadUserContext(nextSession);
     });
 
     return () => {
       mounted = false;
       listener.subscription.unsubscribe();
     };
-  }, [loadUserContext]);
+  }, [clearUserState, loadUserContext]);
 
   const setActiveOrgId = useCallback((orgId: string) => {
     setSelectedOrgId(orgId);
@@ -162,16 +400,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshAuthContext = useCallback(async () => {
-    const { data } = await supabase.auth.getSession();
-    await loadUserContext(data.session);
+    try {
+      const { data } = await supabase.auth.getSession();
+      await loadUserContext(data.session, { silent: true });
+    } catch (error) {
+      console.error('Failed to refresh auth context:', error);
+      const message = error instanceof Error ? error.message : 'Failed to refresh auth context';
+      if (!lastGoodContextRef.current) {
+        setContextError(message);
+        setContextStatus('error');
+      }
+    }
   }, [loadUserContext]);
 
+  const retryLoadContext = useCallback(async () => {
+    setContextError(null);
+    if (!lastGoodContextRef.current) {
+      setContextStatus('loading');
+    }
+    try {
+      const { data } = await supabase.auth.getSession();
+      await loadUserContext(data.session);
+    } catch (error) {
+      console.error('Failed to retry auth session:', error);
+      const message = error instanceof Error ? error.message : 'Failed to get auth session';
+      setSession(null);
+      clearUserState();
+      setContextError(message);
+      setContextStatus('error');
+    }
+  }, [clearUserState, loadUserContext]);
+
   const signOut = useCallback(async () => {
-    await authSignOut();
-    setSession(null);
-    setProfile(null);
-    setMemberships([]);
-  }, []);
+    const prevUserId = currentUserIdRef.current;
+    try {
+      await authSignOut();
+    } finally {
+      requestSeqRef.current += 1;
+      setSession(null);
+      clearUserState();
+      setSelectedOrgId(null);
+      setContextError(null);
+      setContextStatus('ready');
+      removeCachedContext(prevUserId);
+      clearActiveOrgStorage();
+    }
+  }, [clearUserState]);
 
   const activeMembership = useMemo(() => {
     if (memberships.length === 0) {
@@ -192,25 +466,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       profile,
       memberships,
+      pendingInvitations,
+      disabledMemberships,
       activeOrg: activeMembership?.organization ?? null,
       activeRole: activeMembership?.role ?? null,
-      isLoading,
+      contextStatus,
+      contextError,
       authCallbackErrorKey,
       clearAuthCallbackError,
       setActiveOrgId,
       refreshAuthContext,
+      retryLoadContext,
       signOut,
     }),
     [
       session,
       profile,
       memberships,
+      pendingInvitations,
+      disabledMemberships,
       activeMembership,
-      isLoading,
+      contextStatus,
+      contextError,
       authCallbackErrorKey,
       clearAuthCallbackError,
       setActiveOrgId,
       refreshAuthContext,
+      retryLoadContext,
       signOut,
     ],
   );

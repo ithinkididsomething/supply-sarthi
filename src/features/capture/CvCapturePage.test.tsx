@@ -11,6 +11,8 @@ const authMock: AuthContextValue = {
   user: { id: 'u-1' } as AuthContextValue['user'],
   profile: { id: 'prof-1' } as AuthContextValue['profile'],
   memberships: [],
+  pendingInvitations: [],
+  disabledMemberships: [],
   activeOrg: {
     id: 'org-1',
     name: 'Alpha Warehouse',
@@ -19,9 +21,11 @@ const authMock: AuthContextValue = {
     updated_at: '',
   },
   activeRole: 'inventory_staff',
-  isLoading: false,
+  contextStatus: 'ready',
+  contextError: null,
   setActiveOrgId: vi.fn(),
   refreshAuthContext: vi.fn().mockResolvedValue(undefined),
+  retryLoadContext: vi.fn().mockResolvedValue(undefined),
   signOut: vi.fn().mockResolvedValue(undefined),
 };
 
@@ -38,6 +42,10 @@ vi.mock('@/features/capture/scanner/supabaseCapture', () => ({
   lookupProductsByBarcodeVariants: (...args: unknown[]) => lookupProductsMock(...args),
   submitOnDeviceScanEvent: (...args: unknown[]) => submitScanMock(...args),
   fetchRecentCvScans: (...args: unknown[]) => fetchRecentScansMock(...args),
+}));
+
+vi.mock('@/features/capture/handoff/useDevicePresence', () => ({
+  useDevicePresence: () => [],
 }));
 
 const createProductMock = vi.fn();

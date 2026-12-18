@@ -21,6 +21,10 @@
 - **Localization & Enterprise UI**
   - English (`en`) and Hindi (`hi`) interface support via `i18next` with zero hardcoded UI strings.
   - Reusable server-paginated `DataTable`, semantic status badges, and scoped error handling.
+- **Reliable Auth Context, Realtime Sync & Cross-Device Scan Handoff**
+  - Single-round-trip `get_my_context()` auth hydration with explicit `loading | ready | error` status, per-user SWR cache, retry/backoff, and pending/suspended membership notices (prevents spurious `/onboarding` redirects).
+  - Centralized `useOrgRealtimeSync(orgId)` across 11 operational tables with 300 ms debouncing, reconnect recovery, and a live header status indicator (`Live` / `Reconnecting` / `Offline`).
+  - On-device barcode scan handoff (`This phone` | `<Desktop>` | `Both`) powered by Supabase Realtime Presence (metadata only) and durable `scan_handoffs` with live draft mirroring, 10-minute expiry, and first-writer-wins submission (zero images stored, CV-D33).
 
 ---
 
@@ -36,7 +40,7 @@
 
 ### Prerequisites
 
-- **Node.js** 20+
+- **Node.js** 24+
 - **Docker Desktop** (running)
 - **Supabase CLI**
 

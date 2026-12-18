@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, MapPin, Package, Printer, Truck } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
@@ -296,6 +296,7 @@ function ShipmentEntityDrawer({
   const { openDrawer } = useEntityDrawer();
   const [searchParams, setSearchParams] = useSearchParams();
   const [dispatchConfirmOpen, setDispatchConfirmOpen] = useState(false);
+  const dispatchOpIdRef = useRef<string>('');
   const dtab = searchParams.get('dtab') ?? 'overview';
 
   const setDtab = (tab: string) => {
@@ -327,8 +328,14 @@ function ShipmentEntityDrawer({
     onSuccess: invalidate,
   });
   const dispatchMut = useMutation({
-    mutationFn: () => dispatchShipment(shipmentId, crypto.randomUUID()),
+    mutationFn: () => {
+      if (!dispatchOpIdRef.current) {
+        dispatchOpIdRef.current = crypto.randomUUID();
+      }
+      return dispatchShipment(shipmentId, dispatchOpIdRef.current);
+    },
     onSuccess: async () => {
+      dispatchOpIdRef.current = '';
       setDispatchConfirmOpen(false);
       await invalidate();
     },
@@ -386,7 +393,13 @@ function ShipmentEntityDrawer({
               ) : null}
               {canWrite &&
               (shipment.shipment_status === 'ready' || shipment.shipment_status === 'assigned') ? (
-                <Button size="sm" onClick={() => setDispatchConfirmOpen(true)}>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    dispatchOpIdRef.current = crypto.randomUUID();
+                    setDispatchConfirmOpen(true);
+                  }}
+                >
                   {t('shipments.dispatch')}
                 </Button>
               ) : null}

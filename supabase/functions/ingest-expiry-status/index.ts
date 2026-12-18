@@ -1,7 +1,25 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.1';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const VALID_STATUS = new Set(['ok', 'expiring_soon', 'expired']);
+const MIN_DAYS_REMAINING = -36500;
+const MAX_DAYS_REMAINING = 36500;
+
+export function isValidIsoDate(value: string): boolean {
+  const match = ISO_DATE_RE.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
 
 export async function handleExpiryRequest(req: Request): Promise<Response> {
   if (req.method !== 'POST') {
@@ -19,6 +37,11 @@ export async function handleExpiryRequest(req: Request): Promise<Response> {
     return Response.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
+  const hasValidExpiryDate =
+    body.expiry_date === undefined ||
+    body.expiry_date === null ||
+    (typeof body.expiry_date === 'string' && isValidIsoDate(body.expiry_date));
+
   if (
     typeof body.batch_id !== 'string' ||
     !UUID_RE.test(body.batch_id) ||
@@ -26,6 +49,9 @@ export async function handleExpiryRequest(req: Request): Promise<Response> {
     !VALID_STATUS.has(body.status) ||
     typeof body.days_remaining !== 'number' ||
     !Number.isInteger(body.days_remaining) ||
+    body.days_remaining < MIN_DAYS_REMAINING ||
+    body.days_remaining > MAX_DAYS_REMAINING ||
+    !hasValidExpiryDate ||
     typeof body.computed_at !== 'string' ||
     Number.isNaN(Date.parse(body.computed_at))
   ) {

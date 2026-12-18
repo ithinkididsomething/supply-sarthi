@@ -15,6 +15,8 @@ export interface CvScanMetadataRow {
 }
 
 export interface SubmitScanEventInput {
+  scanId?: string;
+  eventId?: string;
   organizationId: string;
   profileId: string | null;
   productId: string;
@@ -82,8 +84,8 @@ export async function submitOnDeviceScanEvent(
 
   const confidence = input.engine === 'manual' ? 1.0 : input.checkDigitValid === false ? 0.6 : 0.92;
   const lowConfidence = input.checkDigitValid === false || Boolean(corrections.barcode);
-  const scanId = crypto.randomUUID();
-  const eventId = crypto.randomUUID();
+  const scanId = input.scanId ?? crypto.randomUUID();
+  const eventId = input.eventId ?? crypto.randomUUID();
 
   const rawFields: Record<string, unknown> = {
     decoded_text: cleanSuggested,
@@ -98,6 +100,7 @@ export async function submitOnDeviceScanEvent(
   };
 
   // Decision CV-D33: images are NEVER uploaded or stored by default (`storage_path: null`).
+  // When using a deterministic handoff scanId, ignore duplicate primary key (23505) on retries.
   const { error: insertErr } = await supabase.from('cv_scans' as never).insert({
     id: scanId,
     organization_id: input.organizationId,
@@ -109,7 +112,7 @@ export async function submitOnDeviceScanEvent(
     user_corrections: corrections,
     low_confidence_flag: lowConfidence,
   } as never);
-  if (insertErr) {
+  if (insertErr && (insertErr as { code?: string }).code !== '23505') {
     throw insertErr;
   }
 

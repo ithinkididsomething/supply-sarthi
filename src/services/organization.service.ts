@@ -13,6 +13,13 @@ export interface UserMembershipWithOrg {
   organization: OrganizationRow | null;
 }
 
+export interface MyContextResponse {
+  profile: Database['public']['Tables']['profiles']['Row'] | null;
+  memberships: UserMembershipWithOrg[];
+  pending_invitations: UserMembershipWithOrg[];
+  disabled_memberships: UserMembershipWithOrg[];
+}
+
 export interface OrganizationMemberDetail {
   id: string;
   organization_id: string;
@@ -25,6 +32,21 @@ export interface OrganizationMemberDetail {
     full_name: string;
     email: string;
   } | null;
+}
+
+export async function fetchMyContext(): Promise<MyContextResponse> {
+  const { data, error } = await supabase.rpc('get_my_context');
+  if (error) {
+    throw error;
+  }
+
+  const raw = (data ?? {}) as Partial<MyContextResponse>;
+  return {
+    profile: raw.profile ?? null,
+    memberships: Array.isArray(raw.memberships) ? raw.memberships : [],
+    pending_invitations: Array.isArray(raw.pending_invitations) ? raw.pending_invitations : [],
+    disabled_memberships: Array.isArray(raw.disabled_memberships) ? raw.disabled_memberships : [],
+  };
 }
 
 export async function fetchMyMemberships(profileId: string): Promise<UserMembershipWithOrg[]> {

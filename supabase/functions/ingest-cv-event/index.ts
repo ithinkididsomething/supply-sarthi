@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.1';
 
 export const CV_AUTO_APPROVE = false;
 export const CV_CONFIDENCE_THRESHOLD = 0.85;

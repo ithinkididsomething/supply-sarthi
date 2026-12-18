@@ -386,6 +386,10 @@ export interface Database {
       };
     };
     Functions: {
+      get_my_context: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
       create_organization: {
         Args: { p_name: string; p_code?: string | null };
         Returns: Database['public']['Tables']['organizations']['Row'];

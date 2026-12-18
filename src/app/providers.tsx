@@ -12,7 +12,7 @@ interface HttpLikeError {
 }
 
 function shouldRetryRequest(failureCount: number, error: unknown): boolean {
-  if (failureCount >= 2) {
+  if (failureCount >= 3) {
     return false;
   }
   const status = (error as HttpLikeError | null)?.status;
@@ -26,9 +26,11 @@ export function createAppQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 30_000,
+        staleTime: 15_000,
         retry: shouldRetryRequest,
-        refetchOnWindowFocus: false,
+        retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8_000),
+        refetchOnWindowFocus: true,
+        refetchOnReconnect: true,
       },
       mutations: {
         retry: false,

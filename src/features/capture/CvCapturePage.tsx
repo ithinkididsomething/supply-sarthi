@@ -12,12 +12,13 @@ import {
   Video,
   VideoOff,
 } from 'lucide-react';
-import { type ChangeEvent, useCallback, useRef, useState } from 'react';
+import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { PageHeader } from '@/components/navigation/PageHeader';
+import { supabase } from '@/lib/supabase/client';
 import { formatDateTime } from '@/lib/utils/formatters';
 import { integrationKeys } from '@/services/integrations.service';
 import {
@@ -29,6 +30,24 @@ import {
   type ProductRow,
 } from '@/services/inventory.service';
 import { fetchLocations, fetchWarehouses, warehouseKeys } from '@/services/warehouse.service';
+import { HandoffChooserSheet, type HandoffChoice } from './handoff/HandoffChooserSheet';
+import {
+  cancelScanHandoff,
+  claimScanHandoff,
+  completeScanHandoff,
+  createScanHandoff,
+  fetchScanHandoff,
+  formatDeviceLabelFromRow,
+  isAlreadyCompletedError,
+  isHandoffExpired,
+  isVersionConflictError,
+  type DeviceInfo,
+  type ScanHandoffDraft,
+  type ScanHandoffRow,
+  updateScanHandoffDraft,
+} from './handoff/handoff.service';
+import { useDeviceIdentity } from './handoff/useDeviceIdentity';
+import { useDevicePresence } from './handoff/useDevicePresence';
 import { ScanOverlay } from './ScanOverlay';
 import { ScannerDebugPanel } from './ScannerDebugPanel';
 import { parseGs1 } from './scanner/gs1';
@@ -72,17 +91,32 @@ function errorMessageFromUnknown(err: unknown, fallback: string): string {
 }
 
 const SCAN_QUERY_KEY = (orgId: string) => ['cv', 'on-device-scans', orgId] as const;
+const BARCODE_DEDUPE_MS = 3_000;
+const REMOTE_FALLBACK_MS = 15_000;
+const DRAFT_MIRROR_DEBOUNCE_MS = 300;
 
 export function CvCapturePage() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const { activeOrg, profile } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const handoffParamId = searchParams.get('handoff');
+  const { activeOrg, activeRole, profile } = useAuth();
   const orgId = activeOrg?.id ?? '';
   const profileId = profile?.id ?? null;
+  const canCreateHandoff =
+    activeRole === 'admin' ||
+    activeRole === 'warehouse_manager' ||
+    activeRole === 'inventory_staff';
+  const selfDevice = useDeviceIdentity();
+  const otherDevices = useDevicePresence(orgId, profileId, selfDevice);
   const showDebug = isDebugFlagEnabled();
 
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const lastAcceptedScanRef = useRef<{ barcode: string; atMs: number } | null>(null);
+  const applyingRemoteDraftRef = useRef(false);
+  const draftTimerRef = useRef<number | null>(null);
+  const fallbackTimerRef = useRef<number | null>(null);
 
   const [symbols, setSymbols] = useState<ScanSymbol[]>([]);
   const [selectedSymbolKey, setSelectedSymbolKey] = useState('');
@@ -118,6 +152,14 @@ export function CvCapturePage() {
   const [batchCreatedMsg, setBatchCreatedMsg] = useState<string | null>(null);
   const [productCreatedMsg, setProductCreatedMsg] = useState<string | null>(null);
   const [submitResult, setSubmitResult] = useState<SubmitScanEventResult | null>(null);
+
+  // Cross-device handoff state
+  const [chooserSymbol, setChooserSymbol] = useState<ScanSymbol | null>(null);
+  const [activeHandoff, setActiveHandoff] = useState<ScanHandoffRow | null>(null);
+  const [handoffMode, setHandoffMode] = useState<'none' | 'waiting_remote' | 'mirror'>('none');
+  const [handoffTargetDevice, setHandoffTargetDevice] = useState<DeviceInfo | null>(null);
+  const [handoffNotice, setHandoffNotice] = useState<string | null>(null);
+  const [handoffFallbackReady, setHandoffFallbackReady] = useState(false);
 
   const productsQuery = useQuery({
     queryKey: inventoryKeys.products(orgId, 1, ''),
@@ -218,19 +260,363 @@ export function CvCapturePage() {
     [runProductLookup],
   );
 
+  const applyRemoteDraftToForm = useCallback((draft: ScanHandoffDraft | null | undefined) => {
+    if (!draft) {
+      return;
+    }
+    applyingRemoteDraftRef.current = true;
+    if (typeof draft.productId === 'string') setProductId(draft.productId);
+    if (typeof draft.warehouseId === 'string') setWarehouseId(draft.warehouseId);
+    if (typeof draft.batchId === 'string') setBatchId(draft.batchId);
+    if (typeof draft.locationId === 'string') setLocationId(draft.locationId);
+    if (typeof draft.quantity === 'string') setQuantity(draft.quantity);
+    if (draft.direction === 'inbound' || draft.direction === 'outbound') {
+      setDirection(draft.direction);
+    }
+    if (typeof draft.confirmedBatch === 'string') setConfirmedBatch(draft.confirmedBatch);
+    if (typeof draft.notes === 'string') setNotes(draft.notes);
+    if (typeof draft.newSku === 'string') setNewSku(draft.newSku);
+    if (typeof draft.newName === 'string') setNewName(draft.newName);
+    if (typeof draft.newUnit === 'string') setNewUnit(draft.newUnit);
+    window.setTimeout(() => {
+      applyingRemoteDraftRef.current = false;
+    }, 0);
+  }, []);
+
+  const clearHandoffState = useCallback(() => {
+    if (fallbackTimerRef.current !== null) {
+      window.clearTimeout(fallbackTimerRef.current);
+      fallbackTimerRef.current = null;
+    }
+    setActiveHandoff(null);
+    setHandoffMode('none');
+    setHandoffTargetDevice(null);
+    setHandoffFallbackReady(false);
+    if (searchParams.has('handoff')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('handoff');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  // Clear handoff state if user logs out or switches org
+  useEffect(() => {
+    if (!activeHandoff) {
+      return;
+    }
+    if (!orgId || !profileId || activeHandoff.organization_id !== orgId) {
+      const timer = window.setTimeout(() => {
+        clearHandoffState();
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [activeHandoff, orgId, profileId, clearHandoffState]);
+
+  // Hydrate form when opened from an incoming desktop handoff (?handoff=<id>)
+  useEffect(() => {
+    if (!handoffParamId || !orgId || !profileId) {
+      return;
+    }
+    let cancelled = false;
+    void fetchScanHandoff(handoffParamId)
+      .then(async (row) => {
+        if (cancelled) return;
+        if (!row || row.organization_id !== orgId) {
+          return;
+        }
+        if (row.status === 'completed') {
+          const saver = formatDeviceLabelFromRow(
+            row.completed_by_device,
+            otherDevices,
+            t('handoff.otherDeviceFallback'),
+          );
+          setHandoffNotice(t('handoff.savedFromOther', { device: saver }));
+          clearHandoffState();
+          return;
+        }
+        if (row.status === 'cancelled') {
+          setHandoffNotice(t('handoff.cancelledNotice'));
+          clearHandoffState();
+          return;
+        }
+        if (isHandoffExpired(row)) {
+          setHandoffNotice(t('handoff.expiredNotice'));
+          clearHandoffState();
+          return;
+        }
+
+        setActiveHandoff(row);
+        setHandoffMode('mirror');
+        setHandoffNotice(null);
+        setSuggestedBarcode(row.barcode);
+        setConfirmedBarcode(row.barcode);
+        setLastDecodeMeta({
+          engine: 'manual',
+          ms: 0,
+          stage: 'handoff',
+          format: row.format,
+          checkDigitValid: null,
+        });
+        if (row.gs1?.batchNumber) {
+          setConfirmedBatch(row.gs1.batchNumber);
+        }
+        applyRemoteDraftToForm(row.draft);
+        void runProductLookup(row.barcode, row.format, row.gs1?.gtin);
+      })
+      .catch(() => {
+        // Keep page usable if handoff fetch fails transiently
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    handoffParamId,
+    orgId,
+    profileId,
+    applyRemoteDraftToForm,
+    clearHandoffState,
+    otherDevices,
+    runProductLookup,
+    t,
+  ]);
+
+  // Realtime sync for active handoff (draft mirroring, cancellation, expiry, first-writer-wins completion)
+  useEffect(() => {
+    if (!activeHandoff?.id) {
+      return;
+    }
+    const handoffId = activeHandoff.id;
+    const channel = supabase
+      .channel(`handoff-detail:${handoffId}:${selfDevice.device_id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'scan_handoffs',
+          filter: `id=eq.${handoffId}`,
+        },
+        (payload) => {
+          const row = payload.new as ScanHandoffRow | undefined;
+          if (!row?.id) {
+            return;
+          }
+          if (row.status === 'completed') {
+            if (row.completed_by_device !== selfDevice.device_id) {
+              const saver = formatDeviceLabelFromRow(
+                row.completed_by_device,
+                otherDevices,
+                t('handoff.otherDeviceFallback'),
+              );
+              setHandoffNotice(t('handoff.savedFromOther', { device: saver }));
+            }
+            clearHandoffState();
+            return;
+          }
+          if (row.status === 'cancelled') {
+            setHandoffNotice(t('handoff.cancelledNotice'));
+            clearHandoffState();
+            return;
+          }
+          if (isHandoffExpired(row)) {
+            setHandoffNotice(t('handoff.expiredNotice'));
+            clearHandoffState();
+            return;
+          }
+          if (row.status === 'claimed' && fallbackTimerRef.current !== null) {
+            window.clearTimeout(fallbackTimerRef.current);
+            fallbackTimerRef.current = null;
+            setHandoffFallbackReady(false);
+          }
+          setActiveHandoff((prev) => {
+            if (!prev || row.draft_version > prev.draft_version) {
+              applyRemoteDraftToForm(row.draft);
+            }
+            return row;
+          });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [activeHandoff?.id, applyRemoteDraftToForm, clearHandoffState, otherDevices, selfDevice.device_id, t]);
+
+  // Debounced live draft mirroring in "Both" mode
+  useEffect(() => {
+    if (handoffMode !== 'mirror' || !activeHandoff || applyingRemoteDraftRef.current) {
+      return;
+    }
+    if (isHandoffExpired(activeHandoff)) {
+      return;
+    }
+    const draftSnapshot: ScanHandoffDraft = {
+      productId,
+      warehouseId: effectiveWarehouseId,
+      batchId,
+      locationId,
+      quantity,
+      direction,
+      confirmedBatch,
+      notes,
+      newSku,
+      newName,
+      newUnit,
+    };
+
+    if (draftTimerRef.current !== null) {
+      window.clearTimeout(draftTimerRef.current);
+    }
+    draftTimerRef.current = window.setTimeout(() => {
+      draftTimerRef.current = null;
+      void updateScanHandoffDraft({
+        handoffId: activeHandoff.id,
+        draft: draftSnapshot,
+        expectedVersion: activeHandoff.draft_version,
+      })
+        .then((updated) => {
+          setActiveHandoff(updated);
+        })
+        .catch(async (err) => {
+          if (isVersionConflictError(err)) {
+            const latest = await fetchScanHandoff(activeHandoff.id);
+            if (latest) {
+              setActiveHandoff(latest);
+              applyRemoteDraftToForm(latest.draft);
+              setHandoffNotice(t('handoff.conflictNotice'));
+            }
+          } else if (isAlreadyCompletedError(err)) {
+            const latest = await fetchScanHandoff(activeHandoff.id);
+            const saver = formatDeviceLabelFromRow(
+              latest?.completed_by_device ?? null,
+              otherDevices,
+              t('handoff.otherDeviceFallback'),
+            );
+            setHandoffNotice(t('handoff.savedFromOther', { device: saver }));
+            clearHandoffState();
+          }
+        });
+    }, DRAFT_MIRROR_DEBOUNCE_MS);
+
+    return () => {
+      if (draftTimerRef.current !== null) {
+        window.clearTimeout(draftTimerRef.current);
+        draftTimerRef.current = null;
+      }
+    };
+  }, [
+    handoffMode,
+    activeHandoff,
+    productId,
+    effectiveWarehouseId,
+    batchId,
+    locationId,
+    quantity,
+    direction,
+    confirmedBatch,
+    notes,
+    newSku,
+    newName,
+    newUnit,
+    applyRemoteDraftToForm,
+    clearHandoffState,
+    otherDevices,
+    t,
+  ]);
+
+  const handleHandoffChoice = useCallback(
+    async (choice: HandoffChoice) => {
+      const sym = chooserSymbol;
+      setChooserSymbol(null);
+      if (!sym) {
+        return;
+      }
+      if (choice.mode === 'local') {
+        setHandoffMode('none');
+        return;
+      }
+      try {
+        const created = await createScanHandoff({
+          orgId,
+          barcode: sym.text,
+          format: sym.format,
+          gs1: sym.gs1 ?? null,
+          sourceDeviceId: selfDevice.device_id,
+          targetDeviceIds: [choice.targetDevice.device_id],
+          matchedProductIds: (productMatches ?? []).map((p) => p.id),
+        });
+        setActiveHandoff(created);
+        setHandoffTargetDevice(choice.targetDevice);
+        setHandoffNotice(null);
+        setHandoffFallbackReady(false);
+
+        if (choice.mode === 'remote') {
+          setHandoffMode('waiting_remote');
+          if (fallbackTimerRef.current !== null) {
+            window.clearTimeout(fallbackTimerRef.current);
+          }
+          fallbackTimerRef.current = window.setTimeout(() => {
+            fallbackTimerRef.current = null;
+            setHandoffFallbackReady(true);
+            setHandoffMode('none');
+            setHandoffNotice(t('handoff.fallbackNotice'));
+          }, REMOTE_FALLBACK_MS);
+        } else {
+          setHandoffMode('mirror');
+        }
+      } catch (err) {
+        setUiError(errorMessageFromUnknown(err, t('errors.database')));
+        setHandoffMode('none');
+      }
+    },
+    [chooserSymbol, orgId, selfDevice.device_id, productMatches, t],
+  );
+
+  const handleCancelActiveHandoff = useCallback(async () => {
+    if (!activeHandoff) {
+      return;
+    }
+    try {
+      await cancelScanHandoff(activeHandoff.id);
+    } catch {
+      // Ignore if already completed/expired
+    } finally {
+      setHandoffNotice(t('handoff.cancelledNotice'));
+      clearHandoffState();
+    }
+  }, [activeHandoff, clearHandoffState, t]);
+
   const handleSymbolsAccepted = useCallback(
     (detected: ScanSymbol[]) => {
       if (detected.length === 0) {
         return;
       }
-      setUiError(null);
-      setSymbols(detected);
       const first = detected[0];
-      if (first) {
-        applySymbol(first);
+      if (!first) {
+        return;
+      }
+      // Dedupe identical barcode rescans within 3 seconds
+      const nowMs = Date.now();
+      if (
+        lastAcceptedScanRef.current &&
+        lastAcceptedScanRef.current.barcode === first.text &&
+        nowMs - lastAcceptedScanRef.current.atMs < BARCODE_DEDUPE_MS
+      ) {
+        return;
+      }
+      lastAcceptedScanRef.current = { barcode: first.text, atMs: nowMs };
+      setUiError(null);
+      setHandoffNotice(null);
+      setSymbols(detected);
+      applySymbol(first);
+      if (canCreateHandoff && otherDevices.length > 0 && !handoffParamId) {
+        setChooserSymbol(first);
       }
     },
-    [applySymbol],
+    [applySymbol, canCreateHandoff, otherDevices.length, handoffParamId],
   );
 
   const {
@@ -284,6 +670,9 @@ export function CvCapturePage() {
       const first = res.symbols[0];
       if (first) {
         applySymbol(first);
+        if (canCreateHandoff && otherDevices.length > 0 && !handoffParamId) {
+          setChooserSymbol(first);
+        }
       }
     } catch (err) {
       setUiError(errorMessageFromUnknown(err, t('cvCapture.workerError')));
@@ -365,7 +754,7 @@ export function CvCapturePage() {
   });
 
   const submitMutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const qty = Number(quantity);
       if (
         !orgId ||
@@ -377,7 +766,36 @@ export function CvCapturePage() {
       ) {
         throw new Error(t('cvCapture.selectRequiredFields'));
       }
-      return submitOnDeviceScanEvent({
+
+      const handoff = activeHandoff;
+      if (handoff) {
+        if (isHandoffExpired(handoff)) {
+          setHandoffNotice(t('handoff.expiredNotice'));
+          clearHandoffState();
+          return null;
+        }
+        // Order: claim (decide winner FIRST) -> idempotent write -> complete
+        try {
+          await claimScanHandoff(handoff.id, selfDevice.device_id);
+        } catch (err) {
+          if (isAlreadyCompletedError(err)) {
+            const latest = await fetchScanHandoff(handoff.id);
+            const saver = formatDeviceLabelFromRow(
+              latest?.completed_by_device ?? latest?.claimed_by_device ?? null,
+              otherDevices,
+              t('handoff.otherDeviceFallback'),
+            );
+            setHandoffNotice(t('handoff.alreadyCompletedNotice', { device: saver }));
+            clearHandoffState();
+            return null;
+          }
+          throw err;
+        }
+      }
+
+      const res = await submitOnDeviceScanEvent({
+        scanId: handoff?.id,
+        eventId: handoff?.id,
         organizationId: orgId,
         profileId,
         productId,
@@ -396,8 +814,33 @@ export function CvCapturePage() {
         gs1: activeGs1,
         notes,
       });
+
+      if (handoff) {
+        try {
+          await completeScanHandoff(handoff.id, selfDevice.device_id, res.scanId);
+        } catch (err) {
+          if (isAlreadyCompletedError(err)) {
+            const latest = await fetchScanHandoff(handoff.id);
+            const saver = formatDeviceLabelFromRow(
+              latest?.completed_by_device ?? null,
+              otherDevices,
+              t('handoff.otherDeviceFallback'),
+            );
+            setHandoffNotice(t('handoff.alreadyCompletedNotice', { device: saver }));
+          } else {
+            throw err;
+          }
+        } finally {
+          clearHandoffState();
+        }
+      }
+
+      return res;
     },
     onSuccess: (res) => {
+      if (!res) {
+        return;
+      }
       setUiError(null);
       setSubmitResult(res);
       void queryClient.invalidateQueries({ queryKey: integrationKeys.all });
@@ -441,6 +884,66 @@ export function CvCapturePage() {
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{uiError}</span>
+        </div>
+      ) : null}
+
+      {handoffNotice ? (
+        <div
+          role="status"
+          className="rounded-md border border-[var(--color-warning-border)] bg-[var(--color-warning-bg)] px-3.5 py-2.5 text-sm text-[var(--color-warning)]"
+        >
+          {handoffNotice}
+        </div>
+      ) : null}
+
+      {handoffMode === 'waiting_remote' && activeHandoff ? (
+        <div
+          role="status"
+          className="space-y-2 rounded-lg border border-[var(--color-primary)] bg-[var(--color-surface)] p-4 shadow-sm"
+        >
+          <p className="text-sm font-semibold text-[var(--color-text)]">
+            {t('handoff.sentTo', {
+              device: handoffTargetDevice?.label ?? t('handoff.otherDeviceFallback'),
+            })}
+          </p>
+          <p className="text-xs text-[var(--color-text-muted)]">
+            {handoffFallbackReady ? t('handoff.fallbackNotice') : t('handoff.sentHint')}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (fallbackTimerRef.current !== null) {
+                  window.clearTimeout(fallbackTimerRef.current);
+                  fallbackTimerRef.current = null;
+                }
+                setHandoffMode('mirror');
+              }}
+              className="rounded-md bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-white"
+            >
+              {t('handoff.openHere')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCancelActiveHandoff()}
+              className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text)]"
+            >
+              {t('handoff.cancel')}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {handoffMode === 'mirror' && activeHandoff ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          <span>{t('handoff.liveMirrorBadge')}</span>
+          <button
+            type="button"
+            onClick={() => void handleCancelActiveHandoff()}
+            className="rounded border border-current px-2 py-0.5"
+          >
+            {t('handoff.cancel')}
+          </button>
         </div>
       ) : null}
 
@@ -1027,6 +1530,14 @@ export function CvCapturePage() {
           )}
         </div>
       </section>
+
+      <HandoffChooserSheet
+        open={Boolean(chooserSymbol)}
+        barcode={chooserSymbol?.text ?? ''}
+        otherDevices={otherDevices}
+        onClose={() => setChooserSymbol(null)}
+        onSelect={(choice) => void handleHandoffChoice(choice)}
+      />
     </div>
   );
 }

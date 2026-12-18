@@ -1,4 +1,4 @@
-import { AlertCircle, Inbox } from 'lucide-react';
+import { AlertCircle, Clock, Inbox, ShieldOff } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -74,6 +74,124 @@ export function ErrorState({ title, message, onRetry }: ErrorStateProps) {
           {t('actions.retry')}
         </button>
       ) : null}
+    </div>
+  );
+}
+
+export interface FullPageErrorStateProps {
+  title?: string;
+  message?: string | null;
+  onRetry: () => void;
+  onSignOut?: () => void;
+}
+
+export function FullPageErrorState({
+  title,
+  message,
+  onRetry,
+  onSignOut,
+}: FullPageErrorStateProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] p-6">
+      <div
+        role="alert"
+        className="w-full max-w-md rounded-xl border border-[var(--color-critical-border)] bg-[var(--color-surface)] p-6 text-center shadow-sm"
+      >
+        <AlertCircle
+          className="mx-auto h-10 w-10 text-[var(--color-critical)]"
+          aria-hidden="true"
+        />
+        <h1 className="mt-3 text-lg font-semibold text-[var(--color-text)]">
+          {title ?? t('authContext.errorTitle')}
+        </h1>
+        <p className="mt-2 text-sm text-[var(--color-text-muted)]">
+          {message ?? t('authContext.errorDescription')}
+        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-md bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-foreground)] hover:bg-[var(--color-primary-hover)]"
+          >
+            {t('authContext.retry')}
+          </button>
+          {onSignOut ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+            >
+              {t('authContext.signOut')}
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface MembershipNoticeStateProps {
+  variant: 'invited' | 'disabled';
+  organizationNames: readonly string[];
+  onRetry: () => void;
+  onSignOut: () => void;
+}
+
+export function MembershipNoticeState({
+  variant,
+  organizationNames,
+  onRetry,
+  onSignOut,
+}: MembershipNoticeStateProps) {
+  const { t } = useTranslation();
+  const Icon = variant === 'invited' ? Clock : ShieldOff;
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] p-6">
+      <div
+        role="status"
+        className="w-full max-w-md rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center shadow-sm"
+      >
+        <Icon className="mx-auto h-10 w-10 text-[var(--color-warning)]" aria-hidden="true" />
+        <h1 className="mt-3 text-lg font-semibold text-[var(--color-text)]">
+          {t(variant === 'invited' ? 'authContext.invitedTitle' : 'authContext.disabledTitle')}
+        </h1>
+        <p className="mt-2 text-sm text-[var(--color-text-muted)]">
+          {t(
+            variant === 'invited'
+              ? 'authContext.invitedDescription'
+              : 'authContext.disabledDescription',
+          )}
+        </p>
+        {organizationNames.length > 0 ? (
+          <div className="mt-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-2 text-left text-xs">
+            <div className="font-semibold text-[var(--color-text-muted)]">
+              {t('authContext.organizationsLabel')}
+            </div>
+            <ul className="mt-1 space-y-1 text-[var(--color-text)]">
+              {organizationNames.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-md bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-foreground)] hover:bg-[var(--color-primary-hover)]"
+          >
+            {t('authContext.retry')}
+          </button>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-sm font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+          >
+            {t('authContext.signOut')}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

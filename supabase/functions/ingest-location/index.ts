@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.1';
 
 export interface IngestLocationPayload {
   vehicle_id: string;
@@ -14,14 +14,29 @@ export interface IngestLocationPayload {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_SOURCES = new Set(['gps_device', 'driver_mobile', 'simulated', 'manual']);
 
-// Sliding-window per-vehicle rate limit: 30 requests per 60 seconds per edge isolate
+// Sliding-window per-vehicle rate limit: 30 requests per 60 seconds
+// in-memory limit is per edge isolate (best-effort)
 const RATE_LIMIT_MAX = 30;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const vehicleWindows = new Map<string, number[]>();
 
+function getRecentHits(key: string, nowMs: number): number[] {
+  const prev = vehicleWindows.get(key) ?? [];
+  return prev.filter((ts) => nowMs - ts < RATE_LIMIT_WINDOW_MS);
+}
+
+export function isRateLimited(key: string, nowMs = Date.now()): boolean {
+  const recent = getRecentHits(key, nowMs);
+  if (recent.length > 0) {
+    vehicleWindows.set(key, recent);
+  } else {
+    vehicleWindows.delete(key);
+  }
+  return recent.length >= RATE_LIMIT_MAX;
+}
+
 export function checkVehicleRateLimit(vehicleId: string, nowMs = Date.now()): boolean {
-  const prev = vehicleWindows.get(vehicleId) ?? [];
-  const recent = prev.filter((ts) => nowMs - ts < RATE_LIMIT_WINDOW_MS);
+  const recent = getRecentHits(vehicleId, nowMs);
   if (recent.length >= RATE_LIMIT_MAX) {
     vehicleWindows.set(vehicleId, recent);
     return false;
@@ -135,10 +150,6 @@ export async function handleRequest(req: Request): Promise<Response> {
     return Response.json({ error: parsed.error }, { status: 400 });
   }
 
-  if (!checkVehicleRateLimit(parsed.data.vehicle_id)) {
-    return Response.json({ error: 'Rate limit exceeded for vehicle' }, { status: 429 });
-  }
-
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -146,6 +157,10 @@ export async function handleRequest(req: Request): Promise<Response> {
   try {
     if (deviceToken) {
       const tokenHash = await sha256Hex(deviceToken);
+      const rateLimitKey = `token:${tokenHash}`;
+      if (isRateLimited(rateLimitKey)) {
+        return Response.json({ error: 'Rate limit exceeded for vehicle' }, { status: 429 });
+      }
       const adminClient = createClient(supabaseUrl, serviceRoleKey);
       const { data, error } = await adminClient.rpc('ingest_location_event', {
         p_vehicle_id: parsed.data.vehicle_id,
@@ -159,12 +174,20 @@ export async function handleRequest(req: Request): Promise<Response> {
         p_device_token_hash: tokenHash,
       });
       if (error) {
+        if (error.code !== '42501') {
+          checkVehicleRateLimit(rateLimitKey);
+        }
         const status = error.code === '42501' ? 403 : 400;
         return Response.json({ error: 'Location ingestion rejected' }, { status });
       }
+      checkVehicleRateLimit(rateLimitKey);
       return Response.json(data, { status: 200 });
     }
 
+    const rateLimitKey = `vehicle:${parsed.data.vehicle_id}`;
+    if (isRateLimited(rateLimitKey)) {
+      return Response.json({ error: 'Rate limit exceeded for vehicle' }, { status: 429 });
+    }
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader! } },
     });
@@ -179,9 +202,13 @@ export async function handleRequest(req: Request): Promise<Response> {
       p_accuracy: parsed.data.accuracy,
     });
     if (error) {
+      if (error.code !== '42501' && !error.code?.startsWith('PGRST30')) {
+        checkVehicleRateLimit(rateLimitKey);
+      }
       const status = error.code === '42501' ? 403 : 400;
       return Response.json({ error: 'Location ingestion rejected' }, { status });
     }
+    checkVehicleRateLimit(rateLimitKey);
     return Response.json(data, { status: 200 });
   } catch {
     return Response.json({ error: 'Internal ingestion failure' }, { status: 500 });

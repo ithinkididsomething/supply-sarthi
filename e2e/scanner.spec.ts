@@ -162,6 +162,37 @@ async function setupMockedScanPage(page: Page, baseURL: string | undefined, samp
       });
       return;
     }
+    if (url.includes('/rest/v1/rpc/get_my_context')) {
+      await route.fulfill({
+        json: {
+          profile: {
+            id: PROFILE_ID,
+            auth_user_id: USER_ID,
+            full_name: 'Demo Staff',
+            email: 'staff@demo.local',
+          },
+          memberships: [
+            {
+              id: 'mem-1',
+              organization_id: ORG_ID,
+              user_id: PROFILE_ID,
+              role: 'inventory_staff',
+              status: 'active',
+              organization: {
+                id: ORG_ID,
+                name: 'Alpha Warehouse',
+                organization_code: 'alpha',
+                created_at: '2026-01-01T00:00:00Z',
+                updated_at: '2026-01-01T00:00:00Z',
+              },
+            },
+          ],
+          pending_invitations: [],
+          disabled_memberships: [],
+        },
+      });
+      return;
+    }
     if (url.includes('/rest/v1/profiles')) {
       await route.fulfill({
         json: {
