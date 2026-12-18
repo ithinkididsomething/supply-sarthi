@@ -1,8 +1,9 @@
-import { ExternalLink, Info } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/navigation/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { APP_LOGO_SRC, APP_NAME } from '@/lib/config/brand';
 
 const RELEASES_URL = 'https://github.com/ithinkididsomething/supply-sarthi/releases';
 
@@ -21,8 +22,14 @@ export function AboutPage() {
 
       <Card className="max-w-xl">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Info className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+          <CardTitle className="flex items-center gap-2.5">
+            <img
+              src={APP_LOGO_SRC}
+              alt={APP_NAME}
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-lg bg-white object-contain p-0.5 shadow-xs ring-1 ring-[var(--color-border)]"
+            />
             <span>{t('app.name')}</span>
           </CardTitle>
           <Badge variant="info">{appVersion}</Badge>
