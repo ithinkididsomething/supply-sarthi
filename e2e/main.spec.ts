@@ -15,6 +15,14 @@ async function mockAuthAndData(page: Page) {
   await page.route('**/rest/v1/**', (route) => {
     const url = route.request().url();
     const json = (d: unknown) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d) });
+    if (url.includes('/rpc/get_my_context')) {
+      return json({
+        profile: { id: 'p1', auth_user_id: 'u1', full_name: 'Demo User', email: 'demo@supplysarthi.local' },
+        memberships: [{ id: 'm1', organization_id: 'org1', user_id: 'p1', role: 'admin', status: 'active', organization: { id: 'org1', name: 'Demo Org', organization_code: 'demo', created_at: '', updated_at: '' } }],
+        pending_invitations: [],
+        disabled_memberships: [],
+      });
+    }
     if (url.includes('/profiles')) {
       return json({ id: 'p1', auth_user_id: 'u1', full_name: 'Demo User', email: 'demo@supplysarthi.local' });
     }
@@ -50,7 +58,7 @@ test('mobile viewport has bottom nav, card table, zero horizontal overflow, and 
   await page.getByLabel(/Email address/i).fill('demo@supplysarthi.local');
   await page.getByLabel(/Password/i).fill('DemoPass123!');
   await Promise.all([
-    page.waitForResponse((r) => r.url().includes('/memberships') && r.status() === 200),
+    page.waitForResponse((r) => r.url().includes('/rpc/get_my_context') && r.status() === 200),
     page.getByRole('button', { name: /Sign in/i }).click(),
   ]);
   await expect(page).toHaveURL('/');
@@ -72,7 +80,7 @@ test('all legacy routes redirect to canonical IA workspaces with zero broken boo
   await page.getByLabel(/Email address/i).fill('demo@supplysarthi.local');
   await page.getByLabel(/Password/i).fill('DemoPass123!');
   await Promise.all([
-    page.waitForResponse((r) => r.url().includes('/memberships') && r.status() === 200),
+    page.waitForResponse((r) => r.url().includes('/rpc/get_my_context') && r.status() === 200),
     page.getByRole('button', { name: /Sign in/i }).click(),
   ]);
   await expect(page).toHaveURL('/');
@@ -113,7 +121,7 @@ test('desktop 6-item primary nav, URL state, drawer escape, and axe AA across un
   await page.getByLabel(/Email address/i).fill('demo@supplysarthi.local');
   await page.getByLabel(/Password/i).fill('DemoPass123!');
   await Promise.all([
-    page.waitForResponse((r) => r.url().includes('/memberships') && r.status() === 200),
+    page.waitForResponse((r) => r.url().includes('/rpc/get_my_context') && r.status() === 200),
     page.getByRole('button', { name: /Sign in/i }).click(),
   ]);
   await expect(page).toHaveURL('/');

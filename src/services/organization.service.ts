@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase/client';
 import type { AppRole, Database, MembershipStatus } from '@/lib/supabase/database.types';
+import { fetchMyProfile } from '@/services/auth.service';
 
 export type OrganizationRow = Database['public']['Tables']['organizations']['Row'];
 export type MembershipRow = Database['public']['Tables']['memberships']['Row'];
@@ -37,7 +38,32 @@ export interface OrganizationMemberDetail {
 export async function fetchMyContext(): Promise<MyContextResponse> {
   const { data, error } = await supabase.rpc('get_my_context');
   if (error) {
-    throw error;
+    const errObj = error as { code?: string; message?: string; status?: number };
+    const isMissingRpc =
+      errObj.code === 'PGRST202' ||
+      errObj.status === 404 ||
+      (typeof errObj.message === 'string' && errObj.message.includes('get_my_context'));
+    if (!isMissingRpc) {
+      throw error;
+    }
+    const { data: sessionData } = await supabase.auth.getSession();
+    const authUser = sessionData.session?.user;
+    if (!authUser) {
+      return {
+        profile: null,
+        memberships: [],
+        pending_invitations: [],
+        disabled_memberships: [],
+      };
+    }
+    const profile = await fetchMyProfile(authUser.id);
+    const memberships = profile ? await fetchMyMemberships(profile.id) : [];
+    return {
+      profile,
+      memberships,
+      pending_invitations: [],
+      disabled_memberships: [],
+    };
   }
 
   const raw = (data ?? {}) as Partial<MyContextResponse>;
