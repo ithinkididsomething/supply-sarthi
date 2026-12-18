@@ -18,7 +18,7 @@ export function SettingsWorkspacePage() {
   const { resolvedTheme, toggleTheme } = useTheme();
   const canOrg = hasPermission(activeRole, 'settings:org:write');
   const canPeople = hasPermission(activeRole, 'settings:users:read');
-  const canAudit = hasAnyPermission(activeRole, ['audit:read', 'audit:operational', 'audit:self']);
+  const canAudit = hasAnyPermission(activeRole, ['audit:read', 'audit:operational']);
   const canIntegrations = hasPermission(activeRole, 'integrations:read');
   const canHealth = hasPermission(activeRole, 'system:health:read');
 

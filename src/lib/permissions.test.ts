@@ -66,6 +66,9 @@ describe('4-role centralized permissions matrix', () => {
     expect(hasPermission('inventory_staff', 'routes:manage')).toBe(false);
     expect(hasPermission('inventory_staff', 'integrations:read')).toBe(false);
     expect(hasPermission('inventory_staff', 'settings:users:write')).toBe(false);
+    expect(hasPermission('inventory_staff', 'audit:read')).toBe(false);
+    expect(hasPermission('inventory_staff', 'audit:operational')).toBe(false);
+    expect(hasPermission('inventory_staff', 'audit:self')).toBe(false);
   });
 
   it('scopes Logistics Staff to transportation with read-only stock/expiry/condition context', () => {
@@ -88,6 +91,9 @@ describe('4-role centralized permissions matrix', () => {
     expect(hasPermission('logistics_staff', 'detections:review')).toBe(false);
     expect(hasPermission('logistics_staff', 'integrations:read')).toBe(false);
     expect(hasPermission('logistics_staff', 'settings:users:write')).toBe(false);
+    expect(hasPermission('logistics_staff', 'audit:read')).toBe(false);
+    expect(hasPermission('logistics_staff', 'audit:operational')).toBe(false);
+    expect(hasPermission('logistics_staff', 'audit:self')).toBe(false);
   });
 
   it('denies legacy viewer write and admin permissions and handles null roles safely', () => {

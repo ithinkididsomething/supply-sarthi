@@ -33,19 +33,6 @@ export async function fetchAuditLogs(
       if (role === 'warehouse_manager') {
         return !['integration_client', 'system_setting', 'api_key'].includes(entry.entity_type);
       }
-      if (role === 'inventory_staff') {
-        return [
-          'product',
-          'batch',
-          'stock_movement',
-          'product_condition',
-          'location',
-          'cv_event',
-        ].includes(entry.entity_type);
-      }
-      if (role === 'logistics_staff') {
-        return ['shipment', 'vehicle', 'tracking_event', 'route'].includes(entry.entity_type);
-      }
       return false;
     });
     return filtered.slice(offset, offset + limit);

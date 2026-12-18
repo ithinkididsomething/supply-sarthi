@@ -1,4 +1,10 @@
-import { DEMO_MEMBERS, isDemoSessionActive } from '@/lib/demo/hackathonData';
+import {
+  DEMO_AUDIT_LOGS,
+  DEMO_MEMBERS,
+  DEMO_ORG,
+  DEMO_PROFILE_ID,
+  isDemoSessionActive,
+} from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import type { AppRole, Database, MembershipStatus } from '@/lib/supabase/database.types';
 import { fetchMyProfile } from '@/services/auth.service';
@@ -104,6 +110,23 @@ export async function createOrganization(name: string, code?: string): Promise<O
 }
 
 export async function updateOrganization(orgId: string, name: string): Promise<OrganizationRow> {
+  if (isDemoSessionActive()) {
+    DEMO_ORG.name = name;
+    DEMO_ORG.updated_at = new Date().toISOString();
+    DEMO_AUDIT_LOGS.unshift({
+      id: `aud-org-${Date.now()}`,
+      organization_id: orgId,
+      user_id: DEMO_PROFILE_ID,
+      actor_name: 'Aarav Admin',
+      actor_email: 'admin@supplysarthi.local',
+      action: 'organization.updated',
+      entity_type: 'organization',
+      entity_id: orgId,
+      details: { name },
+      created_at: new Date().toISOString(),
+    });
+    return { ...DEMO_ORG };
+  }
   const { data, error } = await supabase.rpc('update_organization', {
     p_org_id: orgId,
     p_name: name,
@@ -194,6 +217,49 @@ export async function setMemberRole(
     throw error;
   }
   return data;
+}
+
+export async function addOrganizationMember(input: {
+  orgId: string;
+  fullName: string;
+  email: string;
+  role: AppRole;
+  status?: MembershipStatus;
+}): Promise<OrganizationMemberDetail> {
+  const status = input.status ?? 'invited';
+  if (isDemoSessionActive()) {
+    const id = `mem-demo-${Date.now()}`;
+    const userId = `usr-demo-${Date.now()}`;
+    const created: OrganizationMemberDetail = {
+      id,
+      organization_id: input.orgId,
+      user_id: userId,
+      role: input.role,
+      status,
+      created_at: new Date().toISOString(),
+      profile: {
+        id: userId,
+        full_name: input.fullName.trim(),
+        email: input.email.trim().toLowerCase(),
+      },
+    };
+    DEMO_MEMBERS.unshift(created);
+    DEMO_AUDIT_LOGS.unshift({
+      id: `aud-mem-${Date.now()}`,
+      organization_id: input.orgId,
+      user_id: DEMO_PROFILE_ID,
+      actor_name: 'Aarav Admin',
+      actor_email: 'admin@supplysarthi.local',
+      action: 'membership.added',
+      entity_type: 'membership',
+      entity_id: id,
+      details: { email: created.profile?.email, role: input.role, status },
+      created_at: new Date().toISOString(),
+    });
+    return created;
+  }
+
+  throw new Error('errors.inviteRequiresBackend');
 }
 
 export async function setMemberStatus(

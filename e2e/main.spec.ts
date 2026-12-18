@@ -38,7 +38,18 @@ test('switching between all 4 primary roles updates dashboard and enforces route
   await page.goto('/');
   await roleGroup.getByRole('button', { name: 'Inventory' }).click();
   await expect(page.getByText('Inventory Workspace')).toBeVisible();
+  await page.goto('/settings?tab=audit');
+  await expect(page.getByRole('tab', { name: 'Audit Logs' })).toHaveCount(0);
+  await expect(page.getByText('Audit & Activity Log')).toHaveCount(0);
 
+  await roleGroup.getByRole('button', { name: 'Admin' }).click();
+  await page.goto('/settings?tab=organization');
+  await expect(page.getByRole('button', { name: 'Add Branch' })).toBeVisible();
+  await expect(page.getByText('Platform Operational Defaults')).toBeVisible();
+  await page.goto('/settings?tab=people');
+  await expect(page.getByRole('button', { name: 'Add Member' })).toBeVisible();
+
+  await page.goto('/');
   await roleGroup.getByRole('button', { name: 'Logistics' }).click();
   await expect(page.getByText('Logistics & Fleet Workspace')).toBeVisible();
   await page.goto('/scan');

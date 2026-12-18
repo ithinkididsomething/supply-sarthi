@@ -216,7 +216,6 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'alerts:read',
     'reports:read',
     'reports:inventory',
-    'audit:self',
   ],
   logistics_staff: [
     'dashboard:read',
@@ -238,7 +237,6 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'alerts:read',
     'reports:read',
     'reports:logistics',
-    'audit:self',
   ],
   viewer: [
     'dashboard:read',

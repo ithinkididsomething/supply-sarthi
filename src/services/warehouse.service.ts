@@ -1,6 +1,8 @@
 import {
+  DEMO_AUDIT_LOGS,
   DEMO_LOCATIONS,
   DEMO_OCCUPANCY,
+  DEMO_PROFILE_ID,
   DEMO_WAREHOUSES,
   isDemoSessionActive,
 } from '@/lib/demo/hackathonData';
@@ -65,6 +67,35 @@ export async function createWarehouse(input: {
   latitude?: number | null;
   longitude?: number | null;
 }): Promise<WarehouseRow> {
+  if (isDemoSessionActive()) {
+    const nowIso = new Date().toISOString();
+    const created: WarehouseRow = {
+      id: `wh-demo-${Date.now()}`,
+      organization_id: input.organization_id,
+      name: input.name.trim(),
+      warehouse_code: input.warehouse_code.trim().toUpperCase(),
+      address: input.address?.trim() ?? '',
+      latitude: input.latitude ?? null,
+      longitude: input.longitude ?? null,
+      status: 'active',
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+    DEMO_WAREHOUSES.unshift(created);
+    DEMO_AUDIT_LOGS.unshift({
+      id: `aud-wh-${Date.now()}`,
+      organization_id: input.organization_id,
+      user_id: DEMO_PROFILE_ID,
+      actor_name: 'Aarav Admin',
+      actor_email: 'admin@supplysarthi.local',
+      action: 'warehouse.created',
+      entity_type: 'warehouse',
+      entity_id: created.id,
+      details: { name: created.name, code: created.warehouse_code },
+      created_at: nowIso,
+    });
+    return created;
+  }
   const { data, error } = await supabase.from('warehouses').insert(input).select('*').single();
   if (error) {
     throw error;
@@ -82,6 +113,19 @@ export async function updateWarehouse(
     status?: WarehouseStatus;
   },
 ): Promise<WarehouseRow> {
+  if (isDemoSessionActive()) {
+    const wh = DEMO_WAREHOUSES.find((w) => w.id === id);
+    if (!wh) {
+      throw new Error('Warehouse not found');
+    }
+    if (input.name !== undefined) wh.name = input.name;
+    if (input.address !== undefined) wh.address = input.address;
+    if (input.latitude !== undefined) wh.latitude = input.latitude;
+    if (input.longitude !== undefined) wh.longitude = input.longitude;
+    if (input.status !== undefined) wh.status = input.status;
+    wh.updated_at = new Date().toISOString();
+    return { ...wh };
+  }
   const { data, error } = await supabase
     .from('warehouses')
     .update(input)

@@ -628,7 +628,8 @@
     "permission": "You do not have permission to perform this action.",
     "database": "A system error occurred while processing your request.",
     "network": "Network error. Please check your connection and try again.",
-    "external": "An external service is temporarily unavailable."
+    "external": "An external service is temporarily unavailable.",
+    "inviteRequiresBackend": "Adding real accounts requires a backend invitation service. Use Demo Mode to preview member onboarding."
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -1019,5 +1020,25 @@
       "condition": "Simulated {{condition}} alert for {{sku}}",
       "shipment": "{{shipment}} moved to {{status}}"
     }
+  },
+  "adminControls": {
+    "addMember": "Add Member",
+    "memberAdded": "Added {{name}} to the organization",
+    "branchesTitle": "Branches & Warehouses",
+    "branchesDescription": "Add, activate, or deactivate warehouse branches across your organization.",
+    "addBranch": "Add Branch",
+    "branchName": "Branch Name",
+    "branchCode": "Branch Code",
+    "branchAddress": "City / Address",
+    "branchAdded": "Added branch {{name}}",
+    "activateBranch": "Activate",
+    "deactivateBranch": "Deactivate",
+    "defaultsTitle": "Platform Operational Defaults",
+    "defaultsDescription": "Configure default thresholds and review policies for all branches.",
+    "expiryWarningDays": "Expiry Warning Window (days)",
+    "lowStockThreshold": "Default Low-Stock Threshold",
+    "requireCvReview": "Require human review for CV detections",
+    "saveDefaults": "Save Defaults",
+    "defaultsSaved": "Operational defaults saved"
   }
 }
