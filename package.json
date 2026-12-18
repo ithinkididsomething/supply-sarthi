@@ -18,7 +18,8 @@
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
     "android:sync": "npm run build && npx cap sync android",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "ui:shots": "node scripts/ui-shots.mjs"
   },
   "dependencies": {
     "@capacitor/core": "9.2.0",
