@@ -703,5 +703,28 @@
     "oldColumn": "पिछला स्थान",
     "newColumn": "नया स्थान",
     "openAction": "खोलें"
+  },
+  "hackathon": {
+    "toggle": "हैकाथॉन मोड",
+    "badge": "डेमो",
+    "title": "हैकाथॉन शोकेस डेक",
+    "subtitle": "1-क्लिक प्रीसेट और लाइव सिमुलेशन नियंत्रण (Ctrl+Shift+H)",
+    "collapse": "डेक छोटा करें",
+    "expand": "डेक खोलें",
+    "exit": "हैकाथॉन मोड बंद करें",
+    "presetsLabel": "स्टेज प्रीसेट",
+    "presetCommand": "कमांड सेंटर",
+    "presetStock": "स्टॉक और उत्पाद ड्रॉअर",
+    "presetFleet": "लाइव फ्लीट मैप",
+    "presetScan": "ऑन-डिवाइस स्कैनर",
+    "presetInsights": "14-दिन संचालन विश्लेषण",
+    "actionsLabel": "लाइव डेमो टूल्स",
+    "simulateGps": "GPS पिंग सिमुलेट करें",
+    "gpsPingSuccess": "{{vehicle}} के लिए सिमुलेटेड GPS पिंग भेजा गया",
+    "gpsPingFallback": "कोई सक्रिय वाहन नहीं मिला — सीडेड फ्लीट देखने के लिए शिपमेंट → लाइव मैप खोलें।",
+    "copyBarcode": "सैंपल बारकोड कॉपी करें",
+    "barcodeCopied": "सैंपल बारकोड 8901234567890 कॉपी किया गया",
+    "driverTrip": "ड्राइवर ट्रिप UI",
+    "shortcutHint": "हैकाथॉन मोड टॉगल करें"
   }
 }

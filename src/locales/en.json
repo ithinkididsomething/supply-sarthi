@@ -703,5 +703,28 @@
     "oldColumn": "Previous location",
     "newColumn": "New location",
     "openAction": "Open"
+  },
+  "hackathon": {
+    "toggle": "Hackathon Mode",
+    "badge": "DEMO",
+    "title": "Hackathon Showcase Deck",
+    "subtitle": "1-click presets & live simulation controls (Ctrl+Shift+H)",
+    "collapse": "Minimize deck",
+    "expand": "Expand deck",
+    "exit": "Exit Hackathon Mode",
+    "presetsLabel": "Stage Presets",
+    "presetCommand": "Command Center",
+    "presetStock": "Stock & Product Drawer",
+    "presetFleet": "Live Fleet Map",
+    "presetScan": "On-Device Scanner",
+    "presetInsights": "14-Day Ops Insights",
+    "actionsLabel": "Live Demo Tools",
+    "simulateGps": "Simulate GPS Ping",
+    "gpsPingSuccess": "Simulated GPS ping dispatched for {{vehicle}}",
+    "gpsPingFallback": "No active vehicle found — open Shipments → Live map to view seeded fleet.",
+    "copyBarcode": "Copy Sample Barcode",
+    "barcodeCopied": "Copied sample barcode 8901234567890",
+    "driverTrip": "Driver Trip UI",
+    "shortcutHint": "Toggle Hackathon Mode"
   }
 }

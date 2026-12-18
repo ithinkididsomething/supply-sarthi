@@ -16,6 +16,7 @@ import {
   QrCode,
   Search,
   Settings,
+  Sparkles,
   Sun,
   Truck,
   User,
@@ -27,10 +28,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useMatches, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
+import { HackathonModeProvider, useHackathonMode } from '@/app/HackathonModeProvider';
 import { useTheme } from '@/app/ThemeProvider';
 import { useWarehouseScope, WarehouseScopeProvider } from '@/app/WarehouseScopeProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { EntityDrawersHost } from '@/components/drawer/EntityDrawers';
+import { HackathonDock } from '@/components/hackathon/HackathonDock';
 import { CommandPalette } from '@/components/navigation/CommandPalette';
 import { Dialog } from '@/components/ui/Dialog';
 import { hasAnyPermission, type Permission } from '@/lib/permissions';
@@ -100,6 +103,7 @@ function AppLayoutShell() {
   const navigate = useNavigate();
   const { activeOrg, activeRole, profile, signOut } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
+  const { enabled: hackathonEnabled, toggle: toggleHackathon } = useHackathonMode();
   const { warehouseId, warehouses, setWarehouseId } = useWarehouseScope();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -363,6 +367,23 @@ function AppLayoutShell() {
 
             <button
               type="button"
+              onClick={toggleHackathon}
+              aria-pressed={hackathonEnabled}
+              aria-label={t('hackathon.toggle')}
+              title={t('hackathon.shortcutHint')}
+              className={cn(
+                'inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors',
+                hackathonEnabled
+                  ? 'border-[var(--color-primary)] bg-[var(--color-primary-subtle)] text-[var(--color-primary)]'
+                  : 'border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]',
+              )}
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden xl:inline">{t('hackathon.badge')}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={toggleTheme}
               aria-label={t('theme.toggle')}
               title={resolvedTheme === 'dark' ? t('theme.light') : t('theme.dark')}
@@ -554,6 +575,7 @@ function AppLayoutShell() {
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <EntityDrawersHost />
+      <HackathonDock />
 
       <Dialog
         open={shortcutsOpen}
@@ -588,8 +610,10 @@ function AppLayoutShell() {
 
 export function AppLayout() {
   return (
-    <WarehouseScopeProvider>
-      <AppLayoutShell />
-    </WarehouseScopeProvider>
+    <HackathonModeProvider>
+      <WarehouseScopeProvider>
+        <AppLayoutShell />
+      </WarehouseScopeProvider>
+    </HackathonModeProvider>
   );
 }
