@@ -119,7 +119,7 @@ test('desktop 6-item primary nav, URL state, drawer escape, conditions tab, and 
   await enterViaDemoLogin(page);
 
   const navLinks = page.locator('aside nav a');
-  await expect(navLinks).toHaveCount(6);
+  await expect(navLinks).toHaveCount(7);
 
   await page.goto('/stock?tab=items&drawer=product:prod-1');
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -135,7 +135,9 @@ test('desktop 6-item primary nav, URL state, drawer escape, conditions tab, and 
     '/stock',
     '/stock?tab=conditions',
     '/shipments',
+    '/requests',
     '/scan',
+    '/scan?tab=qr',
     '/insights',
     '/settings',
     '/settings?tab=audit',

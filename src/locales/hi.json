@@ -1040,5 +1040,109 @@
     "requireCvReview": "CV डिटेक्शन के लिए मानवीय समीक्षा आवश्यक",
     "saveDefaults": "डिफ़ॉल्ट सहेजें",
     "defaultsSaved": "संचालन डिफ़ॉल्ट सहेजे गए"
+  },
+  "qr": {
+    "generatorTab": "QR जनरेटर",
+    "generatorTitle": "उत्पाद और बैच QR जनरेटर",
+    "generatorDescription": "उत्पादों और बैचों के लिए स्व-निहित JSON QR कोड बनाएं (केवल एडमिन और मैनेजर)।",
+    "selectExistingProduct": "स्रोत उत्पाद",
+    "manualEntry": "विवरण मैनुअल दर्ज करें",
+    "selectExistingBatch": "स्रोत बैच (वैकल्पिक)",
+    "noBatchSelected": "केवल उत्पाद QR",
+    "brand": "ब्रांड / निर्माता",
+    "labelCount": "लेबल प्रतियां",
+    "includeStorage": "भंडारण नियम शामिल करें",
+    "includeBatch": "बैच विवरण शामिल करें",
+    "minTemp": "न्यूनतम तापमान (°C)",
+    "maxTemp": "अधिकतम तापमान (°C)",
+    "handling": "हैंडलिंग निर्देश",
+    "previewTitle": "प्रिंट करने योग्य लेबल पूर्वावलोकन",
+    "previewDescription": "स्व-निहित JSON QR के साथ पढ़ने योग्य विवरण।",
+    "formatBadge": "JSON v1",
+    "downloadPng": "PNG डाउनलोड करें",
+    "downloadSvg": "SVG डाउनलोड करें",
+    "printLabels": "प्रिंट ({{count}})",
+    "jsonPayload": "एम्बेडेड JSON पेलोड",
+    "downloadedPng": "QR कोड PNG डाउनलोड किया गया",
+    "downloadedSvg": "QR कोड SVG डाउनलोड किया गया",
+    "interpreterTitle": "Supply Sarthi QR इंटरप्रेटर",
+    "interpreterDescription": "रिकॉर्ड बनाने या प्राप्त करने से पहले उत्पाद/बैच JSON QR पेलोड सत्यापित करें।",
+    "pastePayload": "QR JSON पेलोड",
+    "interpretAction": "सत्यापित और पूर्वावलोकन करें",
+    "openMatchedProduct": "मौजूदा उत्पाद खोलें",
+    "registerNewProduct": "नया उत्पाद पंजीकृत करें",
+    "proceedToReceive": "स्टॉक में प्राप्त करें",
+    "scenarios": {
+      "new_product": "नया उत्पाद",
+      "known_product_new_batch": "ज्ञात उत्पाद · नया बैच",
+      "existing_product_and_batch": "मौजूदा उत्पाद और बैच"
+    }
+  },
+  "requests": {
+    "navLabel": "टोकन",
+    "title": "अनुरोध और टोकन",
+    "subtitle": "अनुमोदन और इतिहास के साथ डिस्पैच, प्राप्ति और स्टॉक कमी टोकन।",
+    "newToken": "नया टोकन",
+    "submitToken": "टोकन जमा करें",
+    "openToken": "खोलें",
+    "empty": "इस दृश्य में कोई टोकन नहीं है।",
+    "createdToast": "टोकन {{token}} बनाया गया",
+    "actualQty": "वास्तविक प्राप्त",
+    "recordActualQty": "वास्तविक प्राप्त मात्रा",
+    "saveReceipt": "प्राप्ति दर्ज करें",
+    "addComment": "टिप्पणी / नोट",
+    "approve": "स्वीकृत करें",
+    "clarify": "स्पष्टीकरण मांगें",
+    "reject": "अस्वीकार करें",
+    "activityTitle": "टोकन गतिविधि समयरेखा",
+    "tabs": {
+      "all": "सभी टोकन",
+      "dispatch": "डिस्पैच",
+      "receiving": "प्राप्ति",
+      "shortage": "कमी",
+      "approvals": "अनुमोदन"
+    },
+    "fields": {
+      "category": "अनुरोध श्रेणी",
+      "priority": "प्राथमिकता",
+      "title": "अनुरोध शीर्षक",
+      "party": "गंतव्य / आपूर्तिकर्ता / हब",
+      "carrier": "कैरियर कंपनी",
+      "vehicle": "वाहन पंजीकरण"
+    },
+    "priority": {
+      "low": "कम",
+      "normal": "सामान्य",
+      "high": "उच्च",
+      "urgent": "तत्काल"
+    },
+    "status": {
+      "draft": "ड्राफ्ट",
+      "submitted": "जमा किया गया",
+      "under_review": "समीक्षाधीन",
+      "needs_clarification": "स्पष्टीकरण आवश्यक",
+      "approved": "स्वीकृत",
+      "rejected": "अस्वीकृत",
+      "in_progress": "प्रगति पर",
+      "partially_received": "आंशिक रूप से प्राप्त",
+      "resolved": "हल किया गया",
+      "closed": "बंद"
+    }
+  },
+  "locationIntel": {
+    "title": "भंडारण आवश्यकताएं और मैनुअल निरीक्षण",
+    "description": "उत्पाद भंडारण नियमों की तुलना दर्ज किए गए अवलोकनों से करें। कोई नकली सेंसर रीडिंग नहीं।",
+    "recordInspection": "निरीक्षण दर्ज करें",
+    "humidity": "आर्द्रता (%)",
+    "fragile": "नाजुक",
+    "manualSource": "मैनुअल अवलोकन",
+    "recentInspections": "हाल के निरीक्षण",
+    "noReadings": "अभी तक कोई सेंसर या मैनुअल रीडिंग दर्ज नहीं है।",
+    "inspectionSaved": "मैनुअल निरीक्षण दर्ज किया गया",
+    "suitability": {
+      "suitable": "उपयुक्त",
+      "warning": "अनुपयुक्त / ध्यान दें",
+      "no_reading": "कोई रीडिंग नहीं"
+    }
   }
 }

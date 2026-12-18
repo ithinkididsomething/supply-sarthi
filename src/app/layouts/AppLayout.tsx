@@ -18,6 +18,7 @@ import {
   Search,
   Settings,
   Sun,
+  Ticket,
   Truck,
   User,
   Warehouse,
@@ -87,6 +88,13 @@ const PRIMARY_NAV: readonly PrimaryNavItem[] = [
     to: '/shipments',
     icon: Truck,
     permissions: ['logistics:read'],
+  },
+  {
+    id: 'requests',
+    labelKey: 'requests.navLabel',
+    to: '/requests',
+    icon: Ticket,
+    permissions: ['requests:read'],
   },
   {
     id: 'scan',

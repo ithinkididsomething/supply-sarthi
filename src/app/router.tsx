@@ -13,6 +13,7 @@ import { ScanWorkspacePage } from '@/features/capture/ScanWorkspacePage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { InsightsWorkspacePage } from '@/features/insights/InsightsWorkspacePage';
 import { ProductDetailPage } from '@/features/products/ProductDetailPage';
+import { RequestsWorkspacePage } from '@/features/requests/RequestsWorkspacePage';
 import { HelpFindThingsPage } from '@/features/settings/HelpFindThingsPage';
 import { SettingsWorkspacePage } from '@/features/settings/SettingsWorkspacePage';
 import { ShipmentDetailPage } from '@/features/shipments/ShipmentDetailPage';
@@ -86,6 +87,15 @@ const router = createBrowserRouter([
               </RoleGuard>
             ),
             handle: { titleKey: 'ia.shipments' },
+          },
+          {
+            path: 'requests',
+            element: (
+              <RoleGuard permissions={['requests:read']}>
+                <RequestsWorkspacePage />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'requests.title' },
           },
           {
             path: 'scan',

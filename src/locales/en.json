@@ -1040,5 +1040,109 @@
     "requireCvReview": "Require human review for CV detections",
     "saveDefaults": "Save Defaults",
     "defaultsSaved": "Operational defaults saved"
+  },
+  "qr": {
+    "generatorTab": "QR Generator",
+    "generatorTitle": "Product & Batch QR Generator",
+    "generatorDescription": "Generate self-contained JSON QR codes for products and batches (Admin & Manager only). Zero secrets embedded.",
+    "selectExistingProduct": "Source Product",
+    "manualEntry": "Enter details manually",
+    "selectExistingBatch": "Source Batch (optional)",
+    "noBatchSelected": "Product-only QR",
+    "brand": "Brand / Manufacturer",
+    "labelCount": "Label copies",
+    "includeStorage": "Include storage rules",
+    "includeBatch": "Include batch details",
+    "minTemp": "Min Temp (°C)",
+    "maxTemp": "Max Temp (°C)",
+    "handling": "Handling Notes",
+    "previewTitle": "Printable Label Preview",
+    "previewDescription": "Human-readable details paired with self-contained Supply Sarthi JSON QR.",
+    "formatBadge": "JSON v1",
+    "downloadPng": "Download PNG",
+    "downloadSvg": "Download SVG",
+    "printLabels": "Print ({{count}})",
+    "jsonPayload": "Embedded JSON Payload",
+    "downloadedPng": "Downloaded QR code PNG",
+    "downloadedSvg": "Downloaded QR code SVG",
+    "interpreterTitle": "Supply Sarthi QR Interpreter",
+    "interpreterDescription": "Decode and validate a self-contained product/batch JSON QR payload before creating or receiving records.",
+    "pastePayload": "QR JSON Payload",
+    "interpretAction": "Validate & Preview",
+    "openMatchedProduct": "Open Existing Product",
+    "registerNewProduct": "Register New Product",
+    "proceedToReceive": "Receive Into Stock",
+    "scenarios": {
+      "new_product": "New Product",
+      "known_product_new_batch": "Known Product · New Batch",
+      "existing_product_and_batch": "Existing Product & Batch"
+    }
+  },
+  "requests": {
+    "navLabel": "Requests",
+    "title": "Requests & Tokens",
+    "subtitle": "Trackable dispatch, receiving, and stock shortage tokens with approvals and history.",
+    "newToken": "Raise Token",
+    "submitToken": "Submit Token",
+    "openToken": "Open",
+    "empty": "No tokens match this view.",
+    "createdToast": "Created token {{token}}",
+    "actualQty": "Actual Received",
+    "recordActualQty": "Actual Qty Received",
+    "saveReceipt": "Record Receipt",
+    "addComment": "Comment / Note",
+    "approve": "Approve",
+    "clarify": "Request Clarification",
+    "reject": "Reject",
+    "activityTitle": "Token Activity Timeline",
+    "tabs": {
+      "all": "All Tokens",
+      "dispatch": "Dispatch",
+      "receiving": "Receiving",
+      "shortage": "Shortages",
+      "approvals": "Approvals"
+    },
+    "fields": {
+      "category": "Request Category",
+      "priority": "Priority",
+      "title": "Request Title",
+      "party": "Destination / Supplier / Hub",
+      "carrier": "Carrier Company",
+      "vehicle": "Vehicle Reg."
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "status": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "under_review": "Under Review",
+      "needs_clarification": "Needs Clarification",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "in_progress": "In Progress",
+      "partially_received": "Partially Received",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    }
+  },
+  "locationIntel": {
+    "title": "Storage Requirements & Manual Inspections",
+    "description": "Compare product storage rules against recorded bay observations. No live readings are fabricated.",
+    "recordInspection": "Record Inspection",
+    "humidity": "Humidity (%)",
+    "fragile": "Fragile",
+    "manualSource": "Manual Observation",
+    "recentInspections": "Recent Inspections",
+    "noReadings": "No sensor or manual condition readings recorded yet — awaiting inspection.",
+    "inspectionSaved": "Manual bay inspection recorded",
+    "suitability": {
+      "suitable": "Suitable",
+      "warning": "Unsuitable / Attention",
+      "no_reading": "No reading"
+    }
   }
 }

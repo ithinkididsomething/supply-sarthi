@@ -95,7 +95,17 @@ export type Permission =
   // Audit Logs
   | 'audit:read'
   | 'audit:operational'
-  | 'audit:self';
+  | 'audit:self'
+  // Supply Sarthi 2.0: Requests & Tokens
+  | 'requests:read'
+  | 'requests:create:dispatch'
+  | 'requests:create:receiving'
+  | 'requests:create:shortage'
+  | 'requests:approve'
+  // Supply Sarthi 2.0: Location Intelligence & Condition Inspections
+  | 'locations:inspect'
+  // Supply Sarthi 2.0: QR Code Generation (STRICTLY Admin + Manager ONLY)
+  | 'qr:generate';
 
 /**
  * Centralized 4-role RBAC permission matrix aligned with SUPPLY SARTHI's operational philosophy.
@@ -153,6 +163,13 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'audit:read',
     'audit:operational',
     'audit:self',
+    'requests:read',
+    'requests:create:dispatch',
+    'requests:create:receiving',
+    'requests:create:shortage',
+    'requests:approve',
+    'locations:inspect',
+    'qr:generate',
   ],
   warehouse_manager: [
     'dashboard:read',
@@ -193,6 +210,13 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'audit:read',
     'audit:operational',
     'audit:self',
+    'requests:read',
+    'requests:create:dispatch',
+    'requests:create:receiving',
+    'requests:create:shortage',
+    'requests:approve',
+    'locations:inspect',
+    'qr:generate',
   ],
   inventory_staff: [
     'dashboard:read',
@@ -216,6 +240,10 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'alerts:read',
     'reports:read',
     'reports:inventory',
+    'requests:read',
+    'requests:create:receiving',
+    'requests:create:shortage',
+    'locations:inspect',
   ],
   logistics_staff: [
     'dashboard:read',
@@ -237,6 +265,8 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'alerts:read',
     'reports:read',
     'reports:logistics',
+    'requests:read',
+    'requests:create:dispatch',
   ],
   viewer: [
     'dashboard:read',

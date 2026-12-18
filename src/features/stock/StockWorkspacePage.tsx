@@ -6,6 +6,7 @@ import { WorkspaceLayout, useWorkspaceTab } from '@/components/layout/WorkspaceL
 import { Button } from '@/components/ui/Button';
 import { ProductConditionsPanel } from '@/features/inventory/ProductConditionsPanel';
 import { StockOverviewPage } from '@/features/inventory/StockOverviewPage';
+import { LocationIntelligencePanel } from '@/features/locations/LocationIntelligencePanel';
 import { LocationOccupancyPage } from '@/features/locations/LocationOccupancyPage';
 import { LocationsPage } from '@/features/locations/LocationsPage';
 import { StockMovementsPage } from '@/features/movements/StockMovementsPage';
@@ -111,6 +112,7 @@ export function StockWorkspacePage() {
             {manageWarehouses ? <WarehousesPage /> : null}
             <LocationsPage />
             <LocationOccupancyPage />
+            <LocationIntelligencePanel />
           </div>
         ) : activeTab === 'conditions' ? (
           <ProductConditionsPanel />
