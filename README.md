@@ -100,3 +100,17 @@ VERIFY_REQUIRE_DB=1 bash scripts/verify.sh
 - [Testing Strategy](docs/TESTING.md)
 - [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
 - [Changelog](docs/CHANGELOG.md)
+- [Releasing Android APKs](docs/RELEASING.md)
+
+---
+
+## Install the Android app
+
+1. Open the [latest GitHub Release](../../releases/latest) and download `supply-sarthi-vX.Y.Z.apk` (and optionally `supply-sarthi-vX.Y.Z.apk.sha256`).
+2. Verify the download checksum before installing:
+   ```bash
+   sha256sum -c supply-sarthi-vX.Y.Z.apk.sha256
+   ```
+3. On your Android device, open the downloaded `.apk` and allow **"Install unknown apps"** for your browser or file manager when prompted.
+4. **Updates:** To update later, download the newer signed `.apk` from Releases and install it directly over the existing app (all official releases share the same signing key, so your session and local state stay intact).
+5. **Unconfigured build note:** If a build was compiled without `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` repository variables, the app opens cleanly to a **"Not connected to a server"** screen instead of crashing. Official tagged releases include the configured backend URL.

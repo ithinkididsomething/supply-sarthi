@@ -8,3 +8,5 @@
 | UI-004 | 2026-12-18T13:06:00Z | Package C: Collapsible sidebar, Command Palette (`Ctrl+K`), mobile bottom nav, `/m/driver`, `/about`, offline/unconfigured guards | `ad5a2a7` | `typecheck`, `lint`, `test` green |
 | UI-005 | 2026-12-18T13:11:00Z | Packages D-G: Mobile card-list `DataTable`, Dashboard KPIs/onboarding/charts, thumb-zone `CvCapturePage`, status-colored `LiveTrackingPage` | `1574074` | `typecheck`, `lint`, `test` green |
 | UI-006 | 2026-12-18T13:16:00Z | Packages I-K: `UiPrimitives.test.tsx`, `@axe-core/playwright` AA + 390px overflow E2E checks, `after` screenshots, `AUDIT.md` & `PERFORMANCE.md` | `ui-006` | `typecheck`, `lint`, `test` (47), `build`, `test:e2e` (2) green |
+
+| REL-001 | 2026-12-18T13:20:00Z | R1-R5: Android release readiness (R8, signing env vars, HTTPS-only manifest, adaptive icons), `.github/workflows/release-apk.yml`, `docs/RELEASING.md`, `README.md` | release-ready | `typecheck`, `lint`, `test`, `build`, `test:e2e` green |
