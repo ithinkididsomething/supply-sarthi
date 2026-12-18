@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils/cn';
 
 export function Skeleton({ className }: { className?: string }) {
@@ -23,8 +24,14 @@ export function SkeletonCard() {
 }
 
 export function SkeletonTable({ rows = 5 }: { rows?: number }) {
+  const { t } = useTranslation();
   return (
-    <div className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+    <div
+      role="status"
+      aria-live="polite"
+      className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
+    >
+      <span className="sr-only">{t('states.loading')}</span>
       <div className="mb-3 flex items-center justify-between gap-3">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-8 w-24" />
