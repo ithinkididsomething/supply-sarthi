@@ -302,4 +302,20 @@ describe('CvCapturePage (on-device, zero server)', () => {
       expect(screen.getByText('Queued for Manager Approval')).toBeInTheDocument(),
     );
   });
+
+  it('supports drag-over visual state and rejects non-image drops', async () => {
+    const { fireEvent } = await import('@testing-library/react');
+    renderPage();
+
+    const dropzone = screen.getByRole('button', { name: 'Drop a barcode or label image here' });
+    fireEvent.dragOver(dropzone);
+    expect(screen.getByText('Release image to scan')).toBeInTheDocument();
+
+    fireEvent.dragLeave(dropzone);
+    expect(screen.getByText('Drop a barcode or label image here')).toBeInTheDocument();
+
+    const textFile = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    fireEvent.drop(dropzone, { dataTransfer: { files: [textFile] } });
+    expect(screen.getByText('Please drop an image file (PNG, JPG, WebP).')).toBeInTheDocument();
+  });
 });

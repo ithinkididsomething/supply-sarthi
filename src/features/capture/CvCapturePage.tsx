@@ -9,15 +9,17 @@ import {
   PauseCircle,
   Plus,
   Search,
+  Upload,
   Video,
   VideoOff,
 } from 'lucide-react';
-import { type ChangeEvent, useCallback, useRef, useState } from 'react';
+import { type ChangeEvent, type DragEvent, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { PageHeader } from '@/components/navigation/PageHeader';
+import { cn } from '@/lib/utils/cn';
 import { formatDateTime } from '@/lib/utils/formatters';
 import { integrationKeys } from '@/services/integrations.service';
 import {
@@ -83,6 +85,7 @@ export function CvCapturePage() {
 
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const [symbols, setSymbols] = useState<ScanSymbol[]>([]);
   const [selectedSymbolKey, setSelectedSymbolKey] = useState('');
@@ -256,12 +259,7 @@ export function CvCapturePage() {
     debugEnabled: showDebug,
   });
 
-  const handlePhotoSelected = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) {
-      return;
-    }
+  const decodeSelectedFile = async (file: File) => {
     setUiError(null);
     setSubmitResult(null);
     setFailureReason(null);
@@ -288,6 +286,47 @@ export function CvCapturePage() {
     } catch (err) {
       setUiError(errorMessageFromUnknown(err, t('cvCapture.workerError')));
     }
+  };
+
+  const handlePhotoSelected = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+    await decodeSelectedFile(file);
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!isDragOver) {
+      setIsDragOver(true);
+    }
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      return;
+    }
+    setIsDragOver(false);
+  };
+
+  const handleDrop = async (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragOver(false);
+    if (scannerPhotoDecoding) {
+      return;
+    }
+    const file = event.dataTransfer.files?.[0];
+    if (!file) {
+      return;
+    }
+    if (file.type && !file.type.startsWith('image/')) {
+      setUiError(t('cvCapture.dropInvalidType'));
+      return;
+    }
+    await decodeSelectedFile(file);
   };
 
   const handleManualLookup = () => {
@@ -566,6 +605,46 @@ export function CvCapturePage() {
             <FolderOpen className="h-4 w-4" aria-hidden="true" />
             {scannerPhotoDecoding ? t('cvCapture.analyzing') : t('cvCapture.uploadPhoto')}
           </button>
+        </div>
+
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={t('cvCapture.dropTitle')}
+          onClick={() => {
+            if (!scannerPhotoDecoding) {
+              uploadInputRef.current?.click();
+            }
+          }}
+          onKeyDown={(e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && !scannerPhotoDecoding) {
+              e.preventDefault();
+              uploadInputRef.current?.click();
+            }
+          }}
+          onDragEnter={handleDragOver}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={(e) => void handleDrop(e)}
+          className={cn(
+            'flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors',
+            isDragOver
+              ? 'border-[var(--color-primary)] bg-[var(--color-primary-subtle)]'
+              : 'border-[var(--color-border-strong)] bg-[var(--color-surface-muted)]/60 hover:border-[var(--color-primary)]',
+            scannerPhotoDecoding && 'pointer-events-none opacity-60',
+          )}
+        >
+          <Upload className="h-5 w-5 text-[var(--color-primary)]" aria-hidden="true" />
+          <div className="text-sm font-medium text-[var(--color-text)]">
+            {isDragOver
+              ? t('cvCapture.dropActive')
+              : scannerPhotoDecoding
+                ? t('cvCapture.analyzing')
+                : t('cvCapture.dropTitle')}
+          </div>
+          <div className="text-xs text-[var(--color-text-muted)]">
+            {t('cvCapture.dropSubtitle')}
+          </div>
         </div>
 
         {scannerActive ? (
