@@ -22,19 +22,21 @@ function readSupabaseProjectRef(): string {
   if (envUrl) {
     return new URL(envUrl).hostname.split('.')[0] ?? 'mock';
   }
-  const envPath = path.resolve(import.meta.dirname, '../.env');
-  if (existsSync(envPath)) {
-    const content = readFileSync(envPath, 'utf8');
-    const line = content.split(/\r?\n/).find((l) => l.startsWith('VITE_SUPABASE_URL='));
-    if (line) {
-      const val = line
-        .slice('VITE_SUPABASE_URL='.length)
-        .trim()
-        .replace(/^["']|["']$/g, '');
-      return new URL(val).hostname.split('.')[0] ?? 'mock';
+  for (const rel of ['../.env.local', '../.env']) {
+    const envPath = path.resolve(import.meta.dirname, rel);
+    if (existsSync(envPath)) {
+      const content = readFileSync(envPath, 'utf8');
+      const line = content.split(/\r?\n/).find((l) => l.startsWith('VITE_SUPABASE_URL='));
+      if (line) {
+        const val = line
+          .slice('VITE_SUPABASE_URL='.length)
+          .trim()
+          .replace(/^["']|["']$/g, '');
+        return new URL(val).hostname.split('.')[0] ?? 'mock';
+      }
     }
   }
-  return 'mock';
+  return '127';
 }
 
 function makeFakeSessionJson(): string {
@@ -321,8 +323,8 @@ test.describe('On-device barcode scanner (zero server, simulated camera, offline
     await expect(page.getByRole('button', { name: 'Stop Scanner' })).toBeVisible();
 
     // Navigate away inside SPA so unmount cleanup runs while keeping window counter intact
-    await page.getByRole('link', { name: 'All Products' }).click();
-    await expect(page).toHaveURL(/\/inventory\/products/);
+    await page.getByRole('link', { name: 'Stock' }).click();
+    await expect(page).toHaveURL(/\/stock/);
     const afterLeave = await page.evaluate(
       () =>
         (

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router-dom';
 import { LoginPage } from '@/app/auth/LoginPage';
 import { OnboardingPage } from '@/app/auth/OnboardingPage';
 import { ResetPasswordPage } from '@/app/auth/ResetPasswordPage';
@@ -27,6 +27,24 @@ const UiKitchenSinkPage = import.meta.env.DEV
       import('@/features/dev/UiKitchenSinkPage').then((m) => ({ default: m.UiKitchenSinkPage })),
     )
   : null;
+
+function RedirectWithSearch({ to }: { to: string }) {
+  const { search } = useLocation();
+  if (!search) {
+    return <Navigate to={to} replace />;
+  }
+  const [basePath, baseQuery] = to.split('?');
+  const merged = new URLSearchParams(baseQuery ?? '');
+  const incoming = new URLSearchParams(search);
+  incoming.forEach((value, key) => {
+    if (!merged.has(key)) {
+      merged.set(key, value);
+    }
+  });
+  const qs = merged.toString();
+  const target = basePath ?? to;
+  return <Navigate to={qs ? `${target}?${qs}` : target} replace />;
+}
 
 const router = createBrowserRouter([
   {
@@ -131,7 +149,7 @@ const router = createBrowserRouter([
           { path: 'inventory/products/detail', element: <Navigate to="/stock?tab=items" replace /> },
           { path: 'inventory/stock', element: <Navigate to="/stock?tab=items" replace /> },
           { path: 'inventory/movements', element: <Navigate to="/stock?tab=movements" replace /> },
-          { path: 'inventory/scan', element: <Navigate to="/scan" replace /> },
+          { path: 'inventory/scan', element: <RedirectWithSearch to="/scan" /> },
           { path: 'inventory/detections', element: <Navigate to="/scan?tab=detections" replace /> },
           {
             path: 'warehouse/overview',

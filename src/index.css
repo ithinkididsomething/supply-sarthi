@@ -33,3 +33,8 @@
     scroll-behavior: auto !important;
   }
 }
+
+.leaflet-control-attribution a {
+  text-decoration: underline;
+  color: #0f172a;
+}

@@ -110,6 +110,8 @@ The barcode/2D scanner (`/inventory/scan`) runs **100% on the user's device** in
 - [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
 - [Changelog](docs/CHANGELOG.md)
 - [Releasing Android APKs](docs/RELEASING.md)
+- [Information Architecture (After)](docs/ui/IA_AFTER.md)
+- [Feature Parity Map](docs/ui/PARITY.md)
 
 ---
 

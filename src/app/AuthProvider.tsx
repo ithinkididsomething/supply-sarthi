@@ -103,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    setIsLoading(true);
     try {
       const nextProfile = await fetchMyProfile(nextSession.user.id);
       if (seq !== requestSeqRef.current) {
