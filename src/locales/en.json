@@ -726,5 +726,26 @@
     "barcodeCopied": "Copied sample barcode 8901234567890",
     "driverTrip": "Driver Trip UI",
     "shortcutHint": "Toggle Hackathon Mode"
+  },
+  "shipmentForm": {
+    "routeSection": "Origin & Destination",
+    "scheduleSection": "Shipper, Vehicle & Schedule",
+    "itemsSection": "Items Being Shipped",
+    "shipperName": "Shipper / Carrier",
+    "shipperPlaceholder": "e.g. Internal Fleet / BlueDart Cold",
+    "assignVehicle": "Assign Vehicle (optional)",
+    "noVehicleOption": "Unassigned (assign later)",
+    "startDate": "Start Date (Scheduled Dispatch)",
+    "expectedEndDate": "Expected End Date (ETA)",
+    "destLat": "Destination Latitude (optional)",
+    "destLng": "Destination Longitude (optional)",
+    "addItem": "Add Item",
+    "removeItem": "Remove",
+    "selectProduct": "Select product",
+    "selectBatch": "Select batch",
+    "qtyPlaceholder": "Qty",
+    "markReady": "Mark Ready & Reserve Stock immediately",
+    "invalidDates": "Expected end date must be after start date.",
+    "invalidItems": "Select a product, batch, and positive quantity for each item."
   }
 }
