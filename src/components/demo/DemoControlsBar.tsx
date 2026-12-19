@@ -29,7 +29,7 @@ export function DemoControlsBar() {
   const navigate = useNavigate();
   const { activeRole, isDemoSession, setDemoRole } = useAuth();
   const { pushToast } = useToast();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
 
   if (!isDemoSession || !setDemoRole) {
     return null;
@@ -99,7 +99,12 @@ export function DemoControlsBar() {
                   {t('demoTools.quickQr')}
                 </Button>
               ) : null}
-              <Button type="button" size="sm" variant="secondary" onClick={() => navigate('/shipments?action=new')}>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => navigate(`/shipments?action=new&t=${Date.now()}`)}
+              >
                 <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('demoTools.quickShipment')}
               </Button>

@@ -42,10 +42,23 @@ export function ShipmentsWorkspacePage() {
     'vehicles',
     'map',
   ]);
+  const actionParam = searchParams.get('action');
+  const fromTokenParam = searchParams.get('fromToken');
+  const productIdParam = searchParams.get('productId');
+  const triggerKey = searchParams.get('t') ?? '';
+  const shouldOpenFromUrl =
+    actionParam === 'new' || Boolean(productIdParam) || Boolean(fromTokenParam);
+  const urlTriggerSig = shouldOpenFromUrl ? `${actionParam ?? ''}|${productIdParam ?? ''}|${fromTokenParam ?? ''}|${triggerKey}` : '';
+
   const [viewMode, setViewMode] = useState<'list' | 'board'>('list');
-  const [createOpen, setCreateOpen] = useState(
-    () => searchParams.get('action') === 'new' || Boolean(searchParams.get('productId')),
-  );
+  const [createOpen, setCreateOpen] = useState(shouldOpenFromUrl);
+  const [seenUrlSig, setSeenUrlSig] = useState(urlTriggerSig);
+
+  if (urlTriggerSig && urlTriggerSig !== seenUrlSig) {
+    setSeenUrlSig(urlTriggerSig);
+    setViewMode('list');
+    setCreateOpen(true);
+  }
 
   const boardQuery = useQuery({
     queryKey: shipmentKeys.list(orgId, 1, '', warehouseId ?? 'all'),
