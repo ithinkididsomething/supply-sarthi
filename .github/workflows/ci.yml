@@ -34,7 +34,8 @@ jobs:
 
       - name: Start local Supabase & reset database
         run: |
-          supabase start
+          supabase stop --no-backup || true
+          supabase start -x studio,inbucket,mailpit,imgproxy,edge-runtime,logflare,vector
           npm run db:reset
 
       - name: Database tests
