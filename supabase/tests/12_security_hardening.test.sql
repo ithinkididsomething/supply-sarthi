@@ -52,12 +52,19 @@ SELECT throws_ok(
 );
 
 -- 4. Inventory staff cannot impersonate another profile when inserting comments
+SELECT set_config(
+  'test.admin_profile_id',
+  (SELECT id::text FROM public.profiles WHERE auth_user_id = 'a0000001-0000-0000-0000-000000000001'::uuid),
+  true
+);
+SET LOCAL ROLE authenticated;
 SELECT throws_ok(
-  $$INSERT INTO public.request_comments (request_id, author_id, body) VALUES ('99999999-0000-0000-0000-000000000001'::uuid, 'a0000001-0000-0000-0000-000000000001'::uuid, 'spoofed')$$,
+  $$INSERT INTO public.request_comments (request_id, author_id, body) VALUES ('99999999-0000-0000-0000-000000000001'::uuid, current_setting('test.admin_profile_id')::uuid, 'spoofed')$$,
   '42501',
   NULL,
   'users cannot impersonate another author_id in request_comments'
 );
+RESET ROLE;
 
 -- 5. Warehouse manager CAN approve operational requests
 SET LOCAL request.jwt.claims = '{"sub":"a0000002-0000-0000-0000-000000000002","role":"authenticated"}';
