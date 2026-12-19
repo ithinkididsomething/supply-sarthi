@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/Toast';
 import { DetectHistoryPanel } from '@/features/capture/DetectHistoryPanel';
 import { DeviceLinkCard } from '@/features/capture/DeviceLinkCard';
 import { QrGeneratorPanel } from '@/features/capture/QrGeneratorPanel';
+import { RecentScansCorrectionsPanel } from '@/features/capture/RecentScansCorrectionsPanel';
 import { DetectionsPage } from '@/features/inventory/DetectionsPage';
 import { useDeviceSyncRoom } from '@/hooks/useDeviceSyncRoom';
 import { hasPermission } from '@/lib/permissions';
@@ -149,6 +150,7 @@ export function ScanWorkspacePage() {
         <QrGeneratorPanel />
       ) : (
         <div className="space-y-6">
+          <RecentScansCorrectionsPanel />
           <DetectHistoryPanel onSelectEntry={handleSelectHistoryEntry} />
           <DetectionsPage />
         </div>

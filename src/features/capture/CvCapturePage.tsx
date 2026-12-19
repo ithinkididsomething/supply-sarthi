@@ -11,7 +11,6 @@ import {
   Minus,
   PauseCircle,
   Plus,
-  ScanLine,
   Search,
   Smartphone,
   Trash2,
@@ -25,7 +24,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { useWarehouseScope } from '@/app/WarehouseScopeProvider';
-import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { PageHeader } from '@/components/navigation/PageHeader';
 import { useToast } from '@/components/ui/Toast';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -33,7 +31,6 @@ import { hasPermission } from '@/lib/permissions';
 import { parseSupplySarthiQr } from '@/lib/qr/productQrSchema';
 import { supabase } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils/cn';
-import { formatDateTime } from '@/lib/utils/formatters';
 import { generateOperationId } from '@/lib/validation/inventory';
 import { integrationKeys } from '@/services/integrations.service';
 import {
@@ -69,7 +66,6 @@ import { ScannerDebugPanel } from './ScannerDebugPanel';
 import { parseGs1 } from './scanner/gs1';
 import { generateLookupVariants, validateEanUpcCheckDigit } from './scanner/normalize';
 import {
-  fetchRecentCvScans,
   lookupProductsByBarcodeVariants,
   submitOnDeviceScanEvent,
   type SubmitScanEventResult,
@@ -190,7 +186,7 @@ export interface CvCapturePageProps {
 }
 
 export function CvCapturePage({ onQrPayloadDetected }: CvCapturePageProps = {}) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const handoffParamId = searchParams.get('handoff');
@@ -338,40 +334,6 @@ export function CvCapturePage({ onQrPayloadDetected }: CvCapturePageProps = {}) 
     queryKey: warehouseKeys.locations(orgId, effectiveWarehouseId || undefined),
     queryFn: () => fetchLocations(orgId, effectiveWarehouseId || undefined),
     enabled: Boolean(orgId && effectiveWarehouseId),
-  });
-
-  const recentScansQuery = useQuery({
-    queryKey: SCAN_QUERY_KEY(orgId),
-    queryFn: () => fetchRecentCvScans(orgId, 10),
-    enabled: Boolean(orgId),
-    retry: false,
-  });
-
-  const linkedEventIds = useMemo(
-    () =>
-      (recentScansQuery.data ?? [])
-        .map((s) => s.linked_cv_event_id)
-        .filter((id): id is string => Boolean(id)),
-    [recentScansQuery.data],
-  );
-
-  const linkedEventsQuery = useQuery({
-    queryKey: ['cv', 'on-device-scan-event-statuses', orgId, linkedEventIds.join(',')],
-    queryFn: async () => {
-      if (linkedEventIds.length === 0) return {} as Record<string, string>;
-      const { data, error } = await supabase
-        .from('cv_events' as never)
-        .select('id, status')
-        .in('id', linkedEventIds);
-      if (error || !data) return {} as Record<string, string>;
-      const map: Record<string, string> = {};
-      for (const row of data as { id: string; status: string }[]) {
-        map[row.id] = row.status;
-      }
-      return map;
-    },
-    enabled: Boolean(orgId) && linkedEventIds.length > 0,
-    retry: false,
   });
 
   const selectedSymbol =
@@ -2428,74 +2390,16 @@ export function CvCapturePage({ onQrPayloadDetected }: CvCapturePageProps = {}) 
       </section>
       ) : null}
 
-      {/* Recent On-Device Scans (metadata only, zero images stored) */}
-      <section className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:p-5">
-        <h3 className="text-sm font-semibold text-[var(--color-text)]">
-          {t('cvCapture.recentScansTitle')}
-        </h3>
-        <div className="mt-3 space-y-2">
-          {(recentScansQuery.data ?? []).length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[var(--color-border-strong)] px-4 py-6 text-center">
-              <ScanLine
-                className="h-7 w-7 text-[var(--color-text-subtle)]"
-                aria-hidden="true"
-              />
-              <p className="mt-2 text-xs text-[var(--color-text-muted)]">
-                {t('cvCapture.noScansYet')}
-              </p>
-            </div>
-          ) : (
-            (recentScansQuery.data ?? []).slice(0, 5).map((scan) => {
-              const eventStatus = scan.linked_cv_event_id
-                ? linkedEventsQuery.data?.[scan.linked_cv_event_id]
-                : undefined;
-              const correctionCount = Object.keys(scan.user_corrections ?? {}).length;
-              const chipStatus: 'healthy' | 'pending' | null =
-                eventStatus === 'approved'
-                  ? 'healthy'
-                  : correctionCount > 0
-                    ? null
-                    : 'pending';
-              const chipLabel =
-                eventStatus === 'approved'
-                  ? t('cvCapture.statusApproved')
-                  : correctionCount > 0
-                    ? t('cvCapture.statusCorrected')
-                    : t('cvCapture.statusPendingReview');
-              return (
-                <div
-                  key={scan.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--color-border)] px-3 py-2 text-xs"
-                >
-                  <div>
-                    <span className="font-mono font-semibold">
-                      {String(scan.raw_fields?.confirmed_barcode ?? scan.scan_type)}
-                    </span>
-                    <span className="ml-2 text-[var(--color-text-muted)]">
-                      {formatDateTime(scan.created_at, i18n.language)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {correctionCount > 0 ? (
-                      <span className="text-[var(--color-text-muted)]">
-                        {formatOptionPair(t('cvCapture.corrections'), String(correctionCount))}
-                      </span>
-                    ) : null}
-                    {chipStatus ? (
-                      <StatusBadge status={chipStatus} label={chipLabel} />
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-info-border)] bg-[var(--color-info-bg)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-info)]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-                        {chipLabel}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </section>
+      {/* Recent scans & corrections are consolidated under the Detections tab */}
+      <div className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-xs">
+        <span className="text-[var(--color-text-muted)]">{t('cvCapture.recentScansTitle')}</span>
+        <Link
+          to="/scan?tab=detections"
+          className="font-medium text-[var(--color-primary)] hover:underline"
+        >
+          {t('nav.detections')}
+        </Link>
+      </div>
 
       <HandoffChooserSheet
         open={Boolean(chooserSymbol)}

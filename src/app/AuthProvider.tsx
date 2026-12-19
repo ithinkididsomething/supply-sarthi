@@ -326,9 +326,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [demoRole, setDemoRoleState] = useState<PrimaryRole>(() => {
     try {
       const saved = window.localStorage.getItem('ss_demo_role') as AppRole | null;
-      return isPrimaryRole(saved) ? saved : 'admin';
+      return isPrimaryRole(saved) ? saved : 'warehouse_manager';
     } catch {
-      return 'admin';
+      return 'warehouse_manager';
     }
   });
   const [isDemoSession, setIsDemoSession] = useState(false);

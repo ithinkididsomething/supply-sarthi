@@ -10,11 +10,11 @@ async function enterViaDemoLogin(page: Page) {
   await expect(page).toHaveURL('/');
 }
 
-test('unauthenticated users land on login page, demo login enters Admin Control Center with no floating demo dock', async ({
+test('unauthenticated users land on login page, demo login enters Manager Command Center with no floating demo dock', async ({
   page,
 }) => {
   await enterViaDemoLogin(page);
-  await expect(page.getByText('Executive & Technical Control Center')).toBeVisible();
+  await expect(page.getByText('Operations Command Center')).toBeVisible();
   await expect(page.getByText('Hackathon Showcase Deck')).toHaveCount(0);
 
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();

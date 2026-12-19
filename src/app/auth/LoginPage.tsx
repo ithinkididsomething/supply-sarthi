@@ -129,7 +129,7 @@ export function LoginPage() {
           <button
             type="button"
             onClick={() => {
-              signInDemo('admin');
+              signInDemo('warehouse_manager');
               navigate('/', { replace: true });
             }}
             className="cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-subtle)] opacity-75 transition-opacity hover:underline hover:opacity-100"
