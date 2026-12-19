@@ -1017,6 +1017,10 @@
     "simulateReceipt": "सिम +50 स्टॉक",
     "simulateCondition": "सिम अलर्ट",
     "simulateShipment": "सिम आगे बढ़ाएं",
+    "quickScan": "स्कैन / QR",
+    "quickQr": "QR बनाएं",
+    "quickShipment": "नया शिपमेंट",
+    "resetDb": "डेटा रीसेट करें",
     "roles": {
       "admin": "एडमिन",
       "manager": "मैनेजर",
@@ -1027,7 +1031,8 @@
       "gps": "{{vehicle}} के लिए सिमुलेटेड GPS पिंग भेजा गया",
       "receipt": "{{location}} पर {{sku}} की +{{qty}} इकाइयां प्राप्त हुईं",
       "condition": "{{sku}} के लिए सिमुलेटेड {{condition}} अलर्ट जोड़ा गया",
-      "shipment": "{{shipment}} अब {{status}} स्थिति में है"
+      "shipment": "{{shipment}} अब {{status}} स्थिति में है",
+      "resetDb": "डेमो डेटाबेस को ताज़ा 32 उत्पादों पर रीसेट किया जा रहा है..."
     }
   },
   "adminControls": {

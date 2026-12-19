@@ -1017,6 +1017,10 @@
     "simulateReceipt": "Sim +50 Stock",
     "simulateCondition": "Sim Alert",
     "simulateShipment": "Sim Advance",
+    "quickScan": "Scan / QR",
+    "quickQr": "Create QR",
+    "quickShipment": "New Shipment",
+    "resetDb": "Reset Data",
     "roles": {
       "admin": "Admin",
       "manager": "Manager",
@@ -1027,7 +1031,8 @@
       "gps": "Simulated GPS ping for {{vehicle}}",
       "receipt": "Received +{{qty}} of {{sku}} at {{location}}",
       "condition": "Simulated {{condition}} alert for {{sku}}",
-      "shipment": "{{shipment}} moved to {{status}}"
+      "shipment": "{{shipment}} moved to {{status}}",
+      "resetDb": "Resetting demo database to fresh 32-product dataset..."
     }
   },
   "adminControls": {

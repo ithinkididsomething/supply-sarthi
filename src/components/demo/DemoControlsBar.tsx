@@ -1,33 +1,21 @@
-import { useQueryClient } from '@tanstack/react-query';
 import {
-  AlertTriangle,
   ChevronDown,
   ChevronUp,
-  PackagePlus,
-  Radio,
+  QrCode,
+  RotateCcw,
+  ScanLine,
   Sparkles,
   Truck,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
-import {
-  simulateDemoConditionAlert,
-  simulateDemoGpsPing,
-  simulateDemoShipmentAdvance,
-  simulateDemoStockReceipt,
-} from '@/lib/demo/hackathonData';
-import { PRIMARY_ROLES, type PrimaryRole } from '@/lib/permissions';
+import { resetDemoDbStorage } from '@/lib/demo/demoStore';
+import { hasPermission, PRIMARY_ROLES, type PrimaryRole } from '@/lib/permissions';
 import { cn } from '@/lib/utils/cn';
-import { analyticsKeys } from '@/services/analytics.service';
-import { auditKeys } from '@/services/audit.service';
-import { integrationKeys } from '@/services/integrations.service';
-import { inventoryKeys } from '@/services/inventory.service';
-import { shipmentKeys } from '@/services/shipment.service';
-import { trackingKeys } from '@/services/tracking.service';
-import { warehouseKeys } from '@/services/warehouse.service';
 
 const SHORT_ROLE_KEYS: Record<PrimaryRole, string> = {
   admin: 'demoTools.roles.admin',
@@ -38,7 +26,7 @@ const SHORT_ROLE_KEYS: Record<PrimaryRole, string> = {
 
 export function DemoControlsBar() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { activeRole, isDemoSession, setDemoRole } = useAuth();
   const { pushToast } = useToast();
   const [collapsed, setCollapsed] = useState(false);
@@ -47,55 +35,17 @@ export function DemoControlsBar() {
     return null;
   }
 
-  const refreshAll = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: analyticsKeys.all }),
-      queryClient.invalidateQueries({ queryKey: inventoryKeys.all }),
-      queryClient.invalidateQueries({ queryKey: warehouseKeys.all }),
-      queryClient.invalidateQueries({ queryKey: shipmentKeys.all }),
-      queryClient.invalidateQueries({ queryKey: trackingKeys.all }),
-      queryClient.invalidateQueries({ queryKey: integrationKeys.all }),
-      queryClient.invalidateQueries({ queryKey: auditKeys.all }),
-    ]);
-  };
+  const canGenerateQr = hasPermission(activeRole, 'qr:generate');
 
-  const handleSimGps = async () => {
-    const res = simulateDemoGpsPing();
-    await refreshAll();
+  const handleResetDemoDb = () => {
+    resetDemoDbStorage();
     pushToast({
-      title: t('demoTools.toasts.gps', { vehicle: res.vehicleNumber }),
-      variant: 'success',
-    });
-  };
-
-  const handleSimReceipt = async () => {
-    const res = simulateDemoStockReceipt();
-    await refreshAll();
-    pushToast({
-      title: t('demoTools.toasts.receipt', { qty: res.qty, sku: res.sku, location: res.location }),
-      variant: 'success',
-    });
-  };
-
-  const handleSimCondition = async () => {
-    const res = simulateDemoConditionAlert();
-    await refreshAll();
-    pushToast({
-      title: t('demoTools.toasts.condition', { sku: res.sku, condition: res.condition }),
+      title: t('demoTools.toasts.resetDb'),
       variant: 'info',
     });
-  };
-
-  const handleSimShipment = async () => {
-    const res = simulateDemoShipmentAdvance();
-    await refreshAll();
-    pushToast({
-      title: t('demoTools.toasts.shipment', {
-        shipment: res.shipmentNumber,
-        status: t(`shipments.status.${res.nextStatus}`),
-      }),
-      variant: 'success',
-    });
+    window.setTimeout(() => {
+      window.location.reload();
+    }, 350);
   };
 
   return (
@@ -139,21 +89,23 @@ export function DemoControlsBar() {
         <div className="flex flex-wrap items-center gap-1.5">
           {!collapsed ? (
             <>
-              <Button size="sm" variant="secondary" onClick={() => void handleSimGps()}>
-                <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('demoTools.simulateGps')}
+              <Button type="button" size="sm" variant="secondary" onClick={() => navigate('/scan')}>
+                <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('demoTools.quickScan')}
               </Button>
-              <Button size="sm" variant="secondary" onClick={() => void handleSimReceipt()}>
-                <PackagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('demoTools.simulateReceipt')}
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => void handleSimCondition()}>
-                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('demoTools.simulateCondition')}
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => void handleSimShipment()}>
+              {canGenerateQr ? (
+                <Button type="button" size="sm" variant="secondary" onClick={() => navigate('/scan?tab=qr')}>
+                  <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('demoTools.quickQr')}
+                </Button>
+              ) : null}
+              <Button type="button" size="sm" variant="secondary" onClick={() => navigate('/shipments?action=new')}>
                 <Truck className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('demoTools.simulateShipment')}
+                {t('demoTools.quickShipment')}
+              </Button>
+              <Button type="button" size="sm" variant="ghost" onClick={handleResetDemoDb}>
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('demoTools.resetDb')}
               </Button>
             </>
           ) : null}

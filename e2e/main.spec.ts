@@ -55,9 +55,9 @@ test('switching between all 4 primary roles updates dashboard and enforces route
   await page.goto('/scan');
   await expect(page.getByText('Access restricted')).toBeVisible();
 
-  // Verify Simulate It actions trigger live updates
-  await page.getByRole('button', { name: 'Sim GPS' }).click();
-  await expect(page.getByText(/Simulated GPS ping/i)).toBeVisible();
+  // Verify practical quick actions navigate cleanly
+  await page.getByRole('button', { name: 'Create QR' }).click();
+  await expect(page).toHaveURL(/\/scan\?tab=qr/);
 });
 
 test('mobile viewport has bottom nav, card table, zero horizontal overflow, and passes axe', async ({
