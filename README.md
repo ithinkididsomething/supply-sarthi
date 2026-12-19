@@ -1,4 +1,4 @@
-a# Supply Sarthi
+# Supply Sarthi
 
 **Multi-tenant smart warehouse, inventory, barcode scanning, and fleet logistics platform built with React 19, TypeScript, Supabase, and Capacitor.**
 
@@ -12,10 +12,11 @@ a# Supply Sarthi
 
 ---
 
-## Live Demo & Screenshots
+## Live Demo & Android App
 
-- **Live Demo:** `[Add your deployed Vercel URL here]` *(No hosted URL is hardcoded in the repository. When opened without an active Supabase login in non-test mode, `AuthProvider` automatically launches an interactive **Showcase Demo Session** with 1-click role switching across all 4 operational roles via `DemoControlsBar`.)*
-- **Screenshots:** `[Add updated production screenshots here]` *(Reference UI verification screenshots are stored under [`docs/ui/screenshots/`](docs/ui/screenshots/).)*
+- **Live Demo:** Deployed via Vercel (GitHub integration). Sign in with Supabase or click the subtle **Demo login** button on the split-screen landing page to enter an active **Manager** workspace (`32` products, `10` manufacturers, `8` storage locations) backed by a persistent, realtime-synced Demo Database (`demoStore.ts` `v3`) with a compact floating role/action icon button (`DemoControlsBar.tsx`).
+- **Latest Signed Android APK:** [`v0.2.2`](https://github.com/ithinkididsomething/supply-sarthi/releases/tag/v0.2.2) (`supply-sarthi-v0.2.2.apk` + `.sha256`).
+- **Architecture & Technical Docs:** [`docs/PLATFORM_OVERVIEW.md`](docs/PLATFORM_OVERVIEW.md) · [`docs/CYBERSECURITY_PLAN.md`](docs/CYBERSECURITY_PLAN.md) · [`TechnicalAspects.pdf`](TechnicalAspects.pdf)
 
 ---
 
@@ -41,18 +42,30 @@ Warehouse and distribution teams often juggle fragmented spreadsheets for stock 
   - Product catalog with SKU, barcode, reorder thresholds, low-stock cues, product condition/expiry status visibility (`ProductConditionsPanel.tsx`), and batch tracking.
   - Segmented `Balances | Products` view, slide-over entity drawers (`EntityDrawers.tsx`), and immutable `stock_movements` history with deterministic `receive_stock`, `transfer_stock`, `adjust_stock`, and `reverse_movement` RPCs.
 
-- **100% On-Device Barcode & 2D Scanner (`src/features/capture/`)**
-  - Decodes **12 symbologies** locally inside a lazy-loaded Web Worker (`scanner.worker.ts`): 1D (`EAN-13`, `EAN-8`, `UPC-A`, `UPC-E`, `Code 128`, `Code 39`, `ITF`, `Code 93`) and 2D (`QR Code`, `Data Matrix`, `PDF417`, `Aztec`).
-  - Adaptive frame loop (`requestVideoFrameCallback`, 5 fps idle / ~12 fps burst), center-crop scan zone, bilinear upscaling with quiet-zone padding + histogram contrast stretch (`pipeline.ts`), GS1 Application Identifier parsing (`gs1.ts`), check-digit validation (`normalize.ts`), photo upload/drag-and-drop fallback, batch list mode, and haptic/audio feedback.
-  - Confirmed scans log zero-image metadata to `cv_scans` and submit contract `1.0` events to `ingest-cv-event` as `pending_review` so stock only changes upon manager approval on the Detections queue (`DetectionsPage.tsx`), or direct receipt for permitted roles.
+- **On-Device Barcode & JSON QR Scanner (`src/features/capture/`)**
+  - Decodes **12 symbologies** locally inside a lazy-loaded Web Worker (`scanner.worker.ts`) with a forgiving **`94% × 94%`** close-range framing zone: 1D (`EAN-13`, `EAN-8`, `UPC-A`, `UPC-E`, `Code 128`, `Code 39`, `ITF`, `Code 93`) and 2D (`QR Code`, `Data Matrix`, `PDF417`, `Aztec`).
+  - **Self-contained `supply-sarthi-product` JSON QR codes** generated in `/scan?tab=qr` (**Executive, Manager & Logistics** roles, with Demo Mode autofill) automatically add new products/batches straight into the catalog on scan and open a confirmation popup (`ScanConfirmDialog`) with delete support for the last 25 scanned items.
+  - **Unified Detections tab** (`/scan?tab=detections`) combines **Recent Scans & Corrections**, **Detect History**, and the **CV Detections** approval queue.
 
-- **Cross-Device Scan Handoff (`src/features/capture/handoff/`)**
-  - Supabase Realtime Presence (`devices:<orgId>:<profileId>`) detects other signed-in devices (metadata only) and offers a `This phone | <Desktop> | Both` chooser (`HandoffChooserSheet.tsx`).
-  - Uses durable `scan_handoffs` rows with 300 ms debounced draft mirroring, optimistic draft versioning, 10-minute expiry, 15-second remote fallback, and atomic `claim_scan_handoff` → write → `complete_scan_handoff` winner-first deduplication.
+- **Cross-Device Device Link & Scan Handoff (`src/hooks/useDeviceSyncRoom.ts`, `src/features/capture/handoff/`)**
+  - Compact collapsible **Device Link** bar using Supabase Realtime **Broadcast** (`sync-room:<CODE>`) so any two devices (same account, different accounts, or Demo Mode) stream detections live.
+  - Durable `scan_handoffs` rows with 300 ms debounced draft mirroring, optimistic versioning, and atomic `claim_scan_handoff` → write → `complete_scan_handoff` deduplication.
 
-- **Shipments Lifecycle & Live Fleet Tracking (`src/features/shipments/`, `vehicles/`, `tracking/`, `mobile/`)**
-  - Full shipment creation and state machine (`Draft` → `Ready` → `Assigned` → `Dispatched` → `In Transit` → `Delivered` / `Delivery Failed` / `Cancelled`) in both table list and Kanban lifecycle board views.
-  - Interactive Leaflet fleet map (`BaseMap.tsx`, `MapLayers.tsx`) with `Live / Delayed / Stale / Offline` telemetry freshness badges, playback history, simulated-GPS labeling, and a mobile-ready `DriverTripPage` (`/m/driver`).
+- **Requests & Token Approvals (`src/features/requests/`, `src/features/dashboard/`)**
+  - Persistent **Dispatch**, **Receiving** (partial receipts with damaged variance), and **Shortage** (duplicate-guarded) tokens integrated directly with **Create Shipment** and **Scan to Receive**.
+  - **3-stage Logistics → Manager → Executive workflow:** Logistics raises *Shipment Accepted / Sent* updates or fills shipment forms; Manager reviews and escalates; Executive monitors **Inventory Across Manufacturers**, **Open Alerts**, and approves/rejects pending tokens.
+
+- **Shipments Lifecycle, Calendar & Live Fleet Tracking (`src/features/shipments/`, `vehicles/`, `tracking/`, `mobile/`)**
+  - Full shipment creation (internal fleet vs external carrier) with **List**, **Lifecycle board**, and **Calendar** views.
+  - Interactive Leaflet fleet map (`BaseMap.tsx`, `MapLayers.tsx`) with `Live / Delayed / Stale / Offline` freshness badges, playback history, simulated-GPS labeling, and mobile `DriverTripPage` (`/m/driver`).
+
+- **Shelf-Life Tracking, Alerts & Native Android Notifications (`src/lib/inventory/shelfLife.ts`, `src/lib/notifications/`)**
+  - Proactive **Smart Expiry Reminders** distinguishing durable non-expiring goods from tracked batches (`Expired`, `≤ 7 days`, `≤ 30 days`, `Healthy`) with recommended actions.
+  - Human-readable EN/HI alerts feed (`AlertsPage.tsx`) wired to **`@capacitor/local-notifications@9.0.1`** (`POST_NOTIFICATIONS` + `supply-sarthi-alerts` Android channel) with Web `Notification` API fallback, deduplication, and in-app test button.
+
+- **Security Hardening & Split-Screen Landing Page (`vercel.json`, `supabase/migrations/20261219000015_security_hardening.sql`)**
+  - Hardened Content Security Policy (CSP), HSTS, `X-Frame-Options: DENY`, `Permissions-Policy`, input sanitization, edge rate limits, device sync guards, and request RBAC.
+  - Uniform no-scroll (`100vh`) split-screen desktop landing/auth page (`AuthLayout.tsx`) with ecosystem preview, 4 feature highlights, mobile hero banner, and EN/हिंदी toggle.
 
 - **Insights, Operational Alerts, Audit Logs & System Health (`src/features/insights/`, `reports/`, `alerts/`, `settings/`)**
   - Interactive Recharts analytics (`Inventory by Warehouse`, `Shipments by Status`, `7 / 30 / 90-Day Movement Trend`) with warehouse filters, KPI summary cards, and capped CSV export.
@@ -73,11 +86,10 @@ Warehouse and distribution teams often juggle fragmented spreadsheets for stock 
 | Routing & Server State | `react-router-dom` `7.18.7`, `@tanstack/react-query` `5.108.7` | Route guards, lazy pages, query caching, retries, and invalidation |
 | Backend & Database | Supabase (`@supabase/supabase-js` `2.120.1`, PostgreSQL, RLS, Realtime, Edge Functions) | Multi-tenant auth, transactional RPCs, WebSocket sync, Deno Edge Functions |
 | Visualization & Maps | `recharts` `3.11.3`, `leaflet` `1.9.4`, `react-leaflet` `5.0.0`, `lucide-react` `1.92.0` | Analytics charts, interactive fleet maps, and UI iconography |
-| On-Device CV | `zxing-wasm` `^3.1.9` (`zxing-wasm/reader`), Web Workers, `BarcodeDetector` API | Zero-server 12-symbology 1D/2D decoding inside a Web Worker |
+| On-Device Scanner & QR | `zxing-wasm` `^3.1.9`, `qrcode` `^1.5.4`, Web Workers, `BarcodeDetector` | Zero-server 12-symbology 1D/2D decoding + JSON QR generation |
 | Localization | `i18next` `27.2.13`, `react-i18next` `18.0.3` | English (`en`) & Hindi (`hi`) UI translations (`react/jsx-no-literals` enforced) |
-| Mobile Wrapper | `@capacitor/core` `9.2.0`, `@capacitor/android` `9.2.0`, Java 21 / Gradle | Native Android APK packaging (`com.supplysarthi.app`) |
+| Mobile Wrapper | `@capacitor/core` `9.2.0`, `@capacitor/android` `9.2.0`, `@capacitor/local-notifications` `9.0.1` | Signed Android APK (`com.supplysarthi.app`) + native low-stock/expiry alerts |
 | Testing & Quality | Vitest `5.1.2`, Testing Library (`16.3.3`), Playwright `1.66.0`, `@axe-core/playwright` `4.14.1`, `pgTAP`, ESLint `9.39.5`, Prettier `3.10.3` | Unit/component tests, browser E2E + a11y checks, DB RLS tests, lint rules |
-| Dev/Eval CV Tooling *(optional)* | Python `3.13`, FastAPI `0.168.1`, `zxing-cpp` `3.2.2`, `opencv-python-headless` `5.1.0.95`, `Pillow` `13.0.0`, `pytest` `9.2.0`, `ruff` `0.17.7` | Offline fixture generation & decoder benchmarks in `cv_service/` (unused at runtime) |
 
 ---
 
@@ -88,8 +100,7 @@ supply-sarthi/
 ├── .github/workflows/       # CI (ci.yml), APK builds (android-apk.yml, release-apk.yml), Supabase keep-alive
 ├── android/                 # Capacitor native Android project and Gradle wrapper
 ├── assets/                  # Source mobile splash and adaptive launcher icon assets
-├── cv_service/              # Optional Python FastAPI CV dev/eval tooling & benchmark fixtures (not used at runtime)
-├── docs/                    # Architecture, DB schema, API/integration contracts, security, testing, and UI docs
+├── docs/                    # Architecture, platform overview, security plan, DB schema, and UI docs
 ├── e2e/                     # Playwright E2E specs (main.spec.ts, scanner.spec.ts, handoff.spec.ts)
 ├── public/                  # Static web favicons, logo-mark.png, apple-touch-icon, Android Chrome icons, site.webmanifest
 ├── scripts/                 # DB audit, secret scan, verify.sh, brand icon generator, and simulation helpers
@@ -107,8 +118,8 @@ supply-sarthi/
 │   └── test/                # Vitest setup (jsdom + localStorage + i18n init)
 ├── supabase/
 │   ├── functions/           # Deno Edge Functions: ingest-cv-event, ingest-expiry-status, ingest-location
-│   ├── migrations/          # 12 ordered SQL migrations (auth/RLS, inventory, logistics, tracking, CV, handoffs, 4-role RBAC)
-│   ├── tests/               # 11 pgTAP SQL test suites verifying RLS policies, atomicity, and race conditions
+│   ├── migrations/          # 15 ordered SQL migrations (auth/RLS, inventory, logistics, tokens, security hardening)
+│   ├── tests/               # 12 pgTAP SQL test suites verifying RLS policies, atomicity, and security hardening
 │   ├── config.jsonc         # Local Supabase CLI project configuration
 │   └── seed.sql             # Deterministic multi-org development & test seed dataset
 ├── index.html               # HTML root wiring favicons, webmanifest, theme-color, and Vite entry
@@ -149,7 +160,6 @@ supply-sarthi/
 
 - **Node.js `24+`** (required by `@capacitor/cli@9.2.0` and `vitest@5.1.2`)
 - **Docker Desktop** & **Supabase CLI** *(required only for running local Postgres/pgTAP/Edge Functions; UI Showcase Demo Mode runs with Vite alone)*
-- **Python `3.13+`** *(optional — only if running dev/eval scripts inside `cv_service/`)*
 
 ### Install & Run
 
@@ -175,7 +185,7 @@ npm run dev
 npm run typecheck    # Strict TypeScript check (`tsc -b --noEmit`)
 npm run lint         # ESLint across codebase (enforces react/jsx-no-literals)
 npm run format:check # Prettier formatting check
-npm run test         # Vitest unit & component tests (25 files, 84 tests)
+npm run test         # Vitest unit & component tests (29 files)
 npm run build        # Production build (`tsc -b && vite build` -> dist/)
 npm run test:e2e     # Playwright browser E2E suite (runs against vite preview on 127.0.0.1:4173)
 npm run test:db      # Run pgTAP database & RLS suites (`supabase/tests/*.sql`)
@@ -188,7 +198,7 @@ npm run test:db      # Run pgTAP database & RLS suites (`supabase/tests/*.sql`)
 ## Deployment Steps
 
 1. **Database & Edge Functions (Hosted Supabase)**
-   - Link your production project and push all 12 SQL migrations in `supabase/migrations/`:
+   - Link your production project and push all 15 SQL migrations in `supabase/migrations/`:
      ```bash
      supabase link --project-ref <your-prod-ref>
      supabase db push
