@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { LoadingState } from '@/components/feedback/StateViews';
 import { WorkspaceLayout, useWorkspaceTab } from '@/components/layout/WorkspaceLayout';
+import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
 import { useToast } from '@/components/ui/Toast';
 import { DetectHistoryPanel } from '@/features/capture/DetectHistoryPanel';
 import { DeviceLinkCard } from '@/features/capture/DeviceLinkCard';
@@ -34,6 +36,7 @@ export function ScanWorkspacePage() {
   const canGenerateQr = hasPermission(activeRole, 'qr:generate');
   const [confirmResult, setConfirmResult] = useState<AutoAddQrResult | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingRemoteEntry, setPendingRemoteEntry] = useState<DetectHistoryEntry | null>(null);
 
   const processQrAndAutoAdd = useCallback(
     async (raw: string, openPopup = false) => {
@@ -81,9 +84,10 @@ export function ScanWorkspacePage() {
           label: entry.name || entry.sku || entry.barcode || entry.format,
         }),
       });
-      void processQrAndAutoAdd(entry.raw);
+      // Require explicit user confirmation before writing remote broadcast payloads to the org catalog
+      setPendingRemoteEntry(entry);
     },
-    [processQrAndAutoAdd, pushToast, t],
+    [pushToast, t],
   );
 
   const syncRoom = useDeviceSyncRoom(handleRemoteDetection);
@@ -167,6 +171,33 @@ export function ScanWorkspacePage() {
         result={confirmResult}
         onClose={() => setConfirmOpen(false)}
       />
+      <Dialog
+        open={Boolean(pendingRemoteEntry)}
+        onClose={() => setPendingRemoteEntry(null)}
+        title={t('remoteQrPrompt.title')}
+        description={t('remoteQrPrompt.description', {
+          name: pendingRemoteEntry?.name || pendingRemoteEntry?.barcode || pendingRemoteEntry?.format || '',
+          sku: pendingRemoteEntry?.sku || '-',
+        })}
+      >
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="ghost" size="sm" onClick={() => setPendingRemoteEntry(null)}>
+            {t('actions.cancel')}
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => {
+              const target = pendingRemoteEntry;
+              setPendingRemoteEntry(null);
+              if (target) {
+                void processQrAndAutoAdd(target.raw, true);
+              }
+            }}
+          >
+            {t('remoteQrPrompt.importAction')}
+          </Button>
+        </div>
+      </Dialog>
     </WorkspaceLayout>
   );
 }

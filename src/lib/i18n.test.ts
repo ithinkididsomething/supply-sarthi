@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsvContent, formatDateTime, formatNumber } from '@/lib/utils/formatters';
+import {
+  buildCsvContent,
+  formatDateTime,
+  formatNumber,
+  sanitizePostgrestFilterTerm,
+} from '@/lib/utils/formatters';
 import en from '@/locales/en.json';
 import hi from '@/locales/hi.json';
 
@@ -37,5 +42,15 @@ describe('i18n completeness & locale formatters', () => {
       1,
     );
     expect(csv).toBe('Name,Qty\n"Warehouse, A",10');
+  });
+
+  it('neutralizes CSV formula injection prefixes and sanitizes PostgREST filter terms', () => {
+    const csv = buildCsvContent(
+      ['Formula', 'Safe'],
+      [['=cmd|"/c calc"!A0', '+123'], ['-SUM(A1:A2)', '@evil']],
+    );
+    expect(csv).toBe('Formula,Safe\n"\'=cmd|""/c calc""!A0",\'+123\n\'-SUM(A1:A2),\'@evil');
+    expect(sanitizePostgrestFilterTerm('apple,id.neq.null)(')).toBe('apple id.neq.null');
+    expect(sanitizePostgrestFilterTerm('  (,*\\)  ')).toBe('');
   });
 });

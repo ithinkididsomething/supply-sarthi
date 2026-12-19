@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.1';
+import { readJsonWithLimit } from '../_shared/http.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -30,12 +31,14 @@ export async function handleExpiryRequest(req: Request): Promise<Response> {
     return Response.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  let body: Record<string, unknown>;
-  try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
-    return Response.json({ error: 'Invalid JSON' }, { status: 400 });
+  const bodyResult = await readJsonWithLimit(req);
+  if (!bodyResult.ok) {
+    return Response.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  if (!bodyResult.data || typeof bodyResult.data !== 'object' || Array.isArray(bodyResult.data)) {
+    return Response.json({ error: 'Invalid expiry contract payload' }, { status: 400 });
+  }
+  const body = bodyResult.data as Record<string, unknown>;
 
   const hasValidExpiryDate =
     body.expiry_date === undefined ||

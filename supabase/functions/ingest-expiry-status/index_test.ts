@@ -21,6 +21,17 @@ Deno.test('handleExpiryRequest returns 401 without auth header', async () => {
   assertEquals(resp.status, 401);
 });
 
+Deno.test('handleExpiryRequest rejects oversized JSON payloads with 413', async () => {
+  const hugeBody = JSON.stringify({ pad: 'x'.repeat(20_000) });
+  const req = new Request('http://localhost/ingest-expiry-status', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer fake-token', 'Content-Type': 'application/json' },
+    body: hugeBody,
+  });
+  const resp = await handleExpiryRequest(req);
+  assertEquals(resp.status, 413);
+});
+
 Deno.test('handleExpiryRequest rejects non-integer days_remaining', async () => {
   const resp = await handleExpiryRequest(makeRequest({ days_remaining: 4.5 }));
   assertEquals(resp.status, 400);

@@ -1,5 +1,6 @@
 import { DEMO_VEHICLES, isDemoSessionActive } from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
+import { sanitizePostgrestFilterTerm } from '@/lib/utils/formatters';
 import type { VehicleOperationalStatus } from '@/lib/validation/logistics';
 
 export interface VehicleRow {
@@ -46,8 +47,8 @@ export async function fetchVehicles(
     .order('vehicle_number', { ascending: true })
     .range(from, to);
 
-  if (search && search.trim() !== '') {
-    const q = search.trim();
+  const q = sanitizePostgrestFilterTerm(search ?? '');
+  if (q !== '') {
     query = query.or(`vehicle_number.ilike.%${q}%,vehicle_type.ilike.%${q}%`);
   }
 

@@ -25,3 +25,14 @@ Deno.test('handleCvRequest returns 401 without auth', async () => {
   const resp = await handleCvRequest(req);
   assertEquals(resp.status, 401);
 });
+
+Deno.test('handleCvRequest rejects oversized JSON payloads with 413', async () => {
+  const hugeBody = JSON.stringify({ pad: 'a'.repeat(20_000) });
+  const req = new Request('http://localhost/ingest-cv-event', {
+    method: 'POST',
+    headers: { authorization: 'Bearer fake-token', 'content-type': 'application/json' },
+    body: hugeBody,
+  });
+  const resp = await handleCvRequest(req);
+  assertEquals(resp.status, 413);
+});

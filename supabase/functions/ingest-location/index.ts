@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.1';
+import { readJsonWithLimit } from '../_shared/http.ts';
 
 export interface IngestLocationPayload {
   vehicle_id: string;
@@ -18,7 +19,19 @@ const VALID_SOURCES = new Set(['gps_device', 'driver_mobile', 'simulated', 'manu
 // in-memory limit is per edge isolate (best-effort)
 const RATE_LIMIT_MAX = 30;
 const RATE_LIMIT_WINDOW_MS = 60_000;
+const MAX_TRACKED_KEYS = 2_000;
 const vehicleWindows = new Map<string, number[]>();
+
+function pruneStaleWindows(nowMs: number): void {
+  for (const [k, hits] of vehicleWindows.entries()) {
+    const fresh = hits.filter((ts) => nowMs - ts < RATE_LIMIT_WINDOW_MS);
+    if (fresh.length === 0) {
+      vehicleWindows.delete(k);
+    } else {
+      vehicleWindows.set(k, fresh);
+    }
+  }
+}
 
 function getRecentHits(key: string, nowMs: number): number[] {
   const prev = vehicleWindows.get(key) ?? [];
@@ -36,6 +49,15 @@ export function isRateLimited(key: string, nowMs = Date.now()): boolean {
 }
 
 export function checkVehicleRateLimit(vehicleId: string, nowMs = Date.now()): boolean {
+  if (vehicleWindows.size >= MAX_TRACKED_KEYS && !vehicleWindows.has(vehicleId)) {
+    pruneStaleWindows(nowMs);
+    if (vehicleWindows.size >= MAX_TRACKED_KEYS) {
+      const oldestKey = vehicleWindows.keys().next().value;
+      if (oldestKey !== undefined) {
+        vehicleWindows.delete(oldestKey);
+      }
+    }
+  }
   const recent = getRecentHits(vehicleId, nowMs);
   if (recent.length >= RATE_LIMIT_MAX) {
     vehicleWindows.set(vehicleId, recent);
@@ -138,12 +160,11 @@ export async function handleRequest(req: Request): Promise<Response> {
     return Response.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return Response.json({ error: 'Invalid JSON body' }, { status: 400 });
+  const bodyResult = await readJsonWithLimit(req);
+  if (!bodyResult.ok) {
+    return Response.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data;
 
   const parsed = validateLocationPayload(body);
   if (!parsed.ok) {

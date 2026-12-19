@@ -11,6 +11,7 @@ import {
 } from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import type { Database, MovementType } from '@/lib/supabase/database.types';
+import { sanitizePostgrestFilterTerm } from '@/lib/utils/formatters';
 
 export type ProductRow = Database['public']['Tables']['products']['Row'];
 export type BatchRow = Database['public']['Tables']['batches']['Row'];
@@ -60,8 +61,8 @@ export async function fetchProducts(
     .order('name', { ascending: true })
     .range(from, to);
 
-  if (search && search.trim() !== '') {
-    const q = search.trim();
+  const q = sanitizePostgrestFilterTerm(search ?? '');
+  if (q !== '') {
     query = query.or(`name.ilike.%${q}%,sku.ilike.%${q}%`);
   }
 
@@ -319,8 +320,8 @@ export async function fetchInventoryOverview(
     .order('product_name', { ascending: true })
     .range(from, to);
 
-  if (search && search.trim() !== '') {
-    const q = search.trim();
+  const q = sanitizePostgrestFilterTerm(search ?? '');
+  if (q !== '') {
     query = query.or(`product_name.ilike.%${q}%,sku.ilike.%${q}%,batch_number.ilike.%${q}%`);
   }
 

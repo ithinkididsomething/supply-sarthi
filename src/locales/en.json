@@ -1355,5 +1355,10 @@
   },
   "vehicles": {
     "capacity": "Capacity"
+  },
+  "remoteQrPrompt": {
+    "title": "Confirm linked device scan",
+    "description": "A linked device shared product {{name}} ({{sku}}). Review before adding it to your catalog.",
+    "importAction": "Import to catalog"
   }
 }

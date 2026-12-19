@@ -9,6 +9,7 @@ import {
 } from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 import type { Database, LocationType, WarehouseStatus } from '@/lib/supabase/database.types';
+import { sanitizePostgrestFilterTerm } from '@/lib/utils/formatters';
 
 export type WarehouseRow = Database['public']['Tables']['warehouses']['Row'];
 export type LocationRow = Database['public']['Tables']['locations']['Row'];
@@ -48,8 +49,8 @@ export async function fetchWarehouses(
     .order('name', { ascending: true })
     .range(from, to);
 
-  if (search && search.trim() !== '') {
-    const q = search.trim();
+  const q = sanitizePostgrestFilterTerm(search ?? '');
+  if (q !== '') {
     query = query.or(`name.ilike.%${q}%,warehouse_code.ilike.%${q}%`);
   }
 

@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.120.1';
+import { readJsonWithLimit } from '../_shared/http.ts';
 
 export const CV_AUTO_APPROVE = false;
 export const CV_CONFIDENCE_THRESHOLD = 0.85;
@@ -93,12 +94,11 @@ export async function handleCvRequest(req: Request): Promise<Response> {
     return Response.json({ error: 'Authentication required' }, { status: 401 });
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return Response.json({ error: 'Invalid JSON' }, { status: 400 });
+  const bodyResult = await readJsonWithLimit(req);
+  if (!bodyResult.ok) {
+    return Response.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
+  const body = bodyResult.data;
 
   const parsed = validateCvPayload(body);
   if (!parsed.ok) {

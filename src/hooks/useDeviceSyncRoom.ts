@@ -4,21 +4,32 @@ import {
   appendDetectHistory,
   type DetectHistoryEntry,
 } from '@/lib/qr/detectHistory';
+import { parseSupplySarthiQr } from '@/lib/qr/productQrSchema';
 import { supabase } from '@/lib/supabase/client';
 
 export type SyncRoomStatus = 'disconnected' | 'connecting' | 'connected' | 'local';
 
 const SYNC_CODE_STORAGE_KEY = 'supply-sarthi:sync-code:v1';
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const SYNC_CODE_LENGTH = 8;
+const MAX_REMOTE_PAYLOAD_CHARS = 8192;
 
 export function normalizeSyncCode(raw: string): string {
-  return raw.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
+  return raw.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
 }
 
 export function generateSyncCode(): string {
+  const bytes = new Uint8Array(SYNC_CODE_LENGTH);
+  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.getRandomValues === 'function') {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < SYNC_CODE_LENGTH; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
   let suffix = '';
-  for (let i = 0; i < 4; i += 1) {
-    suffix += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+  for (let i = 0; i < SYNC_CODE_LENGTH; i += 1) {
+    suffix += CODE_ALPHABET[bytes[i]! % CODE_ALPHABET.length];
   }
   return `SS-${suffix}`;
 }
@@ -95,17 +106,31 @@ export function useDeviceSyncRoom(onRemoteDetection?: (entry: DetectHistoryEntry
       const data = payload?.payload as
         | { senderId?: string; entry?: Partial<DetectHistoryEntry> }
         | undefined;
-      if (!data?.entry?.raw || data.senderId === senderIdRef.current) {
+      if (
+        !data?.entry?.raw ||
+        typeof data.entry.raw !== 'string' ||
+        data.entry.raw.length > MAX_REMOTE_PAYLOAD_CHARS ||
+        data.senderId === senderIdRef.current
+      ) {
+        return;
+      }
+
+      const format = data.entry.format ?? 'QR_JSON_V1';
+      if (format === 'QR_JSON_V1' && !parseSupplySarthiQr(data.entry.raw).ok) {
         return;
       }
 
       const saved = appendDetectHistory({
         raw: data.entry.raw,
-        format: data.entry.format ?? 'QR_JSON_V1',
-        sku: data.entry.sku,
-        name: data.entry.name,
-        barcode: data.entry.barcode,
-        batchNumber: data.entry.batchNumber,
+        format,
+        sku: typeof data.entry.sku === 'string' ? data.entry.sku.slice(0, 80) : undefined,
+        name: typeof data.entry.name === 'string' ? data.entry.name.slice(0, 160) : undefined,
+        barcode:
+          typeof data.entry.barcode === 'string' ? data.entry.barcode.slice(0, 80) : undefined,
+        batchNumber:
+          typeof data.entry.batchNumber === 'string'
+            ? data.entry.batchNumber.slice(0, 80)
+            : undefined,
         scenario: data.entry.scenario,
         source: 'linked',
       });

@@ -111,7 +111,7 @@ describe('AuthProvider', () => {
 
     getSessionMock.mockResolvedValueOnce({ data: { session: sampleSession } });
     fetchMyContextMock.mockResolvedValueOnce({
-      profile: { id: 'profile-1' },
+      profile: { id: 'profile-1', email: 'pii-secret@example.com', phone: '+91-9999999999' },
       memberships: [sampleMembership],
       pending_invitations: [],
       disabled_memberships: [],
@@ -157,7 +157,7 @@ describe('AuthProvider', () => {
     const seenStatuses: string[] = [];
     getSessionMock.mockResolvedValueOnce({ data: { session: sampleSession } });
     fetchMyContextMock.mockResolvedValueOnce({
-      profile: { id: 'profile-1' },
+      profile: { id: 'profile-1', email: 'pii-secret@example.com', phone: '+91-9999999999' },
       memberships: [sampleMembership],
       pending_invitations: [],
       disabled_memberships: [],
@@ -212,7 +212,7 @@ describe('AuthProvider', () => {
     window.localStorage.setItem(ACTIVE_ORG_STORAGE_KEY, 'org-2');
     getSessionMock.mockResolvedValueOnce({ data: { session: sampleSession } });
     fetchMyContextMock.mockResolvedValueOnce({
-      profile: { id: 'profile-1' },
+      profile: { id: 'profile-1', email: 'pii-secret@example.com', phone: '+91-9999999999' },
       memberships: [
         sampleMembership,
         {
@@ -249,6 +249,8 @@ describe('AuthProvider', () => {
       expect(screen.getByTestId('org').textContent).toBe('org-2');
     });
     expect(window.localStorage.getItem(AUTH_CONTEXT_CACHE_KEY)).not.toBeNull();
+    const cachedRaw = window.localStorage.getItem(AUTH_CONTEXT_CACHE_KEY) ?? '';
+    expect(cachedRaw).not.toContain('pii-secret@example.com');
 
     let caught: unknown = null;
     await act(async () => {

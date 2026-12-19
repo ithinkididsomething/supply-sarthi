@@ -109,8 +109,13 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const ACTIVE_ORG_STORAGE_KEY = 'supply_sarthi_active_org_id';
 const AUTH_CONTEXT_CACHE_PREFIX = 'supply_sarthi_auth_context_v1:';
+const AUTH_CONTEXT_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const TRANSIENT_RETRY_DELAYS_MS = [250, 750] as const;
 const PROFILE_MISSING_RETRY_DELAYS_MS = [400, 800, 1200, 1500, 1500] as const;
+
+interface StoredUserContext extends CachedUserContext {
+  cachedAt?: number;
+}
 
 function getCacheKey(userId: string): string {
   return `${AUTH_CONTEXT_CACHE_PREFIX}${userId}`;
@@ -122,8 +127,15 @@ function readCachedContext(userId: string): CachedUserContext | null {
     if (!raw) {
       return null;
     }
-    const parsed = JSON.parse(raw) as Partial<CachedUserContext>;
+    const parsed = JSON.parse(raw) as Partial<StoredUserContext>;
     if (!Array.isArray(parsed.memberships)) {
+      return null;
+    }
+    if (
+      typeof parsed.cachedAt === 'number' &&
+      Date.now() - parsed.cachedAt > AUTH_CONTEXT_CACHE_TTL_MS
+    ) {
+      window.localStorage.removeItem(getCacheKey(userId));
       return null;
     }
     return {
@@ -143,7 +155,16 @@ function readCachedContext(userId: string): CachedUserContext | null {
 
 function writeCachedContext(userId: string, ctx: CachedUserContext): void {
   try {
-    window.localStorage.setItem(getCacheKey(userId), JSON.stringify(ctx));
+    // Strip contact PII (email/phone) from localStorage cache to reduce XSS/storage exposure
+    const sanitizedProfile: ProfileRow | null = ctx.profile
+      ? { ...ctx.profile, email: '', phone: null }
+      : null;
+    const payload: StoredUserContext = {
+      ...ctx,
+      profile: sanitizedProfile,
+      cachedAt: Date.now(),
+    };
+    window.localStorage.setItem(getCacheKey(userId), JSON.stringify(payload));
   } catch {
     // Ignore storage failures
   }
