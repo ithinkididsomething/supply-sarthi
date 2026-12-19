@@ -55,3 +55,11 @@
 - `complete_scan_handoff(p_handoff_id, p_device_id, p_resulting_scan_id?)` → atomically flips `pending`/`claimed` → `completed` (`already_completed` if zero rows updated)
 - `cancel_scan_handoff(p_handoff_id)` → cancels open handoff
 - `expire_stale_scan_handoffs()` → internal helper (revoked from `PUBLIC`, `anon`, `authenticated`)
+
+## AI Assistant Edge Function (`POST /functions/v1/ai-assistant`)
+- **Auth:** Caller Supabase JWT (`Authorization: Bearer <jwt>`). Verified via `get_my_context()` for active membership in `organization_id` with role `admin | warehouse_manager | inventory_staff` (`logistics_staff` and `viewer` return `403`).
+- **Behavior:** Read-only advisory assistant powered by Google Gemini (`@google/genai`, configurable via `GEMINI_MODEL`, default `gemini-3.5-flash-lite`). Executes allow-listed tools only (`get_low_stock`, `get_expiring_batches`, `get_location_utilization`, `get_shipment_status`, `get_recent_movements`) using the caller's JWT-scoped Supabase client so RLS applies (`service_role` is never used; raw SQL and stock mutations are prohibited).
+- **Limits:** `16 KB` max request body, `800` max prompt characters, `15` requests/minute per user (best-effort in-memory isolate limiter), `25s` Gemini timeout.
+- **Request:** `{ organization_id: string, mode: "qa" | "reorder_insights", prompt?: string }`
+- **Response (`200`):** `{ mode, answer: string, tools_used: string[], advisory: true, suggested_actions: Array<{ label_key: string, route: string }> }`
+- **Error codes:** `400` (`validation_error`, `disallowed_tool`, `invalid_request`), `401` (`unauthorized`), `403` (`forbidden`), `405` (`method_not_allowed`), `413` (`invalid_request`), `422` (`blocked_content`), `429` (`rate_limited` / `quota_exceeded`), `502` (`upstream_error`), `503` (`not_configured`), `504` (`timeout`).

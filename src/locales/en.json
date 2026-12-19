@@ -797,7 +797,9 @@
     "shipmentsSubtitle": "Lifecycle board, fleet vehicles, and live map in one place.",
     "insightsSubtitle": "Inventory, shipment, operations analytics, and alert history.",
     "settingsSubtitle": "Organization, people & roles, preferences, and app info.",
-    "scanSubtitle": "Scan barcodes, review detections, or run stock counts."
+    "scanSubtitle": "Scan barcodes, review detections, or run stock counts.",
+    "aiAssistant": "AI Assistant",
+    "aiAssistantSubtitle": "Read-only Gemini inventory Q&A and reorder insights."
   },
   "warehouseScope": {
     "label": "Warehouse scope",
@@ -1454,6 +1456,41 @@
   },
   "vehicles": {
     "capacity": "Capacity"
+  },
+  "ai": {
+    "navLabel": "AI Assistant",
+    "title": "Supply Sarthi AI Assistant",
+    "subtitle": "Ask natural-language questions about inventory, expiry, locations, or shipments, or generate read-only reorder insights.",
+    "advisoryBanner": "AI-generated, verify before acting. Suggestions are read-only and never modify stock automatically.",
+    "qaTitle": "Inventory Q&A",
+    "qaDescription": "Ask about low stock, expiring batches, warehouse occupancy, or active shipments.",
+    "promptLabel": "Ask a question about your organization's operations",
+    "promptPlaceholder": "e.g. Which items are below reorder level or expiring soon?",
+    "send": "Ask Assistant",
+    "sending": "Thinking...",
+    "clearChat": "Clear chat",
+    "emptyChat": "Ask a question or pick a quick prompt below to query your organization's live data.",
+    "youLabel": "You",
+    "assistantLabel": "AI Assistant",
+    "toolsUsed": "Read-only tools queried",
+    "maxCharsHint": "Max {{max}} characters",
+    "reorderTitle": "Reorder Insights",
+    "reorderDescription": "Analyze low-stock risk and suggested reorder quantities from recent stock movements.",
+    "generateReorder": "Generate Insights",
+    "refreshReorder": "Refresh Insights",
+    "loading": "Analyzing inventory and movement trends...",
+    "errorFallback": "Could not load AI assistant response. Please try again.",
+    "quickPrompts": {
+      "lowStock": "Which products are currently below their reorder level?",
+      "expiring": "Are any batches expiring soon or expired?",
+      "locations": "Which storage locations have the highest occupancy?",
+      "shipments": "What is the current shipment status summary?"
+    },
+    "actions": {
+      "openStock": "Review in Stock",
+      "openShipments": "Review Shipments",
+      "openAlerts": "Review Expiry Alerts"
+    }
   },
   "remoteQrPrompt": {
     "title": "Confirm linked device scan",

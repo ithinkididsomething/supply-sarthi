@@ -28,6 +28,7 @@ describe('4-role centralized permissions matrix', () => {
     expect(hasPermission('admin', 'shipments:write')).toBe(true);
     expect(hasPermission('admin', 'qr:generate')).toBe(true);
     expect(hasPermission('admin', 'requests:approve')).toBe(true);
+    expect(hasPermission('admin', 'ai:read')).toBe(true);
   });
 
   it('grants Manager full operational oversight while blocking technical administration', () => {
@@ -41,6 +42,7 @@ describe('4-role centralized permissions matrix', () => {
     expect(hasPermission('warehouse_manager', 'settings:users:operational')).toBe(true);
     expect(hasPermission('warehouse_manager', 'qr:generate')).toBe(true);
     expect(hasPermission('warehouse_manager', 'requests:approve')).toBe(true);
+    expect(hasPermission('warehouse_manager', 'ai:read')).toBe(true);
 
     // Explicitly excluded technical foundation controls
     expect(hasPermission('warehouse_manager', 'settings:org:write')).toBe(false);
@@ -78,6 +80,7 @@ describe('4-role centralized permissions matrix', () => {
     expect(hasPermission('inventory_staff', 'requests:create:shortage')).toBe(true);
     expect(hasPermission('inventory_staff', 'requests:approve')).toBe(false);
     expect(hasPermission('inventory_staff', 'locations:inspect')).toBe(true);
+    expect(hasPermission('inventory_staff', 'ai:read')).toBe(true);
   });
 
   it('scopes Logistics Staff to transportation with read-only stock/expiry/condition context', () => {
@@ -107,10 +110,12 @@ describe('4-role centralized permissions matrix', () => {
     expect(hasPermission('logistics_staff', 'requests:create:dispatch')).toBe(true);
     expect(hasPermission('logistics_staff', 'requests:create:shortage')).toBe(false);
     expect(hasPermission('logistics_staff', 'requests:approve')).toBe(false);
+    expect(hasPermission('logistics_staff', 'ai:read')).toBe(false);
   });
 
   it('denies legacy viewer write and admin permissions and handles null roles safely', () => {
     expect(hasPermission('viewer', 'dashboard:read')).toBe(true);
+    expect(hasPermission('viewer', 'ai:read')).toBe(false);
     expect(hasPermission('viewer', 'inventory:write')).toBe(false);
     expect(hasPermission('viewer', 'logistics:write')).toBe(false);
     expect(hasPermission('viewer', 'settings:users:write')).toBe(false);

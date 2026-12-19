@@ -23,6 +23,9 @@ import { StockWorkspacePage } from '@/features/stock/StockWorkspacePage';
 const DriverTripPage = lazy(() =>
   import('@/features/mobile/DriverTripPage').then((m) => ({ default: m.DriverTripPage })),
 );
+const AiAssistantPage = lazy(() =>
+  import('@/features/ai/AiAssistantPage').then((m) => ({ default: m.AiAssistantPage })),
+);
 const UiKitchenSinkPage = import.meta.env.DEV
   ? lazy(() =>
       import('@/features/dev/UiKitchenSinkPage').then((m) => ({ default: m.UiKitchenSinkPage })),
@@ -114,6 +117,15 @@ const router = createBrowserRouter([
               </RoleGuard>
             ),
             handle: { titleKey: 'ia.insights' },
+          },
+          {
+            path: 'assistant',
+            element: (
+              <RoleGuard permissions={['ai:read']}>
+                <AiAssistantPage />
+              </RoleGuard>
+            ),
+            handle: { titleKey: 'ia.aiAssistant' },
           },
           {
             path: 'settings',

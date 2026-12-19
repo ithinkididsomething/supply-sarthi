@@ -40,3 +40,38 @@
   "source_version": "1.0"
 }
 ```
+
+## 3. Read-Only AI Assistant (`POST /functions/v1/ai-assistant`)
+- **Auth**: `Authorization: Bearer <jwt>` (`admin | warehouse_manager | inventory_staff`). Uses the caller's JWT-scoped Supabase client for all Postgres reads (RLS enforced; `service_role` is never used).
+- **Behavior**: Read-only inventory Q&A and reorder insights via `@google/genai` function calling restricted to five allow-listed query tools (`get_low_stock`, `get_expiring_batches`, `get_location_utilization`, `get_shipment_status`, `get_recent_movements`). Never writes to inventory or executes raw SQL; UI always displays an advisory verification disclaimer.
+
+### Request
+```json
+{
+  "organization_id": "uuid",
+  "mode": "qa | reorder_insights",
+  "prompt": "Which products are currently below reorder level? (required for mode=qa, max 800 chars)"
+}
+```
+
+### Response (`200 OK`)
+```json
+{
+  "mode": "qa",
+  "answer": "Markdown/plain-text summary generated strictly from allow-listed tool results.",
+  "tools_used": ["get_low_stock"],
+  "advisory": true,
+  "suggested_actions": [{ "label_key": "ai.actions.openStock", "route": "/stock" }]
+}
+```
+
+### Error Codes (`4xx` / `5xx`)
+- `400 validation_error` / `disallowed_tool` / `invalid_request`: invalid JSON, missing/invalid UUID `organization_id`, invalid `mode`, disallowed function call, or missing/over-800-char `prompt`.
+- `401 unauthorized`: missing or invalid user JWT.
+- `403 forbidden`: caller is not an active `admin`, `warehouse_manager`, or `inventory_staff` member of `organization_id`.
+- `413 invalid_request`: request body exceeds `16384` bytes.
+- `422 blocked_content`: Gemini blocked response due to safety filters.
+- `429 rate_limited` / `quota_exceeded`: per-user rate limit (`15/min`) or upstream Gemini quota reached.
+- `502 upstream_error`: upstream Gemini API error.
+- `503 not_configured`: `GEMINI_API_KEY` secret is missing in Supabase Edge Function secrets.
+- `504 timeout`: Gemini request exceeded the `25s` timeout.

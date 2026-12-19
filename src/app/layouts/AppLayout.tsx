@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Bell,
+  Bot,
   Boxes,
   Check,
   ChevronDown,
@@ -109,6 +110,13 @@ const PRIMARY_NAV: readonly PrimaryNavItem[] = [
     to: '/insights',
     icon: BarChart3,
     permissions: ['reports:read', 'alerts:read'],
+  },
+  {
+    id: 'assistant',
+    labelKey: 'ia.aiAssistant',
+    to: '/assistant',
+    icon: Bot,
+    permissions: ['ai:read'],
   },
   {
     id: 'settings',

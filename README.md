@@ -203,12 +203,25 @@ npm run test:db      # Run pgTAP database & RLS suites (`supabase/tests/*.sql`)
      supabase link --project-ref <your-prod-ref>
      supabase db push
      ```
-   - Deploy the three Deno Edge Functions:
+   - Deploy the Edge Functions:
      ```bash
      supabase functions deploy ingest-location
      supabase functions deploy ingest-cv-event
      supabase functions deploy ingest-expiry-status
+     supabase functions deploy ai-assistant
      ```
+   - **AI Assistant (Google Gemini) Setup:**
+     1. Generate an API key in [Google AI Studio](https://aistudio.google.com/apikey).
+     2. Store the key in Supabase secrets only (never expose it in `VITE_*` or commit it):
+        ```bash
+        supabase secrets set GEMINI_API_KEY="<your-google-ai-studio-key>"
+        # Optional: override the default model (defaults to gemini-3.5-flash-lite)
+        supabase secrets set GEMINI_MODEL="gemini-3.5-flash-lite"
+        ```
+     3. For local development, add `GEMINI_API_KEY=...` to `supabase/functions/.env` (gitignored) and run:
+        ```bash
+        supabase functions serve ai-assistant --env-file supabase/functions/.env
+        ```
    - Configure Auth Redirect URLs (`/login`, `/reset-password`), enable backups, and optionally enable `.github/workflows/supabase-keepalive.yml` (pings REST & Auth every 3 days).
 
 2. **Web Frontend (Vercel)**

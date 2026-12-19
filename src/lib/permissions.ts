@@ -105,7 +105,9 @@ export type Permission =
   // Supply Sarthi 2.0: Location Intelligence & Condition Inspections
   | 'locations:inspect'
   // Supply Sarthi 2.0: QR Code Generation (STRICTLY Admin + Manager ONLY)
-  | 'qr:generate';
+  | 'qr:generate'
+  // AI Assistant: read-only Gemini Q&A and reorder insights
+  | 'ai:read';
 
 /**
  * Centralized 4-role RBAC permission matrix aligned with SUPPLY SARTHI's operational philosophy.
@@ -170,6 +172,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'requests:approve',
     'locations:inspect',
     'qr:generate',
+    'ai:read',
   ],
   warehouse_manager: [
     'dashboard:read',
@@ -217,6 +220,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'requests:approve',
     'locations:inspect',
     'qr:generate',
+    'ai:read',
   ],
   inventory_staff: [
     'dashboard:read',
@@ -244,6 +248,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'requests:create:receiving',
     'requests:create:shortage',
     'locations:inspect',
+    'ai:read',
   ],
   logistics_staff: [
     'dashboard:read',
