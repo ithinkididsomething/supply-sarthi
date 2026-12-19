@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { createContext, type ReactNode, useContext, useEffect, useMemo } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { fetchWarehouses, type WarehouseRow, warehouseKeys } from '@/services/warehouse.service';
@@ -13,6 +13,16 @@ interface WarehouseScopeContextValue {
 }
 
 const WarehouseScopeContext = createContext<WarehouseScopeContextValue | null>(null);
+
+function readStoredWarehouse(storageKey: string, orgId: string): string | undefined {
+  if (typeof window === 'undefined' || !orgId) return undefined;
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    return raw && raw !== 'all' ? raw : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export function WarehouseScopeProvider({ children }: { children: ReactNode }) {
   const { activeOrg } = useAuth();
@@ -32,11 +42,11 @@ export function WarehouseScopeProvider({ children }: { children: ReactNode }) {
 
   const warehouses = useMemo(() => data?.rows ?? [], [data?.rows]);
 
-  const storedWarehouse = useMemo(() => {
-    if (typeof window === 'undefined' || !orgId) return undefined;
-    const raw = window.localStorage.getItem(storageKey);
-    return raw && raw !== 'all' ? raw : undefined;
-  }, [orgId, storageKey]);
+  const [storedByOrg, setStoredByOrg] = useState<Record<string, string | undefined>>({});
+  const storedWarehouse =
+    storageKey in storedByOrg
+      ? storedByOrg[storageKey]
+      : readStoredWarehouse(storageKey, orgId);
 
   const warehouseId = urlWarehouse === 'all' ? undefined : (urlWarehouse ?? storedWarehouse);
 
@@ -53,20 +63,28 @@ export function WarehouseScopeProvider({ children }: { children: ReactNode }) {
     }
   }, [urlWarehouse, storedWarehouse, setSearchParams]);
 
-  const setWarehouseId = (id: string | undefined) => {
-    if (typeof window !== 'undefined' && orgId) {
-      window.localStorage.setItem(storageKey, id ?? 'all');
-    }
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (id) {
-        next.set('warehouse', id);
-      } else {
-        next.delete('warehouse');
+  const setWarehouseId = useCallback(
+    (id: string | undefined) => {
+      if (typeof window !== 'undefined' && orgId) {
+        try {
+          window.localStorage.setItem(storageKey, id ?? 'all');
+        } catch {
+          // Ignore storage errors
+        }
       }
-      return next;
-    });
-  };
+      setStoredByOrg((prev) => ({ ...prev, [storageKey]: id }));
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (id) {
+          next.set('warehouse', id);
+        } else {
+          next.delete('warehouse');
+        }
+        return next;
+      });
+    },
+    [orgId, setSearchParams, storageKey],
+  );
 
   const selectedWarehouse = useMemo(
     () => warehouses.find((w) => w.id === warehouseId),
