@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useCallback } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
@@ -10,10 +10,11 @@ import { DetectHistoryPanel } from '@/features/capture/DetectHistoryPanel';
 import { DeviceLinkCard } from '@/features/capture/DeviceLinkCard';
 import { QrGeneratorPanel } from '@/features/capture/QrGeneratorPanel';
 import { RecentScansCorrectionsPanel } from '@/features/capture/RecentScansCorrectionsPanel';
+import { ScanConfirmDialog } from '@/features/capture/ScanConfirmDialog';
 import { DetectionsPage } from '@/features/inventory/DetectionsPage';
 import { useDeviceSyncRoom } from '@/hooks/useDeviceSyncRoom';
 import { hasPermission } from '@/lib/permissions';
-import { autoAddQrPayload } from '@/lib/qr/autoAddQrProduct';
+import { autoAddQrPayload, type AutoAddQrResult } from '@/lib/qr/autoAddQrProduct';
 import { appendDetectHistory, type DetectHistoryEntry } from '@/lib/qr/detectHistory';
 import { parseSupplySarthiQr } from '@/lib/qr/productQrSchema';
 import { analyticsKeys } from '@/services/analytics.service';
@@ -31,9 +32,11 @@ export function ScanWorkspacePage() {
   const { activeOrg, activeRole } = useAuth();
   const orgId = activeOrg?.id ?? '';
   const canGenerateQr = hasPermission(activeRole, 'qr:generate');
+  const [confirmResult, setConfirmResult] = useState<AutoAddQrResult | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const processQrAndAutoAdd = useCallback(
-    async (raw: string) => {
+    async (raw: string, openPopup = false) => {
       if (!orgId) return;
       try {
         const res = await autoAddQrPayload(orgId, raw);
@@ -55,6 +58,10 @@ export function ScanWorkspacePage() {
             variant: 'success',
             title: t('qr.batchAdded', { batch: res.batchNumber }),
           });
+        }
+        if (openPopup && res.status !== 'invalid') {
+          setConfirmResult(res);
+          setConfirmOpen(true);
         }
       } catch (err) {
         pushToast({
@@ -97,7 +104,7 @@ export function ScanWorkspacePage() {
       if (saved) {
         void syncRoom.broadcastDetection(saved);
       }
-      void processQrAndAutoAdd(raw);
+      void processQrAndAutoAdd(raw, true);
     },
     [processQrAndAutoAdd, syncRoom],
   );
@@ -155,6 +162,11 @@ export function ScanWorkspacePage() {
           <DetectionsPage />
         </div>
       )}
+      <ScanConfirmDialog
+        open={confirmOpen}
+        result={confirmResult}
+        onClose={() => setConfirmOpen(false)}
+      />
     </WorkspaceLayout>
   );
 }

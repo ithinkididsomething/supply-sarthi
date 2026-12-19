@@ -267,6 +267,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     'reports:logistics',
     'requests:read',
     'requests:create:dispatch',
+    'qr:generate',
   ],
   viewer: [
     'dashboard:read',

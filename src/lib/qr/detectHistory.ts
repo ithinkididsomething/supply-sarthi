@@ -85,6 +85,17 @@ export function appendDetectHistory(
   return record;
 }
 
+export function removeDetectHistoryEntry(id: string): void {
+  if (typeof window === 'undefined') return;
+  const next = loadDetectHistory().filter((item) => item.id !== id);
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors
+  }
+  emitUpdate();
+}
+
 export function clearDetectHistory(): void {
   if (typeof window === 'undefined') return;
   try {

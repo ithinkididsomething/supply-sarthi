@@ -103,7 +103,7 @@ describe('4-role centralized permissions matrix', () => {
     expect(hasPermission('logistics_staff', 'audit:read')).toBe(false);
     expect(hasPermission('logistics_staff', 'audit:operational')).toBe(false);
     expect(hasPermission('logistics_staff', 'audit:self')).toBe(false);
-    expect(hasPermission('logistics_staff', 'qr:generate')).toBe(false);
+    expect(hasPermission('logistics_staff', 'qr:generate')).toBe(true);
     expect(hasPermission('logistics_staff', 'requests:create:dispatch')).toBe(true);
     expect(hasPermission('logistics_staff', 'requests:create:shortage')).toBe(false);
     expect(hasPermission('logistics_staff', 'requests:approve')).toBe(false);

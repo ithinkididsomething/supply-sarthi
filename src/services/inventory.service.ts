@@ -147,6 +147,35 @@ export async function createProduct(input: {
   return data;
 }
 
+export async function deleteProductBySku(orgId: string, sku: string): Promise<void> {
+  const normalized = sku.trim().toLowerCase();
+  if (!normalized) return;
+  if (isDemoSessionActive()) {
+    const prod = DEMO_PRODUCTS.find((p) => p.sku.toLowerCase() === normalized);
+    if (!prod) return;
+    const pIdx = DEMO_PRODUCTS.findIndex((p) => p.id === prod.id);
+    if (pIdx >= 0) DEMO_PRODUCTS.splice(pIdx, 1);
+    for (let i = DEMO_BATCHES.length - 1; i >= 0; i -= 1) {
+      if (DEMO_BATCHES[i]?.product_id === prod.id) {
+        DEMO_BATCHES.splice(i, 1);
+      }
+    }
+    for (let i = DEMO_INVENTORY_OVERVIEW.length - 1; i >= 0; i -= 1) {
+      if (DEMO_INVENTORY_OVERVIEW[i]?.product_id === prod.id) {
+        DEMO_INVENTORY_OVERVIEW.splice(i, 1);
+      }
+    }
+    persistDemoDb('all');
+    return;
+  }
+  const { error } = await supabase
+    .from('products')
+    .delete()
+    .eq('organization_id', orgId)
+    .eq('sku', sku.trim());
+  if (error) throw error;
+}
+
 export async function updateProduct(
   id: string,
   input: {

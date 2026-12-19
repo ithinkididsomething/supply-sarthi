@@ -1184,6 +1184,18 @@
       "linked": "Linked device"
     }
   },
+  "scanConfirm": {
+    "description": "Synced directly with the active database. You can remove any of the last 25 scanned items below.",
+    "last25Title": "Last 25 Scanned Items",
+    "deleteEntry": "Delete scanned item",
+    "deletedToast": "Removed {{label}} from history and database",
+    "title": {
+      "product_created": "New Product Added to Database",
+      "batch_created": "New Batch Added to Database",
+      "already_exists": "Product Already in Database",
+      "default": "Scan Confirmed"
+    }
+  },
   "requests": {
     "navLabel": "Requests",
     "title": "Requests & Tokens",

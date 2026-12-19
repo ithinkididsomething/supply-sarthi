@@ -1600,14 +1600,14 @@ export function CvCapturePage({ onQrPayloadDetected }: CvCapturePageProps = {}) 
                   </button>
                 </div>
               </div>
-              <div className="relative flex flex-1 items-center justify-center overflow-hidden px-4">
-                <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/20 bg-black">
+              <div className="relative flex flex-1 items-center justify-center overflow-hidden px-2">
+                <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/20 bg-black">
                   <video
                     ref={scannerVideoRef}
                     autoPlay
                     playsInline
                     muted
-                    className="aspect-square w-full object-cover"
+                    className="min-h-[65vh] w-full object-cover"
                   />
                   <ScanOverlay hint={t('cvCapture.liveScanHint')} />
                   {flashSuccess ? (
@@ -1647,7 +1647,7 @@ export function CvCapturePage({ onQrPayloadDetected }: CvCapturePageProps = {}) 
                   autoPlay
                   playsInline
                   muted
-                  className="aspect-[4/3] max-h-[28rem] w-full object-contain"
+                  className="min-h-[24rem] max-h-[34rem] w-full object-contain"
                 />
                 <ScanOverlay hint={t('cvCapture.liveScanHint')} />
                 {flashSuccess ? (
