@@ -164,19 +164,19 @@ html[data-theme='dark'] {
   --shadow-lg: 0 20px 40px -8px rgb(0 0 0 / 0.6);
 }
 
-/* Horizon Theme: strict ColorHunt #16115E / #3730AA / #FF653F / #FFC85C + #FAF8F5 / #FFFFFF */
+/* Horizon Theme: orange-forward (#FF653F / #C43818 / #FFC85C) + Midnight Indigo (#16115E / #3730AA) + #FAF8F5 / #FFFFFF */
 html[data-theme='horizon'] {
   color-scheme: light;
 
-  /* Exact requested Horizon design tokens */
+  /* Horizon orange-forward design tokens */
   --bg: #faf8f5;
   --surface: #ffffff;
   --border: rgb(22 17 94 / 0.12);
   --text: #16115e;
   --text-muted: #3b3775;
-  --primary: #3730aa;
-  --primary-hover: #2f2994;
-  --primary-active: #282280;
+  --primary: #c43818;
+  --primary-hover: #a62d12;
+  --primary-active: #8f260e;
   --accent: #ff653f;
   --accent-hover: #eb532e;
   --highlight: #ffc85c;
@@ -190,7 +190,7 @@ html[data-theme='horizon'] {
   --color-primary: var(--primary);
   --color-primary-foreground: #ffffff;
   --color-primary-hover: var(--primary-hover);
-  --color-primary-subtle: rgb(55 48 170 / 0.1);
+  --color-primary-subtle: #fff0eb;
 
   --color-accent: var(--accent);
   --color-accent-foreground: #16115e;
@@ -204,7 +204,7 @@ html[data-theme='horizon'] {
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
-  --color-surface-muted: #f4f3fa;
+  --color-surface-muted: #fff4ea;
   --color-surface-elevated: var(--surface);
   --color-border: var(--border);
   --color-border-strong: rgb(22 17 94 / 0.22);
@@ -214,17 +214,17 @@ html[data-theme='horizon'] {
   --color-text-subtle: #535085;
 
   --color-sidebar-bg: #16115e;
-  --color-sidebar-surface: rgb(55 48 170 / 0.45);
-  --color-sidebar-hover: #3730aa;
+  --color-sidebar-surface: rgb(255 101 63 / 0.14);
+  --color-sidebar-hover: rgb(255 101 63 / 0.22);
   --color-sidebar-border: rgb(255 255 255 / 0.14);
   --color-sidebar-text: #ffffff;
-  --color-sidebar-muted: rgb(255 255 255 / 0.8);
-  --color-sidebar-active-bg: #3730aa;
+  --color-sidebar-muted: rgb(255 255 255 / 0.82);
+  --color-sidebar-active-bg: #c43818;
   --color-sidebar-active-border: #ffc85c;
 
-  --color-success: #3730aa;
-  --color-success-bg: rgb(55 48 170 / 0.1);
-  --color-success-border: rgb(55 48 170 / 0.3);
+  --color-success: #146c35;
+  --color-success-bg: #e8f7ee;
+  --color-success-border: #7ad09c;
 
   --color-warning: #16115e;
   --color-warning-bg: rgb(255 200 92 / 0.36);
