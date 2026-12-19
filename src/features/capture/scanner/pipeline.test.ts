@@ -8,10 +8,7 @@ import { decodePngToPixelFrame } from './testPng';
 import { ZxingWasmEngine } from './wasmEngine';
 
 const FIXTURES_DIR = path.resolve(import.meta.dirname, '__fixtures__');
-const LOCAL_SAMPLE_PATH = path.resolve(
-  import.meta.dirname,
-  '../../../../cv_service/local_samples/sample_4symbols.png',
-);
+const LOCAL_SAMPLE_PATH = path.resolve(FIXTURES_DIR, 'sample_4symbols.png');
 
 const EXPECTED_CLEAN: Record<string, string[]> = {
   EAN13: ['8901234567890'],

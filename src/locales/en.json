@@ -9,7 +9,7 @@
     "allProducts": "All Products",
     "stockOverview": "Stock Overview",
     "stockMovements": "Stock Movements",
-    "cvCapture": "CV Scanner",
+    "cvCapture": "Scanner",
     "detections": "CV Detections",
     "productDetails": "Product Details",
     "warehouse": "Warehouse",
@@ -507,7 +507,7 @@
     "expiryDateLabel": "Expiry date",
     "batchNumberLabel": "Batch #",
     "productNameLabel": "Product name",
-    "signInRequired": "Please sign in again to access the CV scanner.",
+    "signInRequired": "Please sign in again to access the scanner.",
     "selectRequiredFields": "Select a product, warehouse, and positive quantity before submitting.",
     "noImageSelected": "Take or upload at least one image first.",
     "gateReasons": "Review flags",
@@ -653,7 +653,7 @@
     "searchResults": "Search Results",
     "newShipment": "New Shipment",
     "receiveStock": "Receive Stock",
-    "openScanner": "Open CV Scanner"
+    "openScanner": "Open Scanner"
   },
   "shortcuts": {
     "title": "Keyboard Shortcuts",
