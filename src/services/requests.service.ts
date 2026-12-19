@@ -173,9 +173,11 @@ export async function fetchOperationalRequests(
   category?: RequestCategory | 'all',
 ): Promise<OperationalRequest[]> {
   if (isDemoSessionActive()) {
-    return category && category !== 'all'
-      ? DEMO_REQUESTS.filter((r) => r.category === category)
-      : [...DEMO_REQUESTS];
+    const rows =
+      category && category !== 'all'
+        ? DEMO_REQUESTS.filter((r) => r.category === category)
+        : DEMO_REQUESTS;
+    return rows.map((r) => ({ ...r }));
   }
   let query = supabase
     .from('operational_requests' as never)
@@ -317,25 +319,35 @@ export async function updateRequestStatus(input: {
 }): Promise<void> {
   const nowIso = new Date().toISOString();
   if (isDemoSessionActive()) {
-    const req = DEMO_REQUESTS.find((r) => r.id === input.id);
-    if (!req) return;
-    req.status = input.status;
-    if (input.actualQty !== undefined) req.actual_qty = input.actualQty;
-    if (input.damagedQty !== undefined) req.damaged_qty = input.damagedQty;
-    req.activity.unshift({
+    const idx = DEMO_REQUESTS.findIndex((r) => r.id === input.id);
+    if (idx < 0) {
+      throw new Error(`Token ${input.id} not found.`);
+    }
+    const existing = DEMO_REQUESTS[idx]!;
+    const nextActivity = Array.isArray(existing.activity) ? [...existing.activity] : [];
+    const nextComments = Array.isArray(existing.comments) ? [...existing.comments] : [];
+    nextActivity.unshift({
       id: `act-${Date.now()}`,
       actor_name: input.actorName,
       action: `status.${input.status}`,
       created_at: nowIso,
     });
     if (input.comment?.trim()) {
-      req.comments.push({
+      nextComments.push({
         id: `cmt-${Date.now()}`,
         author_name: input.actorName,
         body: input.comment.trim(),
         created_at: nowIso,
       });
     }
+    DEMO_REQUESTS[idx] = {
+      ...existing,
+      status: input.status,
+      actual_qty: input.actualQty !== undefined ? input.actualQty : existing.actual_qty,
+      damaged_qty: input.damagedQty !== undefined ? input.damagedQty : existing.damaged_qty,
+      activity: nextActivity,
+      comments: nextComments,
+    };
     persistDemoDb('requests');
     return;
   }

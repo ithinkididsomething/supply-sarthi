@@ -95,6 +95,11 @@ export function ExecutiveApprovalsPanel() {
             : 'Rejected by Executive',
       }),
     onSuccess: async (_d, vars) => {
+      queryClient.setQueryData(
+        requestKeys.list(orgId, 'all'),
+        (prev: typeof requestsQuery.data) =>
+          prev ? prev.map((r) => (r.id === vars.id ? { ...r, status: vars.status } : r)) : prev,
+      );
       await queryClient.invalidateQueries({ queryKey: requestKeys.all });
       pushToast({
         variant: vars.status === 'approved' ? 'success' : 'warning',
@@ -102,6 +107,12 @@ export function ExecutiveApprovalsPanel() {
           vars.status === 'approved'
             ? t('executive.approvedToast', { token: vars.tokenCode })
             : t('executive.rejectedToast', { token: vars.tokenCode }),
+      });
+    },
+    onError: (err) => {
+      pushToast({
+        variant: 'error',
+        title: err instanceof Error ? err.message : t('errors.generic'),
       });
     },
   });
@@ -211,6 +222,7 @@ export function ExecutiveApprovalsPanel() {
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       <Button
+                        type="button"
                         size="sm"
                         disabled={approveMutation.isPending}
                         onClick={() =>
@@ -225,6 +237,7 @@ export function ExecutiveApprovalsPanel() {
                         {t('requests.approve')}
                       </Button>
                       <Button
+                        type="button"
                         size="sm"
                         variant="ghost"
                         disabled={approveMutation.isPending}
