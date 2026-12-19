@@ -110,7 +110,7 @@ export function LoginPage() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-md bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary-foreground)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+        className="w-full cursor-pointer rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--color-primary-foreground)] shadow-sm transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
       >
         {submitting ? t('auth.signingIn') : t('auth.signIn')}
       </button>

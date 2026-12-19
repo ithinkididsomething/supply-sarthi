@@ -352,6 +352,42 @@
       "condition_alert": "Condition Alert"
     }
   },
+  "landing": {
+    "badge": "Smart Warehouse & Logistics OS",
+    "platformPill": "Web + Android APK",
+    "heroTitle": "One unified view from warehouse bin to final delivery.",
+    "heroSubtitle": "Connect products, hierarchical storage locations, offline QR & barcode scanning, token approvals, shelf-life reminders, and live fleet tracking in one operational command center.",
+    "previewHeading": "Connected Ecosystem",
+    "previewStatus": "All modules linked",
+    "welcomeTitle": "Welcome back",
+    "mobileTagline": "Track every product, location, approval token, and shipment in real time — even offline on the warehouse floor.",
+    "switchLang": "Switch language",
+    "footerLeft": "Built for fast, accountable supply chains.",
+    "footerRight": "Bilingual EN / HI · Signed Android App",
+    "stats": {
+      "hubsValue": "3 Hubs",
+      "hubsLabel": "8 mapped bays & bins",
+      "rolesValue": "4 Roles",
+      "rolesLabel": "Centralized RBAC",
+      "formatsValue": "12+ Codes",
+      "formatsLabel": "Offline QR & barcode"
+    },
+    "chips": {
+      "locations": "Exact bin tracking",
+      "alerts": "Proactive expiry alerts",
+      "tokens": "3-stage approvals"
+    },
+    "features": {
+      "inventoryTitle": "Unified Inventory",
+      "inventoryDesc": "Track available, reserved, incoming, and shelf-life stock across every bay.",
+      "scannerTitle": "Offline Scanner & QR",
+      "scannerDesc": "On-device barcode & JSON QR decoding with instant catalog sync.",
+      "logisticsTitle": "Fleet & Calendar",
+      "logisticsDesc": "List, Lifecycle board, Calendar schedule, and live vehicle tracking.",
+      "rbacTitle": "Token Accountability",
+      "rbacDesc": "Logistics → Manager → Executive approvals with immutable history."
+    }
+  },
   "reports": {
     "title": "Operational Reports",
     "description": "Aggregated warehouse and shipment analytics with capped CSV export.",
