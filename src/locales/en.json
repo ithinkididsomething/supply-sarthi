@@ -327,7 +327,22 @@
     "description": "Low stock thresholds, failed deliveries, and stale vehicle telemetry.",
     "severity": "Severity",
     "type": "Alert Type",
-    "detail": "Details"
+    "detail": "Details",
+    "severities": {
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Info"
+    },
+    "types": {
+      "low_stock": "Low Stock",
+      "out_of_stock": "Out of Stock",
+      "expiry_expired": "Expired Batch",
+      "expiry_critical": "Expiring Soon (≤7d)",
+      "expiry_warning": "Shelf-Life Warning",
+      "delivery_failed": "Delivery Failed",
+      "stale_telemetry": "Stale Tracking",
+      "condition_alert": "Condition Alert"
+    }
   },
   "reports": {
     "title": "Operational Reports",

@@ -327,7 +327,22 @@
     "description": "कम स्टॉक स्तर, विफल डिलीवरी और पुरानी वाहन स्थिति।",
     "severity": "गंभीरता",
     "type": "अलर्ट प्रकार",
-    "detail": "विवरण"
+    "detail": "विवरण",
+    "severities": {
+      "critical": "गंभीर",
+      "warning": "चेतावनी",
+      "info": "जानकारी"
+    },
+    "types": {
+      "low_stock": "कम स्टॉक",
+      "out_of_stock": "स्टॉक समाप्त",
+      "expiry_expired": "समाप्त बैच",
+      "expiry_critical": "जल्द समाप्ति (≤7 दिन)",
+      "expiry_warning": "शेल्फ-लाइफ चेतावनी",
+      "delivery_failed": "डिलीवरी विफल",
+      "stale_telemetry": "पुरानी ट्रैकिंग",
+      "condition_alert": "स्थिति अलर्ट"
+    }
   },
   "reports": {
     "title": "परिचालन रिपोर्ट",
