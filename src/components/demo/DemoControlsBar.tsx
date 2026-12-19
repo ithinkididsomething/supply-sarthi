@@ -1,12 +1,4 @@
-import {
-  ChevronDown,
-  ChevronUp,
-  QrCode,
-  RotateCcw,
-  ScanLine,
-  Sparkles,
-  Truck,
-} from 'lucide-react';
+import { QrCode, RotateCcw, ScanLine, Sparkles, Truck, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -29,7 +21,7 @@ export function DemoControlsBar() {
   const navigate = useNavigate();
   const { activeRole, isDemoSession, setDemoRole } = useAuth();
   const { pushToast } = useToast();
-  const [collapsed, setCollapsed] = useState(true);
+  const [open, setOpen] = useState(false);
 
   if (!isDemoSession || !setDemoRole) {
     return null;
@@ -52,82 +44,108 @@ export function DemoControlsBar() {
     <div
       role="region"
       aria-label={t('demoTools.label')}
-      className="border-b border-[var(--color-primary)]/25 bg-[var(--color-primary-subtle)]/60 px-3 py-1.5 sm:px-4 lg:px-6"
+      className="pointer-events-none fixed right-3 bottom-20 z-40 flex flex-col items-end gap-2 lg:bottom-4 lg:right-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-primary)]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t('demoTools.label')}</span>
-          </span>
+      {open ? (
+        <div className="pointer-events-auto w-64 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-3 shadow-lg">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--color-primary)]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('demoTools.label')}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={t('demoTools.collapse')}
+              className="cursor-pointer rounded p-1 text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
 
-          {!collapsed ? (
-            <div className="ml-1 flex flex-wrap items-center gap-1" role="group" aria-label={t('demoTools.switchRole')}>
-              {PRIMARY_ROLES.map((role) => {
-                const isActive = activeRole === role;
-                return (
-                  <button
-                    key={role}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setDemoRole(role)}
-                    className={cn(
-                      'cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors',
-                      isActive
-                        ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
-                        : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)]',
-                    )}
-                  >
-                    {t(SHORT_ROLE_KEYS[role])}
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-        </div>
+          <div
+            className="mb-3 grid grid-cols-2 gap-1.5"
+            role="group"
+            aria-label={t('demoTools.switchRole')}
+          >
+            {PRIMARY_ROLES.map((role) => {
+              const isActive = activeRole === role;
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setDemoRole(role)}
+                  className={cn(
+                    'cursor-pointer rounded-md border px-2 py-1 text-xs font-medium transition-colors',
+                    isActive
+                      ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
+                      : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)]',
+                  )}
+                >
+                  {t(SHORT_ROLE_KEYS[role])}
+                </button>
+              );
+            })}
+          </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {!collapsed ? (
-            <>
-              <Button type="button" size="sm" variant="secondary" onClick={() => navigate('/scan')}>
-                <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('demoTools.quickScan')}
-              </Button>
-              {canGenerateQr ? (
-                <Button type="button" size="sm" variant="secondary" onClick={() => navigate('/scan?tab=qr')}>
-                  <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t('demoTools.quickQr')}
-                </Button>
-              ) : null}
+          <div className="grid grid-cols-2 gap-1.5 border-t border-[var(--color-border)] pt-2.5">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setOpen(false);
+                navigate('/scan');
+              }}
+            >
+              <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('demoTools.quickScan')}
+            </Button>
+            {canGenerateQr ? (
               <Button
                 type="button"
                 size="sm"
                 variant="secondary"
-                onClick={() => navigate(`/shipments?action=new&t=${Date.now()}`)}
+                onClick={() => {
+                  setOpen(false);
+                  navigate('/scan?tab=qr');
+                }}
               >
-                <Truck className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('demoTools.quickShipment')}
+                <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('demoTools.quickQr')}
               </Button>
-              <Button type="button" size="sm" variant="ghost" onClick={handleResetDemoDb}>
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('demoTools.resetDb')}
-              </Button>
-            </>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => setCollapsed((prev) => !prev)}
-            aria-label={collapsed ? t('demoTools.expand') : t('demoTools.collapse')}
-            className="cursor-pointer rounded p-1 text-[var(--color-text-muted)] hover:bg-[var(--color-surface)]"
-          >
-            {collapsed ? (
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setOpen(false);
+                navigate(`/shipments?action=new&t=${Date.now()}`);
+              }}
+            >
+              <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('demoTools.quickShipment')}
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={handleResetDemoDb}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('demoTools.resetDb')}
+            </Button>
+          </div>
         </div>
-      </div>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-label={open ? t('demoTools.collapse') : t('demoTools.expand')}
+        title={t('demoTools.label')}
+        className="pointer-events-auto inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--color-primary)]/40 bg-[var(--color-primary)] text-white shadow-md transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+      >
+        <Sparkles className="h-4 w-4" aria-hidden="true" />
+      </button>
     </div>
   );
 }
