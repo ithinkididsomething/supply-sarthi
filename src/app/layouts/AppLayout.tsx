@@ -36,6 +36,7 @@ import { EntityDrawersHost } from '@/components/drawer/EntityDrawers';
 import { CommandPalette } from '@/components/navigation/CommandPalette';
 import { Dialog } from '@/components/ui/Dialog';
 import { IncomingHandoffHost } from '@/features/capture/handoff/IncomingHandoffPrompt';
+import { useAlertNotifications } from '@/hooks/useAlertNotifications';
 import { useDemoDbSync } from '@/hooks/useDemoDbSync';
 import { useOrgRealtimeSync } from '@/hooks/useOrgRealtimeSync';
 import { APP_LOGO_SRC, APP_NAME } from '@/lib/config/brand';
@@ -184,6 +185,7 @@ function AppLayoutShell() {
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
   );
   useDemoDbSync();
+  useAlertNotifications(activeOrg?.id ?? '');
   const realtimeState = useOrgRealtimeSync(activeOrg?.id ?? '');
   const effectiveRealtimeState = isOffline ? 'offline' : realtimeState;
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
