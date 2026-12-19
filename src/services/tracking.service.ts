@@ -39,6 +39,9 @@ export async function fetchTrackingHistory(
   vehicleId: string,
   limit = 50,
 ): Promise<TrackingEventRecord[]> {
+  if (isDemoSessionActive()) {
+    return [];
+  }
   const { data, error } = await supabase
     .from('tracking_events' as never)
     .select('*')

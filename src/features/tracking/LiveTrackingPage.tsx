@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/AuthProvider';
 import { EmptyState, ErrorState, LoadingState } from '@/components/feedback/StateViews';
@@ -12,6 +12,7 @@ import {
   WarehouseMarker,
 } from '@/components/maps/MapLayers';
 import { PageHeader } from '@/components/navigation/PageHeader';
+import { isDemoSessionActive } from '@/lib/demo/hackathonData';
 import { mapAppError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase/client';
 import {
@@ -44,10 +45,11 @@ export function LiveTrackingPage() {
   const queryClient = useQueryClient();
   const { activeOrg } = useAuth();
   const orgId = activeOrg?.id ?? '';
+  const channelInstanceId = useId().replace(/:/g, '');
 
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [realtimeStatus, setRealtimeStatus] = useState<'connected' | 'reconnecting' | 'polling'>(
-    'connected',
+    () => (isDemoSessionActive() ? 'polling' : 'connected'),
   );
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [playbackIdx, setPlaybackIdx] = useState<number | null>(null);
@@ -94,12 +96,12 @@ export function LiveTrackingPage() {
 
   // Targeted monotonic Realtime merge for vehicle_current_locations (shipments synced centrally in useOrgRealtimeSync)
   useEffect(() => {
-    if (!orgId) {
+    if (!orgId || isDemoSessionActive()) {
       return;
     }
 
     const channel = supabase
-      .channel(`org-tracking-${orgId}`)
+      .channel(`org-tracking-${orgId}-${channelInstanceId}`)
       .on(
         'postgres_changes',
         {
@@ -137,7 +139,7 @@ export function LiveTrackingPage() {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [orgId, activeVehicleId, queryClient]);
+  }, [orgId, activeVehicleId, channelInstanceId, queryClient]);
 
   const currentLoc = useMemo(
     () => (locationsQuery.data ?? []).find((l) => l.vehicle_id === activeVehicleId) ?? null,
@@ -175,6 +177,11 @@ export function LiveTrackingPage() {
       .then((est) => {
         if (!cancelled) {
           setRouteEstimate(est);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setRouteEstimate(null);
         }
       });
     return () => {
