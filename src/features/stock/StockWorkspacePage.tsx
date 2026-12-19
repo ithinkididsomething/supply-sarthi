@@ -9,6 +9,7 @@ import { StockOverviewPage } from '@/features/inventory/StockOverviewPage';
 import { LocationIntelligencePanel } from '@/features/locations/LocationIntelligencePanel';
 import { LocationOccupancyPage } from '@/features/locations/LocationOccupancyPage';
 import { LocationsPage } from '@/features/locations/LocationsPage';
+import { WarehouseInventoryMap } from '@/features/locations/WarehouseInventoryMap';
 import { StockMovementsPage } from '@/features/movements/StockMovementsPage';
 import { ProductsPage } from '@/features/products/ProductsPage';
 import { WarehousesPage } from '@/features/warehouse/WarehousesPage';
@@ -110,6 +111,7 @@ export function StockWorkspacePage() {
         ) : activeTab === 'locations' ? (
           <div className="space-y-6">
             {manageWarehouses ? <WarehousesPage /> : null}
+            <WarehouseInventoryMap />
             <LocationsPage />
             <LocationOccupancyPage />
             <LocationIntelligencePanel />
