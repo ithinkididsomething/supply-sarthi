@@ -833,7 +833,25 @@
     },
     "views": {
       "list": "सूची",
-      "board": "लाइफसाइकल बोर्ड"
+      "board": "लाइफसाइकल बोर्ड",
+      "calendar": "कैलेंडर"
+    },
+    "calendar": {
+      "today": "आज",
+      "prevMonth": "पिछला महीना",
+      "nextMonth": "अगला महीना",
+      "selectedDayTitle": "{{date}} को शिपमेंट",
+      "noShipmentsOnDay": "इस तारीख के लिए कोई शिपमेंट निर्धारित नहीं है।",
+      "moreCount": "+{{count}} और",
+      "weekdays": {
+        "sun": "रवि",
+        "mon": "सोम",
+        "tue": "मंगल",
+        "wed": "बुध",
+        "thu": "गुरु",
+        "fri": "शुक्र",
+        "sat": "शनि"
+      }
     }
   },
   "insightsWorkspace": {

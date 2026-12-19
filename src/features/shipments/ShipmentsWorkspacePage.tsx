@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { LayoutGrid, List, Plus } from 'lucide-react';
+import { CalendarDays, LayoutGrid, List, Plus } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/feedback/StateViews';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { WorkspaceLayout, useWorkspaceTab } from '@/components/layout/WorkspaceLayout';
 import { Button } from '@/components/ui/Button';
+import { ShipmentsCalendarView } from '@/features/shipments/ShipmentsCalendarView';
 import { ShipmentsPage } from '@/features/shipments/ShipmentsPage';
 import { VehiclesPage } from '@/features/vehicles/VehiclesPage';
 import { hasPermission } from '@/lib/permissions';
@@ -50,7 +51,7 @@ export function ShipmentsWorkspacePage() {
     actionParam === 'new' || Boolean(productIdParam) || Boolean(fromTokenParam);
   const urlTriggerSig = shouldOpenFromUrl ? `${actionParam ?? ''}|${productIdParam ?? ''}|${fromTokenParam ?? ''}|${triggerKey}` : '';
 
-  const [viewMode, setViewMode] = useState<'list' | 'board'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'board' | 'calendar'>('list');
   const [createOpen, setCreateOpen] = useState(shouldOpenFromUrl);
   const [seenUrlSig, setSeenUrlSig] = useState(urlTriggerSig);
 
@@ -63,7 +64,7 @@ export function ShipmentsWorkspacePage() {
   const boardQuery = useQuery({
     queryKey: shipmentKeys.list(orgId, 1, '', warehouseId ?? 'all'),
     queryFn: () => fetchShipments({ orgId, page: 1, pageSize: 50, warehouseId }),
-    enabled: Boolean(orgId) && activeTab === 'shipments' && viewMode === 'board',
+    enabled: Boolean(orgId) && activeTab === 'shipments' && viewMode !== 'list',
   });
 
   return (
@@ -89,6 +90,14 @@ export function ShipmentsWorkspacePage() {
               >
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('shipmentsWorkspace.views.board')}
+              </Button>
+              <Button
+                size="sm"
+                variant={viewMode === 'calendar' ? 'primary' : 'ghost'}
+                onClick={() => setViewMode('calendar')}
+              >
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                {t('shipmentsWorkspace.views.calendar')}
               </Button>
             </div>
             {canWrite ? (
@@ -120,6 +129,11 @@ export function ShipmentsWorkspacePage() {
             embedded
             externalCreateOpen={createOpen}
             onExternalCreateClose={() => setCreateOpen(false)}
+          />
+        ) : viewMode === 'calendar' ? (
+          <ShipmentsCalendarView
+            rows={boardQuery.data?.rows ?? []}
+            onSelectShipment={(id) => openDrawer('shipment', id)}
           />
         ) : (
           <div className="flex gap-3 overflow-x-auto pb-3">

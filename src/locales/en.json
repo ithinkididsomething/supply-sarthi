@@ -833,7 +833,25 @@
     },
     "views": {
       "list": "List",
-      "board": "Lifecycle board"
+      "board": "Lifecycle board",
+      "calendar": "Calendar"
+    },
+    "calendar": {
+      "today": "Today",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "selectedDayTitle": "Shipments on {{date}}",
+      "noShipmentsOnDay": "No shipments scheduled for this date.",
+      "moreCount": "+{{count}} more",
+      "weekdays": {
+        "sun": "Sun",
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat"
+      }
     }
   },
   "insightsWorkspace": {
