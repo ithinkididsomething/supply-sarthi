@@ -6,7 +6,6 @@ import {
   Boxes,
   Clock,
   Navigation,
-  PlugZap,
   ShieldCheck,
   Truck,
   Users,
@@ -29,10 +28,10 @@ import { LogisticsWorkflowPanel } from '@/features/dashboard/LogisticsWorkflowPa
 import { useOrgRealtimeSync } from '@/hooks/useOrgRealtimeSync';
 import { classifyFreshness } from '@/lib/tracking/freshness';
 import { formatDateTime, formatNumber } from '@/lib/utils/formatters';
+import { analyticsKeys, fetchAlertsFeed } from '@/services/analytics.service';
 import { auditKeys, fetchAuditLogs } from '@/services/audit.service';
 import {
   fetchBatchExpiryStatuses,
-  fetchIntegrationHealthSummary,
   fetchProductConditions,
   integrationKeys,
 } from '@/services/integrations.service';
@@ -48,11 +47,13 @@ export function AdminTechnicalOverview() {
   const orgId = activeOrg?.id ?? '';
   const realtimeState = useOrgRealtimeSync(orgId);
 
-  const healthQuery = useQuery({
-    queryKey: integrationKeys.health(orgId),
-    queryFn: () => fetchIntegrationHealthSummary(orgId),
+  const alertsQuery = useQuery({
+    queryKey: analyticsKeys.alerts(orgId),
+    queryFn: () => fetchAlertsFeed(orgId),
     enabled: Boolean(orgId),
   });
+  const criticalAlertCount = (alertsQuery.data ?? []).filter((a) => a.severity === 'critical').length;
+  const totalAlertCount = (alertsQuery.data ?? []).length;
   const membersQuery = useQuery({
     queryKey: ['organization-members', orgId, 1, ''],
     queryFn: () => fetchOrganizationMembers(orgId, 1, 50, ''),
@@ -93,20 +94,34 @@ export function AdminTechnicalOverview() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm">
-              <PlugZap className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
-              <span>{t('roleDashboards.admin.integrations')}</span>
+              <AlertTriangle
+                className={
+                  criticalAlertCount > 0
+                    ? 'h-4 w-4 text-[var(--color-critical)]'
+                    : 'h-4 w-4 text-[var(--color-warning)]'
+                }
+                aria-hidden="true"
+              />
+              <span>{t('roleDashboards.admin.openAlerts')}</span>
             </CardTitle>
-            <CardDescription>{t('roleDashboards.admin.integrationsDesc')}</CardDescription>
+            <CardDescription>{t('roleDashboards.admin.openAlertsDesc')}</CardDescription>
           </CardHeader>
-          <CardContent className="flex items-center justify-between">
-            <span className="text-xl font-bold text-[var(--color-text)]">
-              {formatNumber(healthQuery.data?.clients.length ?? 0, i18n.language)}
-            </span>
+          <CardContent className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-xl font-bold text-[var(--color-text)]">
+                {formatNumber(totalAlertCount, i18n.language)}
+              </span>
+              {criticalAlertCount > 0 ? (
+                <Badge variant="critical">
+                  {t('roleDashboards.admin.criticalCount', { count: criticalAlertCount })}
+                </Badge>
+              ) : null}
+            </div>
             <Link
-              to="/settings?tab=integrations"
+              to="/insights?tab=alerts"
               className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline"
             >
-              <span>{t('roleDashboards.admin.manage')}</span>
+              <span>{t('roleDashboards.admin.reviewAlerts')}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </CardContent>
