@@ -20,6 +20,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: '3.6.0'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Supabase CLI & Docker
+        run: |
+          supabase --version
+          docker info --format '{{.ServerVersion}}'
+
+      - name: Start local Supabase & reset database
+        run: |
+          supabase start
+          npm run db:reset
+
+      - name: Database tests
+        if: hashFiles('supabase/tests/*.sql') != ''
+        run: npm run test:db
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -34,16 +55,3 @@ jobs:
 
       - name: Secret hygiene check
         run: bash scripts/secret-scan.sh
-
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
-      - name: Start local Supabase & run DB checks
-        run: |
-          supabase start
-          npm run db:reset
-          if ls supabase/tests/*.sql >/dev/null 2>&1; then
-            npm run test:db
-          fi
-        if: always()
