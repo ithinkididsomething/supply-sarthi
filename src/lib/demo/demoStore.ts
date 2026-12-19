@@ -9,7 +9,7 @@ import type { ShipmentRow } from '@/services/shipment.service';
 import type { OperationalRequest } from '@/services/requests.service';
 import { supabase } from '@/lib/supabase/client';
 
-export const DEMO_DB_STORAGE_KEY = 'supply-sarthi:demo-db:v2';
+export const DEMO_DB_STORAGE_KEY = 'supply-sarthi:demo-db:v3';
 export const DEMO_DB_EVENT = 'supply-sarthi:demo-db-updated';
 
 export type DemoDbSlice =
@@ -22,7 +22,7 @@ export type DemoDbSlice =
   | 'all';
 
 export interface DemoDbSnapshot {
-  version: 2;
+  version: 3;
   updatedAt: string;
   senderId?: string;
   products?: ProductRow[];
@@ -64,7 +64,7 @@ function readSnapshotFromStorage(): DemoDbSnapshot | null {
     const raw = window.localStorage.getItem(DEMO_DB_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as DemoDbSnapshot;
-    if (!parsed || parsed.version !== 2) return null;
+    if (!parsed || parsed.version !== 3) return null;
     return parsed;
   } catch {
     return null;
@@ -93,7 +93,7 @@ export function hydrateDemoDbFromStorage(): boolean {
 }
 
 export function applyRemoteDemoDbSnapshot(snap: DemoDbSnapshot): boolean {
-  if (!registeredTargets || !snap || snap.version !== 2) return false;
+  if (!registeredTargets || !snap || snap.version !== 3) return false;
   if (snap.senderId && snap.senderId === INSTANCE_SENDER_ID) return false;
   replaceArray(registeredTargets.products, snap.products);
   replaceArray(registeredTargets.batches, snap.batches);
@@ -115,7 +115,7 @@ export function applyRemoteDemoDbSnapshot(snap: DemoDbSnapshot): boolean {
 function buildSnapshot(): DemoDbSnapshot | null {
   if (!registeredTargets) return null;
   return {
-    version: 2,
+    version: 3,
     updatedAt: new Date().toISOString(),
     senderId: INSTANCE_SENDER_ID,
     products: registeredTargets.products,

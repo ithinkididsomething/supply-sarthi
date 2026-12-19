@@ -678,6 +678,120 @@ export const DEMO_INVENTORY_OVERVIEW: InventoryOverviewRow[] = [
   },
 ];
 
+interface ExtraProductSeed {
+  id: string;
+  sku: string;
+  name: string;
+  brand: string;
+  category: string;
+  unit: string;
+  barcode: string;
+  reorder: number;
+  whId: 'wh-del' | 'wh-mum' | 'wh-blr';
+  whName: string;
+  locId: string;
+  locCode: string;
+  batchCode: string;
+  mfgDaysAgo: number;
+  expDays: number | null;
+  onHand: number;
+  reserved: number;
+  incoming: number;
+  desc: string;
+  condition?: 'normal' | 'damaged' | 'requires_inspection' | 'quarantined';
+  conditionNote?: string;
+}
+
+const EXTRA_PRODUCT_SEEDS: ExtraProductSeed[] = [
+  // Durable Toys & Games (KiddoCraft)
+  { id: 'prod-9', sku: 'SKU-TOYS-09', name: 'Magnetic Geometry Tile Kit (48pc)', brand: 'KiddoCraft', category: 'Toys & Games', unit: 'box', barcode: '8901234567909', reorder: 100, whId: 'wh-del', whName: 'Delhi NCR Central Hub', locId: 'loc-1', locCode: 'DEL-RACK-A1', batchCode: 'B-TOYS-2619', mfgDaysAgo: 45, expDays: null, onHand: 420, reserved: 60, incoming: 100, desc: 'STEM magnetic tiles in retail display box' },
+  { id: 'prod-10', sku: 'SKU-TOYS-10', name: 'Die-Cast Construction Fleet (6pk)', brand: 'KiddoCraft', category: 'Toys & Games', unit: 'pack', barcode: '8901234567910', reorder: 80, whId: 'wh-blr', whName: 'Bengaluru Distribution Hub', locId: 'loc-3', locCode: 'BLR-SHELF-C1', batchCode: 'B-TOYS-2620', mfgDaysAgo: 60, expDays: null, onHand: 36, reserved: 12, incoming: 120, desc: 'Low-stock holiday pack awaiting restock' },
+  { id: 'prod-11', sku: 'SKU-TOYS-11', name: 'Hardwood Balance Bike Frame', brand: 'KiddoCraft', category: 'Toys & Games', unit: 'unit', barcode: '8901234567911', reorder: 40, whId: 'wh-del', whName: 'Delhi NCR Central Hub', locId: 'loc-8', locCode: 'DEL-ZONE-A2', batchCode: 'B-TOYS-2621', mfgDaysAgo: 30, expDays: null, onHand: 95, reserved: 25, incoming: 0, desc: 'Flat-pack birchwood kids trainer bike' },
+
+  // Automotive Tyres & Wheels (GripMax Tyres)
+  { id: 'prod-12', sku: 'SKU-TYRE-12', name: 'Highway Rib Truck Tyre 20in', brand: 'GripMax Tyres', category: 'Automotive', unit: 'unit', barcode: '8901234567912', reorder: 60, whId: 'wh-mum', whName: 'Mumbai Port Hub', locId: 'loc-2', locCode: 'MUM-PORT-B2', batchCode: 'B-TYRE-2622', mfgDaysAgo: 80, expDays: null, onHand: 210, reserved: 40, incoming: 80, desc: 'Heavy-duty commercial highway radial tyre' },
+  { id: 'prod-13', sku: 'SKU-TYRE-13', name: 'City Commuter Scooter Tyre 12in', brand: 'GripMax Tyres', category: 'Automotive', unit: 'unit', barcode: '8901234567913', reorder: 120, whId: 'wh-blr', whName: 'Bengaluru Distribution Hub', locId: 'loc-3', locCode: 'BLR-SHELF-C1', batchCode: 'B-TYRE-2623', mfgDaysAgo: 25, expDays: null, onHand: 64, reserved: 14, incoming: 200, desc: 'Tubeless puncture-resistant commuter tyre' },
+  { id: 'prod-14', sku: 'SKU-WHEL-14', name: 'Forged Steel Forklift Rim 15in', brand: 'GripMax Tyres', category: 'Automotive', unit: 'unit', barcode: '8901234567914', reorder: 30, whId: 'wh-mum', whName: 'Mumbai Port Hub', locId: 'loc-2', locCode: 'MUM-PORT-B2', batchCode: 'B-WHEL-2624', mfgDaysAgo: 90, expDays: null, onHand: 0, reserved: 0, incoming: 45, desc: 'Out-of-stock heavy forklift wheel rim' },
+
+  // Office & Warehouse Furniture (DeskForge)
+  { id: 'prod-15', sku: 'SKU-TABL-15', name: 'Ergonomic Mesh Task Chair', brand: 'DeskForge', category: 'Furniture', unit: 'box', barcode: '8901234567915', reorder: 50, whId: 'wh-del', whName: 'Delhi NCR Central Hub', locId: 'loc-1', locCode: 'DEL-RACK-A1', batchCode: 'B-TABL-2625', mfgDaysAgo: 55, expDays: null, onHand: 165, reserved: 30, incoming: 50, desc: 'Lumbar-support swivel office chair (flat-pack)' },
+  { id: 'prod-16', sku: 'SKU-TABL-16', name: 'Folding Packing Bench 6ft', brand: 'DeskForge', category: 'Furniture', unit: 'unit', barcode: '8901234567916', reorder: 25, whId: 'wh-blr', whName: 'Bengaluru Distribution Hub', locId: 'loc-3', locCode: 'BLR-SHELF-C1', batchCode: 'B-TABL-2626', mfgDaysAgo: 40, expDays: null, onHand: 18, reserved: 8, incoming: 40, desc: 'Powder-coated steel dispatch station bench', condition: 'requires_inspection', conditionNote: 'Minor frame scratch reported on 3 cartons' },
+  { id: 'prod-17', sku: 'SKU-CART-17', name: 'Heavy-Duty Platform Trolley 300kg', brand: 'DeskForge', category: 'Furniture', unit: 'unit', barcode: '8901234567917', reorder: 20, whId: 'wh-mum', whName: 'Mumbai Port Hub', locId: 'loc-4', locCode: 'MUM-BIN-B4', batchCode: 'B-CART-2627', mfgDaysAgo: 70, expDays: null, onHand: 74, reserved: 10, incoming: 0, desc: 'Foldable handle warehouse push cart' },
+
+  // Packaging & Crates (AeroCrate)
+  { id: 'prod-18', sku: 'SKU-CRAT-18', name: 'Stackable Corrugated Carton (25pk)', brand: 'AeroCrate', category: 'Packaging', unit: 'bundle', barcode: '8901234567918', reorder: 180, whId: 'wh-del', whName: 'Delhi NCR Central Hub', locId: 'loc-8', locCode: 'DEL-ZONE-A2', batchCode: 'B-CRAT-2628', mfgDaysAgo: 20, expDays: null, onHand: 640, reserved: 120, incoming: 300, desc: 'Double-wall 5-ply export shipping boxes' },
+  { id: 'prod-19', sku: 'SKU-FOAM-19', name: 'Anti-Static Bubble Wrap Roll 100m', brand: 'AeroCrate', category: 'Packaging', unit: 'roll', barcode: '8901234567919', reorder: 70, whId: 'wh-mum', whName: 'Mumbai Port Hub', locId: 'loc-4', locCode: 'MUM-BIN-B4', batchCode: 'B-FOAM-2629', mfgDaysAgo: 35, expDays: null, onHand: 52, reserved: 0, incoming: 100, desc: 'ESD-safe cushioning roll for fragile SKUs' },
+  { id: 'prod-20', sku: 'SKU-TAPE-20', name: 'Acrylic Sealing Tape 48mm (36rl)', brand: 'AeroCrate', category: 'Packaging', unit: 'case', barcode: '8901234567920', reorder: 60, whId: 'wh-blr', whName: 'Bengaluru Distribution Hub', locId: 'loc-7', locCode: 'BLR-BIN-C2', batchCode: 'B-TAPE-2630', mfgDaysAgo: 330, expDays: 38, onHand: 112, reserved: 20, incoming: 0, desc: 'Shelf-life tracked high-tack adhesive carton tape' },
+
+  // Steel Hardware & Fasteners (SteelLine)
+  { id: 'prod-21', sku: 'SKU-STEL-21', name: 'Galvanized Rack Upright 10ft', brand: 'SteelLine', category: 'Hardware', unit: 'unit', barcode: '8901234567921', reorder: 40, whId: 'wh-del', whName: 'Delhi NCR Central Hub', locId: 'loc-1', locCode: 'DEL-RACK-A1', batchCode: 'B-STEL-2631', mfgDaysAgo: 100, expDays: null, onHand: 280, reserved: 50, incoming: 0, desc: 'Structural steel pallet racking upright beam' },
+  { id: 'prod-22', sku: 'SKU-BOLT-22', name: 'M10 Anchor Bolt Kit (100pc)', brand: 'SteelLine', category: 'Hardware', unit: 'box', barcode: '8901234567922', reorder: 90, whId: 'wh-mum', whName: 'Mumbai Port Hub', locId: 'loc-4', locCode: 'MUM-BIN-B4', batchCode: 'B-BOLT-2632', mfgDaysAgo: 65, expDays: null, onHand: 310, reserved: 30, incoming: 50, desc: 'Zinc-plated concrete expansion anchors' },
+  { id: 'prod-23', sku: 'SKU-STEL-23', name: 'Stainless Pallet Strap Coil 16mm', brand: 'SteelLine', category: 'Hardware', unit: 'coil', barcode: '8901234567923', reorder: 35, whId: 'wh-blr', whName: 'Bengaluru Distribution Hub', locId: 'loc-3', locCode: 'BLR-SHELF-C1', batchCode: 'B-STEL-2633', mfgDaysAgo: 50, expDays: null, onHand: 22, reserved: 5, incoming: 60, desc: 'Heavy cargo strapping steel coil' },
+
+  // Electrical & Lighting (VoltEdge & LumenGrid)
+  { id: 'prod-24', sku: 'SKU-VOLT-24', name: 'VoltEdge 9V Industrial Battery (12s)', brand: 'VoltEdge', category: 'Electrical', unit: 'pack', barcode: '8901234567924', reorder: 80, whId: 'wh-del', whName: 'Delhi NCR Central Hub', locId: 'loc-5', locCode: 'DEL-SHELF-A3', batchCode: 'B-VOLT-2634', mfgDaysAgo: 355, expDays: 14, onHand: 115, reserved: 25, incoming: 100, desc: 'High-drain detector battery (expiring in 14d)' },
+  { id: 'prod-25', sku: 'SKU-CHAR-25', name: 'VoltEdge Dual USB-C Dock Charger', brand: 'VoltEdge', category: 'Electrical', unit: 'unit', barcode: '8901234567925', reorder: 45, whId: 'wh-del', whName: 'Delhi NCR Central Hub', locId: 'loc-5', locCode: 'DEL-SHELF-A3', batchCode: 'B-CHAR-2635', mfgDaysAgo: 40, expDays: null, onHand: 140, reserved: 15, incoming: 0, desc: '65W fast charger for handheld scanners' },
+  { id: 'prod-26', sku: 'SKU-LUMN-26', name: 'High-Bay LED Warehouse Lamp 150W', brand: 'LumenGrid', category: 'Lighting', unit: 'unit', barcode: '8901234567926', reorder: 30, whId: 'wh-blr', whName: 'Bengaluru Distribution Hub', locId: 'loc-3', locCode: 'BLR-SHELF-C1', batchCode: 'B-LUMN-2636', mfgDaysAgo: 75, expDays: null, onHand: 88, reserved: 12, incoming: 30, desc: 'IP65 shatterproof aisle bay luminaire', condition: 'damaged', conditionNote: '2 outer lenses cracked on arrival' },
+  { id: 'prod-27', sku: 'SKU-CABL-27', name: 'Shielded Cat6 Patch Drum 305m', brand: 'LumenGrid', category: 'Lighting', unit: 'drum', barcode: '8901234567927', reorder: 20, whId: 'wh-del', whName: 'Delhi NCR Central Hub', locId: 'loc-5', locCode: 'DEL-SHELF-A3', batchCode: 'B-CABL-2637', mfgDaysAgo: 30, expDays: null, onHand: 46, reserved: 6, incoming: 10, desc: 'Low-smoke outdoor networking cable drum' },
+
+  // Consumables & Sealants (BondPro — rich shelf-life coverage!)
+  { id: 'prod-28', sku: 'SKU-SEAL-28', name: 'BondPro Silicone Weather Sealant', brand: 'BondPro', category: 'Consumables', unit: 'tube', barcode: '8901234567928', reorder: 75, whId: 'wh-mum', whName: 'Mumbai Port Hub', locId: 'loc-6', locCode: 'MUM-QUAR-Q1', batchCode: 'B-SEAL-EXP', mfgDaysAgo: 380, expDays: -11, onHand: 32, reserved: 32, incoming: 120, desc: 'Expired sealant quarantined for disposal', condition: 'quarantined', conditionNote: 'Batch past expiry — isolated in MUM-QUAR-Q1' },
+  { id: 'prod-29', sku: 'SKU-LUBR-29', name: 'BondPro Synthetic Chain Lube 1L', brand: 'BondPro', category: 'Consumables', unit: 'can', barcode: '8901234567929', reorder: 50, whId: 'wh-mum', whName: 'Mumbai Port Hub', locId: 'loc-4', locCode: 'MUM-BIN-B4', batchCode: 'B-LUBR-2639', mfgDaysAgo: 200, expDays: 165, onHand: 138, reserved: 18, incoming: 0, desc: 'Conveyor maintenance lubricant (healthy shelf life)' },
+
+  // Safety & Hygiene Kits (MedSafe — shelf-life + durable)
+  { id: 'prod-30', sku: 'SKU-MEDK-30', name: 'MedSafe Eye Wash Bottle 500ml', brand: 'MedSafe', category: 'Safety', unit: 'bottle', barcode: '8901234567930', reorder: 40, whId: 'wh-blr', whName: 'Bengaluru Distribution Hub', locId: 'loc-7', locCode: 'BLR-BIN-C2', batchCode: 'B-MEDK-EXP6', mfgDaysAgo: 359, expDays: 6, onHand: 58, reserved: 10, incoming: 60, desc: 'Sterile saline eye rinse (expiring in 6d — urgent FEFO)' },
+  { id: 'prod-31', sku: 'SKU-GLOV-31', name: 'Cut-Resistant Grip Gloves (12pr)', brand: 'MedSafe', category: 'Safety', unit: 'pack', barcode: '8901234567931', reorder: 60, whId: 'wh-del', whName: 'Delhi NCR Central Hub', locId: 'loc-8', locCode: 'DEL-ZONE-A2', batchCode: 'B-GLOV-2641', mfgDaysAgo: 45, expDays: null, onHand: 225, reserved: 35, incoming: 0, desc: 'ANSI Level 4 nitrile-coated handling gloves' },
+  { id: 'prod-32', sku: 'SKU-HELM-32', name: 'High-Vis Ventilated Hard Hat', brand: 'MedSafe', category: 'Safety', unit: 'unit', barcode: '8901234567932', reorder: 50, whId: 'wh-blr', whName: 'Bengaluru Distribution Hub', locId: 'loc-7', locCode: 'BLR-BIN-C2', batchCode: 'B-HELM-2642', mfgDaysAgo: 120, expDays: 420, onHand: 164, reserved: 14, incoming: 50, desc: 'Impact-rated safety helmet (UV shelf-life tracked)' },
+];
+
+for (const seed of EXTRA_PRODUCT_SEEDS) {
+  const batchId = `batch-${seed.id.replace('prod-', '')}`;
+  const expIso = seed.expDays !== null ? daysFromNowIso(seed.expDays) : null;
+  DEMO_PRODUCTS.push({
+    id: seed.id,
+    organization_id: DEMO_ORG_ID,
+    sku: seed.sku,
+    name: seed.name,
+    category: seed.category,
+    description: `Brand: ${seed.brand} | ${seed.desc}`,
+    unit_of_measurement: seed.unit,
+    barcode: seed.barcode,
+    image_url: null,
+    reorder_level: seed.reorder,
+    is_active: true,
+    created_at: NOW,
+    updated_at: NOW,
+  });
+  DEMO_BATCHES.push({
+    id: batchId,
+    organization_id: DEMO_ORG_ID,
+    product_id: seed.id,
+    batch_number: seed.batchCode,
+    manufacturing_date: daysFromNowIso(-seed.mfgDaysAgo),
+    expiry_date: expIso,
+    created_at: NOW,
+    updated_at: NOW,
+  });
+  DEMO_INVENTORY_OVERVIEW.push({
+    organization_id: DEMO_ORG_ID,
+    product_id: seed.id,
+    sku: seed.sku,
+    product_name: seed.name,
+    reorder_level: seed.reorder,
+    warehouse_id: seed.whId,
+    warehouse_name: seed.whName,
+    location_id: seed.locId,
+    location_code: seed.locCode,
+    batch_id: batchId,
+    batch_number: seed.batchCode,
+    expiry_date: expIso,
+    quantity_on_hand: seed.onHand,
+    quantity_reserved: seed.reserved,
+    quantity_available: Math.max(0, seed.onHand - seed.reserved),
+    quantity_incoming: seed.incoming,
+  });
+}
+
 export const DEMO_VEHICLES: VehicleRow[] = [
   {
     id: 'veh-1',
@@ -1185,6 +1299,72 @@ export const DEMO_EXPIRY_STATUSES: Array<{ batch_id: string; organization_id: st
     source_version: 'shelf-life-v2',
   },
 ];
+
+for (const seed of EXTRA_PRODUCT_SEEDS) {
+  const batchId = `batch-${seed.id.replace('prod-', '')}`;
+  if (seed.expDays !== null) {
+    DEMO_EXPIRY_STATUSES.push({
+      batch_id: batchId,
+      organization_id: DEMO_ORG_ID,
+      expiry_date: daysFromNowIso(seed.expDays),
+      status: seed.expDays <= 0 ? 'expired' : seed.expDays <= 45 ? 'expiring_soon' : 'ok',
+      days_remaining: seed.expDays,
+      computed_at: NOW,
+      source_version: 'shelf-life-v2',
+    });
+  }
+  if (seed.condition) {
+    DEMO_PRODUCT_CONDITIONS.push({
+      id: `cond-${seed.id}`,
+      organization_id: DEMO_ORG_ID,
+      product_id: seed.id,
+      product_name: seed.name,
+      sku: seed.sku,
+      batch_id: batchId,
+      batch_number: seed.batchCode,
+      location_id: seed.locId,
+      location_code: seed.locCode,
+      condition: seed.condition,
+      quantity_affected: seed.reserved > 0 ? seed.reserved : Math.min(seed.onHand, 5),
+      source: 'inspection',
+      cv_event_id: null,
+      notes: seed.conditionNote ?? seed.desc,
+      observed_at: new Date(Date.now() - 45 * 60_000).toISOString(),
+    });
+  }
+  const avail = Math.max(0, seed.onHand - seed.reserved);
+  if (seed.expDays !== null && seed.expDays <= 0) {
+    DEMO_ALERTS.push({
+      alert_id: `al-exp-${seed.id}`,
+      alert_type: 'expiry_expired',
+      severity: 'critical',
+      title: `Expired batch quarantined: ${seed.name} (${seed.batchCode}, ${Math.abs(seed.expDays)}d past)`,
+      entity_type: 'product',
+      entity_id: seed.id,
+      created_at: NOW,
+    });
+  } else if (seed.expDays !== null && seed.expDays <= 14) {
+    DEMO_ALERTS.push({
+      alert_id: `al-exp-${seed.id}`,
+      alert_type: 'expiry_critical',
+      severity: 'critical',
+      title: `Expiring in ${seed.expDays}d: ${seed.name} (${seed.batchCode}, ${avail} avail.)`,
+      entity_type: 'product',
+      entity_id: seed.id,
+      created_at: NOW,
+    });
+  } else if (avail < seed.reorder) {
+    DEMO_ALERTS.push({
+      alert_id: `al-low-${seed.id}`,
+      alert_type: 'low_stock',
+      severity: avail === 0 ? 'critical' : 'warning',
+      title: `${avail === 0 ? 'Out of stock' : 'Low stock'}: ${seed.name} (${avail} / ${seed.reorder} ${seed.unit})`,
+      entity_type: 'product',
+      entity_id: seed.id,
+      created_at: NOW,
+    });
+  }
+}
 
 export const DEMO_AUDIT_LOGS: Array<{
   id: string;

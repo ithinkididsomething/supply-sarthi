@@ -108,6 +108,20 @@ const BRAND_BY_SKU_PREFIX: Record<string, string> = {
   'SKU-MEDK': 'MedSafe',
   'SKU-ELEC': 'HydroPeak',
   'SKU-SENS': 'SarthiTech',
+  'SKU-CRAT': 'AeroCrate',
+  'SKU-STEL': 'SteelLine',
+  'SKU-LUMN': 'LumenGrid',
+  'SKU-FOAM': 'AeroCrate',
+  'SKU-BOLT': 'SteelLine',
+  'SKU-GLOV': 'MedSafe',
+  'SKU-LUBR': 'BondPro',
+  'SKU-SEAL': 'BondPro',
+  'SKU-CABL': 'LumenGrid',
+  'SKU-CHAR': 'VoltEdge',
+  'SKU-TAPE': 'AeroCrate',
+  'SKU-CART': 'DeskForge',
+  'SKU-HELM': 'MedSafe',
+  'SKU-WHEL': 'GripMax Tyres',
 };
 
 export function inferManufacturer(sku: string, description?: string | null): string {

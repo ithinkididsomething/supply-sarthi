@@ -1,5 +1,6 @@
 import {
   DEMO_AUDIT_LOGS,
+  DEMO_INVENTORY_OVERVIEW,
   DEMO_LOCATIONS,
   DEMO_OCCUPANCY,
   DEMO_PROFILE_ID,
@@ -182,9 +183,23 @@ export async function fetchLocationOccupancy(
   warehouseId?: string,
 ): Promise<LocationOccupancyRow[]> {
   if (isDemoSessionActive()) {
-    return warehouseId
+    const totals = new Map<string, number>();
+    for (const row of DEMO_INVENTORY_OVERVIEW) {
+      totals.set(row.location_id, (totals.get(row.location_id) ?? 0) + row.quantity_on_hand);
+    }
+    const base = warehouseId
       ? DEMO_OCCUPANCY.filter((o) => o.warehouse_id === warehouseId)
       : DEMO_OCCUPANCY;
+    return base.map((loc) => {
+      const onHand = totals.get(loc.location_id) ?? 0;
+      const cap = Math.max(loc.capacity ?? 1, onHand > (loc.capacity ?? 0) ? Math.ceil(onHand * 1.15) : (loc.capacity ?? 1));
+      return {
+        ...loc,
+        capacity: cap,
+        total_on_hand: onHand,
+        occupancy_pct: Math.round((onHand / cap) * 1000) / 10,
+      };
+    });
   }
   let query = supabase
     .from('location_occupancy')

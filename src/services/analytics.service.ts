@@ -1,12 +1,9 @@
 import {
   DEMO_ALERTS,
   DEMO_INVENTORY_OVERVIEW,
-  DEMO_LOW_STOCK,
   DEMO_MOVEMENTS,
   DEMO_PRODUCTS,
-  DEMO_SHIPMENT_COUNTS,
   DEMO_SHIPMENTS,
-  DEMO_STOCK_BY_WH,
   DEMO_TREND,
   DEMO_VEHICLES,
   isDemoSessionActive,
@@ -112,7 +109,21 @@ export async function fetchDashboardKpis(
 }
 
 export async function fetchStockByWarehouse(orgId: string): Promise<StockByWarehouseItem[]> {
-  if (isDemoSessionActive()) return DEMO_STOCK_BY_WH;
+  if (isDemoSessionActive()) {
+    const byWh = new Map<string, StockByWarehouseItem>();
+    for (const row of DEMO_INVENTORY_OVERVIEW) {
+      const existing = byWh.get(row.warehouse_id) ?? {
+        warehouse_id: row.warehouse_id,
+        warehouse_name: row.warehouse_name,
+        total_on_hand: 0,
+        total_available: 0,
+      };
+      existing.total_on_hand += row.quantity_on_hand;
+      existing.total_available += row.quantity_available;
+      byWh.set(row.warehouse_id, existing);
+    }
+    return Array.from(byWh.values());
+  }
   const { data, error } = await supabase.rpc('stock_by_warehouse' as never, {
     p_org_id: orgId,
   } as never);
@@ -136,7 +147,13 @@ export async function fetchMovementTrend(
 export async function fetchShipmentStatusCounts(
   orgId: string,
 ): Promise<ShipmentStatusCountItem[]> {
-  if (isDemoSessionActive()) return DEMO_SHIPMENT_COUNTS;
+  if (isDemoSessionActive()) {
+    const counts = new Map<ShipmentStatus, number>();
+    for (const s of DEMO_SHIPMENTS) {
+      counts.set(s.shipment_status, (counts.get(s.shipment_status) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([status, count]) => ({ status, count }));
+  }
   const { data, error } = await supabase.rpc('shipment_status_counts' as never, {
     p_org_id: orgId,
   } as never);
@@ -145,7 +162,21 @@ export async function fetchShipmentStatusCounts(
 }
 
 export async function fetchLowStock(orgId: string): Promise<LowStockItem[]> {
-  if (isDemoSessionActive()) return DEMO_LOW_STOCK;
+  if (isDemoSessionActive()) {
+    const byProd = new Map<string, LowStockItem>();
+    for (const row of DEMO_INVENTORY_OVERVIEW) {
+      const existing = byProd.get(row.product_id) ?? {
+        product_id: row.product_id,
+        sku: row.sku,
+        product_name: row.product_name,
+        reorder_level: row.reorder_level ?? 0,
+        total_available: 0,
+      };
+      existing.total_available += row.quantity_available;
+      byProd.set(row.product_id, existing);
+    }
+    return Array.from(byProd.values()).filter((p) => p.total_available < p.reorder_level);
+  }
   const { data, error } = await supabase.rpc('low_stock' as never, {
     p_org_id: orgId,
     p_limit: 20,
