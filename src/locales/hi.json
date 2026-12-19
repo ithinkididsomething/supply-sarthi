@@ -1093,7 +1093,48 @@
     "addProductToCatalog": "उत्पाद कैटलॉग में जोड़ें",
     "addBatchToProduct": "उत्पाद में बैच जोड़ें",
     "productAdded": "{{name}} ({{sku}}) कैटलॉग में जोड़ा गया",
-    "batchAdded": "बैच {{batch}} उत्पाद में जोड़ा गया"
+    "batchAdded": "बैच {{batch}} उत्पाद में जोड़ा गया",
+    "prefilledToast": "डेमो उत्पाद और बैच विवरण स्वतः भरे गए"
+  },
+  "shelfLife": {
+    "title": "सक्रिय शेल्फ-लाइफ और समाप्ति अनुस्मारक",
+    "description": "शेल्फ-लाइफ उत्पादों के लिए स्मार्ट ट्रैकिंग (टिकाऊ सामान को छोड़कर)। समाप्ति से पहले कार्रवाई करें।",
+    "empty": "इस फ़िल्टर से कोई शेल्फ-लाइफ बैच मेल नहीं खाता।",
+    "expiredTag": "समाप्त",
+    "daysLeft": "{{count}} दिन शेष",
+    "raiseToken": "टोकन उठाएं",
+    "inspect": "देखें",
+    "filters": {
+      "all": "सभी ट्रैक किए गए",
+      "expired": "समाप्त",
+      "critical": "≤ 7 दिन",
+      "warning": "≤ 30 दिन",
+      "healthy": "स्वस्थ"
+    },
+    "actions": {
+      "durable": "टिकाऊ · कोई समाप्ति नहीं",
+      "quarantine": "तुरंत क्वारंटाइन करें और नया टोकन उठाएं",
+      "urgentDispatch": "तत्काल: इस सप्ताह FEFO डिस्पैच करें",
+      "fefoPriority": "FEFO डिस्पैच / क्लीयरेंस की योजना बनाएं",
+      "reviewSchedule": "स्टॉक रोटेशन शेड्यूल की समीक्षा करें",
+      "monitor": "स्वस्थ शेल्फ लाइफ · सामान्य जांच"
+    }
+  },
+  "executive": {
+    "manufacturersTitle": "निर्माताओं के अनुसार इन्वेंटरी",
+    "manufacturersDesc": "निर्माता के अनुसार लाइव समेकित स्टॉक और जोखिम स्थिति।",
+    "noManufacturers": "अभी कोई निर्माता रिकॉर्ड नहीं है।",
+    "colManufacturer": "निर्माता",
+    "colSkus": "SKU",
+    "colAvailable": "उपलब्ध",
+    "colAlerts": "जोखिम / अलर्ट",
+    "healthy": "स्वस्थ",
+    "pendingApprovalsTitle": "लंबित टोकन अनुमोदन",
+    "pendingApprovalsDesc": "एक्ज़ीक्यूटिव स्वीकृति की प्रतीक्षा कर रहे टोकन।",
+    "noPendingApprovals": "सभी टोकन की समीक्षा हो चुकी है।",
+    "approvedToast": "एक्ज़ीक्यूटिव ने टोकन {{token}} स्वीकृत किया",
+    "rejectedToast": "एक्ज़ीक्यूटिव ने टोकन {{token}} अस्वीकार किया",
+    "createShipmentFromToken": "शिपमेंट बनाएं खोलें"
   },
   "deviceLink": {
     "title": "डिवाइस लिंक",
@@ -1134,6 +1175,8 @@
     "newToken": "नया टोकन",
     "submitToken": "टोकन जमा करें",
     "openToken": "खोलें",
+    "createShipment": "शिपमेंट बनाएं",
+    "scanToReceive": "प्राप्ति के लिए स्कैन करें",
     "empty": "इस दृश्य में कोई टोकन नहीं है।",
     "createdToast": "टोकन {{token}} बनाया गया",
     "actualQty": "वास्तविक प्राप्त",

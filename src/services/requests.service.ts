@@ -1,3 +1,4 @@
+import { persistDemoDb } from '@/lib/demo/demoStore';
 import { DEMO_ORG_ID, isDemoSessionActive } from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
 
@@ -280,6 +281,7 @@ export async function createOperationalRequest(input: {
       activity: [{ id: `act-${Date.now()}`, actor_name: input.actorName, action: 'token.submitted', created_at: nowIso }],
     };
     DEMO_REQUESTS.unshift(created);
+    persistDemoDb('requests');
     return created;
   }
 
@@ -334,6 +336,7 @@ export async function updateRequestStatus(input: {
         created_at: nowIso,
       });
     }
+    persistDemoDb('requests');
     return;
   }
 

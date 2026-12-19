@@ -1,10 +1,14 @@
 import {
   DEMO_ALERTS,
-  DEMO_KPIS,
+  DEMO_INVENTORY_OVERVIEW,
   DEMO_LOW_STOCK,
+  DEMO_MOVEMENTS,
+  DEMO_PRODUCTS,
   DEMO_SHIPMENT_COUNTS,
+  DEMO_SHIPMENTS,
   DEMO_STOCK_BY_WH,
   DEMO_TREND,
+  DEMO_VEHICLES,
   isDemoSessionActive,
   searchDemoEntities,
 } from '@/lib/demo/hackathonData';
@@ -82,7 +86,23 @@ export async function fetchDashboardKpis(
   orgId: string,
   warehouseId?: string,
 ): Promise<DashboardKpis> {
-  if (isDemoSessionActive()) return DEMO_KPIS;
+  if (isDemoSessionActive()) {
+    const scopedInv = warehouseId
+      ? DEMO_INVENTORY_OVERVIEW.filter((r) => r.warehouse_id === warehouseId)
+      : DEMO_INVENTORY_OVERVIEW;
+    return {
+      total_products: DEMO_PRODUCTS.length,
+      total_units: scopedInv.reduce((sum, r) => sum + r.quantity_on_hand, 0),
+      available_units: scopedInv.reduce((sum, r) => sum + r.quantity_available, 0),
+      incoming_units: scopedInv.reduce((sum, r) => sum + r.quantity_incoming, 0),
+      outgoing_units: scopedInv.reduce((sum, r) => sum + r.quantity_reserved, 0),
+      active_shipments: DEMO_SHIPMENTS.filter(
+        (s) => s.shipment_status !== 'delivered' && s.shipment_status !== 'cancelled',
+      ).length,
+      active_vehicles: DEMO_VEHICLES.length,
+      recent_movements: DEMO_MOVEMENTS.length,
+    };
+  }
   const { data, error } = await supabase.rpc('dashboard_kpis' as never, {
     p_org_id: orgId,
     p_warehouse_id: warehouseId ?? null,

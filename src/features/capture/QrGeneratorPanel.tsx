@@ -193,17 +193,45 @@ export function QrGeneratorPanel() {
     window.print();
   };
 
+  const handlePrefillDemo = () => {
+    setSelectedProductId('');
+    setName('VoltEdge Rapid Charge Pack');
+    setSku('SKU-VOLT-202');
+    setBarcode('8901234502029');
+    setBrand('VoltEdge');
+    setCategory('Electrical');
+    setDescription('Sealed 12-unit industrial lithium-free backup battery pack');
+    setUnit('pack');
+    setReorderLevel('60');
+    setIncludeStorage(true);
+    setMinTemp('5');
+    setMaxTemp('35');
+    setHandling('Keep dry · Store upright · Shelf-life tracked');
+    setIncludeBatch(true);
+    setBatchNumber('B-VOLT-2702');
+    setMfgDate(new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10));
+    setExpDate(new Date(Date.now() + 335 * 86_400_000).toISOString().slice(0, 10));
+    pushToast({ title: t('qr.prefilledToast'), variant: 'info' });
+  };
+
   const formatProductOption = (prodName: string, prodSku: string) => `${prodName} (${prodSku})`;
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <QrCode className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
-            <span>{t('qr.generatorTitle')}</span>
-          </CardTitle>
-          <CardDescription>{t('qr.generatorDescription')}</CardDescription>
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <QrCode className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+              <span>{t('qr.generatorTitle')}</span>
+            </CardTitle>
+            <CardDescription>{t('qr.generatorDescription')}</CardDescription>
+          </div>
+          {isDemoSessionActive() ? (
+            <Button size="sm" variant="secondary" onClick={handlePrefillDemo}>
+              {t('demoTools.prefill')}
+            </Button>
+          ) : null}
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">

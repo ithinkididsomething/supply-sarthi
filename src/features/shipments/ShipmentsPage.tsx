@@ -83,12 +83,18 @@ export function ShipmentsPage({
   const urlStatus = searchParams.get('status') as ShipmentStatus | null;
   const initialStatus = urlStatus && ALL_STATUSES.includes(urlStatus) ? urlStatus : '';
   const prefillProductId = searchParams.get('productId') ?? '';
+  const prefillDest = searchParams.get('dest') ?? '';
+  const prefillCarrier = searchParams.get('carrier') ?? '';
+  const prefillQty = searchParams.get('qty') ?? '1';
 
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<ShipmentStatus | ''>(initialStatus);
   const warehouseFilter = scopedWarehouseId ?? '';
   const [localShowCreate, setLocalShowCreate] = useState(
-    () => searchParams.get('action') === 'new' || Boolean(prefillProductId),
+    () =>
+      searchParams.get('action') === 'new' ||
+      Boolean(prefillProductId) ||
+      Boolean(searchParams.get('fromToken')),
   );
   const showCreate = externalCreateOpen ?? localShowCreate;
   const setShowCreate = (next: boolean | ((prev: boolean) => boolean)) => {
@@ -99,10 +105,10 @@ export function ShipmentsPage({
     }
   };
   const [warehouseId, setWarehouseId] = useState(scopedWarehouseId ?? '');
-  const [destination, setDestination] = useState('');
+  const [destination, setDestination] = useState(prefillDest);
   const [destLat, setDestLat] = useState('');
   const [destLng, setDestLng] = useState('');
-  const [shipperName, setShipperName] = useState('');
+  const [shipperName, setShipperName] = useState(prefillCarrier);
   const [transportType, setTransportType] = useState<'internal' | 'external'>('external');
   const [trackingRef, setTrackingRef] = useState('');
   const [vehicleId, setVehicleId] = useState('');
@@ -110,7 +116,7 @@ export function ShipmentsPage({
   const [expectedEndDate, setExpectedEndDate] = useState('');
   const [markReadyOnCreate, setMarkReadyOnCreate] = useState(true);
   const [lineItems, setLineItems] = useState<DraftLineItem[]>(() => [
-    { key: 'line-1', productId: prefillProductId, batchId: '', quantity: '1' },
+    { key: 'line-1', productId: prefillProductId, batchId: '', quantity: prefillQty },
   ]);
   const [errorKey, setErrorKey] = useState<string | null>(null);
 

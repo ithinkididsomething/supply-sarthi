@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, MessageSquare, Plus, Ticket, XCircle } from 'lucide-react';
+import { CheckCircle2, MessageSquare, Plus, QrCode, Ticket, Truck, XCircle } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { EmptyState, ErrorState, LoadingState } from '@/components/feedback/StateViews';
 import { StatusBadge, type SemanticStatus } from '@/components/feedback/StatusBadge';
@@ -399,11 +400,29 @@ export function RequestsWorkspacePage() {
                       {formatReqSummary(req)}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge
                       status={STATUS_SEMANTIC[req.status]}
                       label={t(`requests.status.${req.status}`)}
                     />
+                    {req.category === 'dispatch' && req.status === 'approved' ? (
+                      <Link
+                        to={`/shipments?action=new&fromToken=${encodeURIComponent(req.id)}&dest=${encodeURIComponent(req.destination_or_supplier)}&carrier=${encodeURIComponent(req.carrier_name ?? '')}&qty=${encodeURIComponent(String(req.requested_qty))}`}
+                        className="inline-flex h-8 items-center gap-1 rounded-md bg-[var(--color-primary)] px-2.5 text-xs font-medium text-white hover:opacity-90"
+                      >
+                        <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t('requests.createShipment')}</span>
+                      </Link>
+                    ) : null}
+                    {req.category === 'receiving' && req.status !== 'resolved' && req.status !== 'closed' ? (
+                      <Link
+                        to={`/scan?token=${encodeURIComponent(req.id)}`}
+                        className="inline-flex h-8 items-center gap-1 rounded-md border border-[var(--color-border)] px-2.5 text-xs font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
+                      >
+                        <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t('requests.scanToReceive')}</span>
+                      </Link>
+                    ) : null}
                     <Button size="sm" variant="secondary" onClick={() => setSelected(req)}>
                       {t('requests.openToken')}
                     </Button>

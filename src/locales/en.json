@@ -1093,7 +1093,48 @@
     "addProductToCatalog": "Add Product to Catalog",
     "addBatchToProduct": "Add Batch to Product",
     "productAdded": "Added {{name}} ({{sku}}) to catalog",
-    "batchAdded": "Added batch {{batch}} to product"
+    "batchAdded": "Added batch {{batch}} to product",
+    "prefilledToast": "Auto-filled QR generator with demo product & batch"
+  },
+  "shelfLife": {
+    "title": "Proactive Shelf-Life & Expiry Reminders",
+    "description": "Smart tracking for shelf-life managed products (durable goods excluded). Act before batches expire.",
+    "empty": "No shelf-life tracked batches match this filter.",
+    "expiredTag": "EXPIRED",
+    "daysLeft": "{{count}}d left",
+    "raiseToken": "Raise Token",
+    "inspect": "Inspect",
+    "filters": {
+      "all": "All Tracked",
+      "expired": "Expired",
+      "critical": "≤ 7 days",
+      "warning": "≤ 30 days",
+      "healthy": "Healthy"
+    },
+    "actions": {
+      "durable": "Durable · no expiry",
+      "quarantine": "Quarantine immediately & raise replacement token",
+      "urgentDispatch": "Urgent: prioritize FEFO dispatch this week",
+      "fefoPriority": "Plan FEFO dispatch / clearance review",
+      "reviewSchedule": "Review stock rotation schedule",
+      "monitor": "Healthy shelf life · routine check"
+    }
+  },
+  "executive": {
+    "manufacturersTitle": "Inventory Across Manufacturers",
+    "manufacturersDesc": "Live consolidated stock and risk exposure grouped by manufacturer.",
+    "noManufacturers": "No manufacturer stock records yet.",
+    "colManufacturer": "Manufacturer",
+    "colSkus": "SKUs",
+    "colAvailable": "Available",
+    "colAlerts": "Risk / Alerts",
+    "healthy": "Healthy",
+    "pendingApprovalsTitle": "Pending Token Approvals",
+    "pendingApprovalsDesc": "Manager-raised and staff tokens awaiting Executive sign-off.",
+    "noPendingApprovals": "All tokens have been reviewed.",
+    "approvedToast": "Executive approved token {{token}}",
+    "rejectedToast": "Executive rejected token {{token}}",
+    "createShipmentFromToken": "Open Create Shipment"
   },
   "deviceLink": {
     "title": "Device Link",
@@ -1134,6 +1175,8 @@
     "newToken": "Raise Token",
     "submitToken": "Submit Token",
     "openToken": "Open",
+    "createShipment": "Create Shipment",
+    "scanToReceive": "Scan to Receive",
     "empty": "No tokens match this view.",
     "createdToast": "Created token {{token}}",
     "actualQty": "Actual Received",

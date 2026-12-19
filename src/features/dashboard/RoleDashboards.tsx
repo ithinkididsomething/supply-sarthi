@@ -18,11 +18,13 @@ import { useAuth } from '@/app/AuthProvider';
 import { useEntityDrawer } from '@/components/drawer/EntityDrawer';
 import { EmptyState, LoadingState } from '@/components/feedback/StateViews';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
+import { SmartExpiryRemindersCard } from '@/components/inventory/SmartExpiryRemindersCard';
 import { BaseMap } from '@/components/maps/BaseMap';
 import { VehicleMarker } from '@/components/maps/MapLayers';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { ExecutiveApprovalsPanel } from '@/features/dashboard/ExecutiveApprovalsPanel';
 import { useOrgRealtimeSync } from '@/hooks/useOrgRealtimeSync';
 import { classifyFreshness } from '@/lib/tracking/freshness';
 import { formatDateTime, formatNumber } from '@/lib/utils/formatters';
@@ -131,6 +133,10 @@ export function AdminTechnicalOverview() {
           </CardContent>
         </Card>
       </div>
+
+      <ExecutiveApprovalsPanel />
+
+      <SmartExpiryRemindersCard />
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -302,6 +308,10 @@ export function InventoryStaffWorkspace() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      <div className="lg:col-span-2">
+        <SmartExpiryRemindersCard />
+      </div>
+
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="flex items-center gap-2 text-sm">

@@ -1,9 +1,12 @@
+import { persistDemoDb } from '@/lib/demo/demoStore';
 import {
   DEMO_BATCHES,
   DEMO_INVENTORY_OVERVIEW,
+  DEMO_LOCATIONS,
   DEMO_MOVEMENTS,
   DEMO_ORG_ID,
   DEMO_PRODUCTS,
+  DEMO_WAREHOUSES,
   isDemoSessionActive,
 } from '@/lib/demo/hackathonData';
 import { supabase } from '@/lib/supabase/client';
@@ -114,6 +117,27 @@ export async function createProduct(input: {
       updated_at: now,
     };
     DEMO_PRODUCTS.unshift(created);
+    const defaultWh = DEMO_WAREHOUSES[0];
+    const defaultLoc = DEMO_LOCATIONS[0];
+    DEMO_INVENTORY_OVERVIEW.unshift({
+      organization_id: created.organization_id,
+      product_id: created.id,
+      sku: created.sku,
+      product_name: created.name,
+      reorder_level: created.reorder_level ?? 0,
+      warehouse_id: defaultWh?.id ?? 'wh-del',
+      warehouse_name: defaultWh?.name ?? 'Delhi NCR Central Hub',
+      location_id: defaultLoc?.id ?? 'loc-1',
+      location_code: defaultLoc?.location_code ?? 'DEL-RACK-A1',
+      batch_id: `batch-init-${created.id}`,
+      batch_number: 'PENDING-RCV',
+      expiry_date: null,
+      quantity_on_hand: 0,
+      quantity_reserved: 0,
+      quantity_available: 0,
+      quantity_incoming: 0,
+    });
+    persistDemoDb('products');
     return created;
   }
   const { data, error } = await supabase.from('products').insert(input).select('*').single();
@@ -196,6 +220,40 @@ export async function createBatch(input: {
       updated_at: now,
     };
     DEMO_BATCHES.unshift(created);
+    const prod = DEMO_PRODUCTS.find((p) => p.id === input.product_id);
+    const pendingOvIdx = DEMO_INVENTORY_OVERVIEW.findIndex(
+      (r) => r.product_id === input.product_id && r.batch_number === 'PENDING-RCV',
+    );
+    if (pendingOvIdx >= 0 && DEMO_INVENTORY_OVERVIEW[pendingOvIdx]) {
+      DEMO_INVENTORY_OVERVIEW[pendingOvIdx] = {
+        ...DEMO_INVENTORY_OVERVIEW[pendingOvIdx],
+        batch_id: created.id,
+        batch_number: created.batch_number,
+        expiry_date: created.expiry_date,
+      };
+    } else if (prod) {
+      const defaultWh = DEMO_WAREHOUSES[0];
+      const defaultLoc = DEMO_LOCATIONS[0];
+      DEMO_INVENTORY_OVERVIEW.unshift({
+        organization_id: created.organization_id,
+        product_id: prod.id,
+        sku: prod.sku,
+        product_name: prod.name,
+        reorder_level: prod.reorder_level ?? 0,
+        warehouse_id: defaultWh?.id ?? 'wh-del',
+        warehouse_name: defaultWh?.name ?? 'Delhi NCR Central Hub',
+        location_id: defaultLoc?.id ?? 'loc-1',
+        location_code: defaultLoc?.location_code ?? 'DEL-RACK-A1',
+        batch_id: created.id,
+        batch_number: created.batch_number,
+        expiry_date: created.expiry_date,
+        quantity_on_hand: 0,
+        quantity_reserved: 0,
+        quantity_available: 0,
+        quantity_incoming: 0,
+      });
+    }
+    persistDemoDb('batches');
     return created;
   }
   const { data, error } = await supabase.from('batches').insert(input).select('*').single();
@@ -291,6 +349,7 @@ export async function receiveStock(input: {
       ov.quantity_on_hand += input.quantity;
       ov.quantity_available += input.quantity;
     }
+    persistDemoDb('inventory');
     return {
       id: `mov-${Date.now()}`,
       organization_id: DEMO_ORG_ID,
