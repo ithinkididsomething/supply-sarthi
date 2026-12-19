@@ -1,5 +1,7 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { lazy, Suspense, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { LoadingState } from '@/components/feedback/StateViews';
 import { WorkspaceLayout, useWorkspaceTab } from '@/components/layout/WorkspaceLayout';
@@ -7,12 +9,14 @@ import { useToast } from '@/components/ui/Toast';
 import { DetectHistoryPanel } from '@/features/capture/DetectHistoryPanel';
 import { DeviceLinkCard } from '@/features/capture/DeviceLinkCard';
 import { QrGeneratorPanel } from '@/features/capture/QrGeneratorPanel';
-import { QrPayloadReviewCard } from '@/features/capture/QrPayloadReviewCard';
 import { DetectionsPage } from '@/features/inventory/DetectionsPage';
 import { useDeviceSyncRoom } from '@/hooks/useDeviceSyncRoom';
 import { hasPermission } from '@/lib/permissions';
+import { autoAddQrPayload } from '@/lib/qr/autoAddQrProduct';
 import { appendDetectHistory, type DetectHistoryEntry } from '@/lib/qr/detectHistory';
 import { parseSupplySarthiQr } from '@/lib/qr/productQrSchema';
+import { analyticsKeys } from '@/services/analytics.service';
+import { inventoryKeys } from '@/services/inventory.service';
 
 const CvCapturePage = lazy(() =>
   import('@/features/capture/CvCapturePage').then((m) => ({ default: m.CvCapturePage })),
@@ -20,25 +24,58 @@ const CvCapturePage = lazy(() =>
 
 export function ScanWorkspacePage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { pushToast } = useToast();
-  const { activeRole } = useAuth();
+  const { activeOrg, activeRole } = useAuth();
+  const orgId = activeOrg?.id ?? '';
   const canGenerateQr = hasPermission(activeRole, 'qr:generate');
 
-  const [selectedEntry, setSelectedEntry] = useState<DetectHistoryEntry | null>(null);
-  const [autoAddSelected, setAutoAddSelected] = useState(false);
+  const processQrAndAutoAdd = useCallback(
+    async (raw: string) => {
+      if (!orgId) return;
+      try {
+        const res = await autoAddQrPayload(orgId, raw);
+        if (res.status === 'product_created') {
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: inventoryKeys.all }),
+            queryClient.invalidateQueries({ queryKey: analyticsKeys.all }),
+          ]);
+          pushToast({
+            variant: 'success',
+            title: t('qr.productAdded', { name: res.name, sku: res.sku }),
+          });
+        } else if (res.status === 'batch_created') {
+          await Promise.all([
+            queryClient.invalidateQueries({ queryKey: inventoryKeys.all }),
+            queryClient.invalidateQueries({ queryKey: analyticsKeys.all }),
+          ]);
+          pushToast({
+            variant: 'success',
+            title: t('qr.batchAdded', { batch: res.batchNumber }),
+          });
+        }
+      } catch (err) {
+        pushToast({
+          variant: 'error',
+          title: err instanceof Error ? err.message : t('errors.generic'),
+        });
+      }
+    },
+    [orgId, pushToast, queryClient, t],
+  );
 
   const handleRemoteDetection = useCallback(
     (entry: DetectHistoryEntry) => {
-      setSelectedEntry(entry);
-      setAutoAddSelected(true);
       pushToast({
         variant: 'info',
         title: t('deviceLink.receivedToast', {
           label: entry.name || entry.sku || entry.barcode || entry.format,
         }),
       });
+      void processQrAndAutoAdd(entry.raw);
     },
-    [t, pushToast],
+    [processQrAndAutoAdd, pushToast, t],
   );
 
   const syncRoom = useDeviceSyncRoom(handleRemoteDetection);
@@ -57,18 +94,23 @@ export function ScanWorkspacePage() {
         source: 'local',
       });
       if (saved) {
-        setSelectedEntry(saved);
-        setAutoAddSelected(true);
         void syncRoom.broadcastDetection(saved);
       }
+      void processQrAndAutoAdd(raw);
     },
-    [syncRoom],
+    [processQrAndAutoAdd, syncRoom],
   );
 
-  const handleSelectHistoryEntry = useCallback((entry: DetectHistoryEntry) => {
-    setSelectedEntry(entry);
-    setAutoAddSelected(false);
-  }, []);
+  const handleSelectHistoryEntry = useCallback(
+    (entry: DetectHistoryEntry) => {
+      void processQrAndAutoAdd(entry.raw).then(() => {
+        if (entry.sku) {
+          navigate(`/stock?tab=items&search=${encodeURIComponent(entry.sku)}`);
+        }
+      });
+    },
+    [navigate, processQrAndAutoAdd],
+  );
 
   const { activeTab, setActiveTab } = useWorkspaceTab('scan', [
     'scan',
@@ -102,18 +144,14 @@ export function ScanWorkspacePage() {
           <Suspense fallback={<LoadingState />}>
             <CvCapturePage onQrPayloadDetected={handleQrPayloadDetected} />
           </Suspense>
-          <QrPayloadReviewCard
-            key={selectedEntry?.id ?? 'default'}
-            selectedEntry={selectedEntry}
-            autoAddOnLoad={autoAddSelected}
-            onBroadcastDetection={syncRoom.broadcastDetection}
-          />
-          <DetectHistoryPanel onSelectEntry={handleSelectHistoryEntry} />
         </div>
       ) : effectiveTab === 'qr' && canGenerateQr ? (
         <QrGeneratorPanel />
       ) : (
-        <DetectionsPage />
+        <div className="space-y-6">
+          <DetectHistoryPanel onSelectEntry={handleSelectHistoryEntry} />
+          <DetectionsPage />
+        </div>
       )}
     </WorkspaceLayout>
   );
