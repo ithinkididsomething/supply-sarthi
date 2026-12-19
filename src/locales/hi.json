@@ -699,6 +699,12 @@
     "toggle": "थीम बदलें",
     "light": "लाइट मोड",
     "dark": "डार्क मोड",
+    "horizon": "होराइजन",
+    "lightShort": "लाइट",
+    "darkShort": "डार्क",
+    "horizonShort": "होराइजन",
+    "selectLabel": "रंग थीम",
+    "currentAnnouncement": "वर्तमान थीम: {{theme}}। {{next}} पर बदलें।",
     "system": "सिस्टम थीम"
   },
   "commandPalette": {
@@ -1448,6 +1454,16 @@
   },
   "vehicles": {
     "capacity": "क्षमता"
+  },
+  "remoteQrPrompt": {
+    "title": "लिंक किए गए डिवाइस स्कैन की पुष्टि करें",
+    "description": "लिंक किए गए डिवाइस से उत्पाद {{name}} ({{sku}}) प्राप्त हुआ है। कैटलॉग में जोड़ने से पहले पुष्टि करें।",
+    "importAction": "कैटलॉग में जोड़ें"
+  },
+  "remoteQrPrompt": {
+    "title": "लिंक किए गए डिवाइस स्कैन की पुष्टि करें",
+    "description": "लिंक किए गए डिवाइस से उत्पाद {{name}} ({{sku}}) प्राप्त हुआ है। कैटलॉग में जोड़ने से पहले पुष्टि करें।",
+    "importAction": "कैटलॉग में जोड़ें"
   },
   "remoteQrPrompt": {
     "title": "लिंक किए गए डिवाइस स्कैन की पुष्टि करें",

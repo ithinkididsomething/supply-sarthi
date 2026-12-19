@@ -66,7 +66,7 @@ export function WorkspaceLayout({
               className={cn(
                 'inline-flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors',
                 isActive
-                  ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+                  ? 'border-[var(--color-accent)] text-[var(--color-text)]'
                   : 'border-transparent text-[var(--color-text-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-text)]',
               )}
             >
@@ -74,7 +74,7 @@ export function WorkspaceLayout({
               {typeof tab.count === 'number' ? (
                 <span
                   className={cn(
-                    'rounded-full px-2 py-0.5 text-xs',
+                    'rounded-[var(--radius-badge)] px-2 py-0.5 text-xs',
                     isActive
                       ? 'bg-[var(--color-primary-subtle)] text-[var(--color-primary)]'
                       : 'bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]',

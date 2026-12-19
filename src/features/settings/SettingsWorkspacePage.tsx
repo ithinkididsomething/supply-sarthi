@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/app/AuthProvider';
-import { useTheme } from '@/app/ThemeProvider';
 import { WorkspaceLayout, useWorkspaceTab } from '@/components/layout/WorkspaceLayout';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { AboutPage } from '@/features/settings/AboutPage';
 import { AuditLogsPanel } from '@/features/settings/AuditLogsPanel';
 import { IntegrationsPanel } from '@/features/settings/IntegrationsPanel';
@@ -15,7 +15,6 @@ import { hasAnyPermission, hasPermission } from '@/lib/permissions';
 export function SettingsWorkspacePage() {
   const { t, i18n } = useTranslation();
   const { activeRole } = useAuth();
-  const { resolvedTheme, toggleTheme } = useTheme();
   const canOrg = hasPermission(activeRole, 'settings:org:write');
   const canPeople = hasPermission(activeRole, 'settings:users:read');
   const canAudit = hasAnyPermission(activeRole, ['audit:read', 'audit:operational']);
@@ -77,10 +76,8 @@ export function SettingsWorkspacePage() {
           <p className="text-sm text-[var(--color-text-muted)]">
             {t('settingsWorkspace.preferencesHelp')}
           </p>
-          <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" onClick={toggleTheme}>
-              {resolvedTheme === 'dark' ? t('theme.light') : t('theme.dark')}
-            </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <ThemeToggle variant="segmented" />
             <Button
               variant="secondary"
               onClick={() => void i18n.changeLanguage(i18n.language === 'hi' ? 'en' : 'hi')}

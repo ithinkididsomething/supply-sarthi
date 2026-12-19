@@ -142,7 +142,7 @@ export function DemoControlsBar() {
         aria-expanded={open}
         aria-label={open ? t('demoTools.collapse') : t('demoTools.expand')}
         title={t('demoTools.label')}
-        className="pointer-events-auto inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--color-primary)]/40 bg-[var(--color-primary)] text-white shadow-md transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+        className="pointer-events-auto inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)] shadow-[var(--shadow-md)] transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
       >
         <Sparkles className="h-4 w-4" aria-hidden="true" />
       </button>

@@ -24,7 +24,7 @@ export function StatusBadge({ status, label, className }: StatusBadgeProps) {
     <span
       data-status={status}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1.5 rounded-[var(--radius-badge)] border px-2.5 py-0.5 text-xs font-medium',
         STATUS_STYLES[status],
         className,
       )}

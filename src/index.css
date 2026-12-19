@@ -19,11 +19,32 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    transition: background-color var(--duration-normal) ease, color var(--duration-normal) ease;
+  }
+
+  /* Smooth 200ms theme switching across structural surfaces */
+  header,
+  aside,
+  main,
+  nav,
+  input,
+  select,
+  textarea {
+    transition: background-color var(--duration-normal) ease, color var(--duration-normal) ease;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) var(--color-bg);
   }
 
   *:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
+  }
+
+  aside *:focus-visible {
+    outline-color: var(--focus-ring-indigo, var(--color-focus-ring));
   }
 }
 
@@ -40,5 +61,5 @@
 
 .leaflet-control-attribution a {
   text-decoration: underline;
-  color: #0f172a;
+  color: var(--color-text);
 }

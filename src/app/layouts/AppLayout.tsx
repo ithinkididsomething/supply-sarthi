@@ -13,11 +13,9 @@ import {
   Keyboard,
   LogOut,
   Menu,
-  Moon,
   QrCode,
   Search,
   Settings,
-  Sun,
   Ticket,
   Truck,
   User,
@@ -29,12 +27,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useLocation, useMatches, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
-import { useTheme } from '@/app/ThemeProvider';
 import { useWarehouseScope, WarehouseScopeProvider } from '@/app/WarehouseScopeProvider';
 import { DemoControlsBar } from '@/components/demo/DemoControlsBar';
 import { EntityDrawersHost } from '@/components/drawer/EntityDrawers';
 import { CommandPalette } from '@/components/navigation/CommandPalette';
 import { Dialog } from '@/components/ui/Dialog';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { IncomingHandoffHost } from '@/features/capture/handoff/IncomingHandoffPrompt';
 import { useAlertNotifications } from '@/hooks/useAlertNotifications';
 import { useDemoDbSync } from '@/hooks/useDemoDbSync';
@@ -168,7 +166,6 @@ function AppLayoutShell() {
     isDemoSession,
     setDemoRole,
   } = useAuth();
-  const { resolvedTheme, toggleTheme } = useTheme();
   const { warehouseId, warehouses, setWarehouseId } = useWarehouseScope();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -308,10 +305,10 @@ function AppLayoutShell() {
   const orgInitials = getInitials(activeOrg?.name ?? profile?.full_name ?? profile?.email, 'SS');
   const systemDotClass =
     effectiveRealtimeState === 'live'
-      ? 'bg-emerald-400'
+      ? 'bg-[var(--highlight,theme(colors.emerald.400))]'
       : effectiveRealtimeState === 'offline'
-        ? 'bg-red-400'
-        : 'animate-pulse bg-amber-400';
+        ? 'bg-[var(--color-accent)]'
+        : 'animate-pulse bg-[var(--color-warning-border)]';
   const systemLabel =
     effectiveRealtimeState === 'live'
       ? t('status.systemHealthy')
@@ -326,7 +323,10 @@ function AppLayoutShell() {
         : t('status.systemReconnectingTip');
 
   const renderOrgDropdown = (compact: boolean) => (
-    <div ref={orgMenuRef} className={cn('relative border-b border-slate-800', compact ? 'px-2 py-2.5' : 'px-3 py-3')}>
+    <div
+      ref={orgMenuRef}
+      className={cn('relative border-b border-[var(--color-sidebar-border)]', compact ? 'px-2 py-2.5' : 'px-3 py-3')}
+    >
       <button
         type="button"
         aria-expanded={orgMenuOpen}
@@ -337,31 +337,31 @@ function AppLayoutShell() {
         }
         onClick={() => setOrgMenuOpen((prev) => !prev)}
         className={cn(
-          'flex w-full cursor-pointer items-center rounded-xl border border-slate-700/80 bg-slate-800/60 text-left transition-colors hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400',
+          'flex w-full cursor-pointer items-center rounded-lg border border-[var(--color-sidebar-border)] bg-[var(--color-sidebar-surface)] text-left transition-colors duration-150 hover:bg-[var(--color-sidebar-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]',
           compact ? 'mx-auto h-10 w-10 justify-center p-0' : 'gap-2.5 px-2.5 py-2.5',
         )}
       >
         <span
           aria-hidden="true"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-xs font-bold tracking-wide text-blue-200 ring-1 ring-inset ring-blue-400/25"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-sidebar-active-bg)] text-xs font-bold tracking-wide text-[var(--color-sidebar-text)] ring-1 ring-inset ring-[var(--color-sidebar-active-border)]/40"
         >
           {orgInitials}
         </span>
         {!compact ? (
           <>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold leading-tight text-slate-50">
+              <div className="truncate text-sm font-semibold leading-tight text-[var(--color-sidebar-text)]">
                 {orgDisplayName}
               </div>
               {activeRole ? (
-                <div className="mt-0.5 truncate text-xs leading-tight text-slate-300">
+                <div className="mt-0.5 truncate text-xs leading-tight text-[var(--color-sidebar-muted)]">
                   {t(getRoleDisplayKey(activeRole))}
                 </div>
               ) : null}
             </div>
             <ChevronDown
               className={cn(
-                'h-4 w-4 shrink-0 text-slate-300 transition-transform',
+                'h-4 w-4 shrink-0 text-[var(--color-sidebar-muted)] transition-transform',
                 orgMenuOpen && 'rotate-180',
               )}
               aria-hidden="true"
@@ -374,18 +374,18 @@ function AppLayoutShell() {
         <div
           role="menu"
           className={cn(
-            'absolute top-full z-[var(--z-modal)] mt-1.5 rounded-xl border border-slate-700 bg-slate-900 p-1.5 text-slate-100 shadow-[var(--shadow-lg)]',
+            'absolute top-full z-[var(--z-modal)] mt-1.5 rounded-lg border border-[var(--color-sidebar-border)] bg-[var(--color-sidebar-bg)] p-1.5 text-[var(--color-sidebar-text)] shadow-[var(--shadow-lg)]',
             compact ? 'left-2 w-60' : 'inset-x-3',
           )}
         >
           {profile?.email ? (
-            <div className="truncate border-b border-slate-800 px-2.5 py-1.5 text-xs text-slate-300">
+            <div className="truncate border-b border-[var(--color-sidebar-border)] px-2.5 py-1.5 text-xs text-[var(--color-sidebar-muted)]">
               {profile.email}
             </div>
           ) : null}
           {memberships.length > 0 ? (
             <div className="py-1">
-              <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-sidebar-muted)]">
                 {t('authContext.organizationsLabel')}
               </div>
               {memberships.map((m) => {
@@ -401,15 +401,15 @@ function AppLayoutShell() {
                       setOrgMenuOpen(false);
                     }}
                     className={cn(
-                      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-slate-800',
-                      isCurrent ? 'bg-blue-500/15 text-white' : 'text-slate-200',
+                      'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-[var(--color-sidebar-hover)]',
+                      isCurrent ? 'bg-[var(--color-sidebar-active-bg)] text-[var(--color-sidebar-text)]' : 'text-[var(--color-sidebar-muted)]',
                     )}
                   >
                     <span className="truncate" title={orgName}>
                       {orgName}
                     </span>
                     {isCurrent ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-blue-400" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-[var(--color-sidebar-active-border)]" aria-hidden="true" />
                     ) : null}
                   </button>
                 );
@@ -423,7 +423,7 @@ function AppLayoutShell() {
               setOrgMenuOpen(false);
               navigate('/settings');
             }}
-            className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg border-t border-slate-800 px-2.5 py-2 text-left text-xs text-slate-200 hover:bg-slate-800 hover:text-white"
+            className="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg border-t border-[var(--color-sidebar-border)] px-2.5 py-2 text-left text-xs text-[var(--color-sidebar-muted)] hover:bg-[var(--color-sidebar-hover)] hover:text-[var(--color-sidebar-text)]"
           >
             <User className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('topbar.profile')}</span>
@@ -435,7 +435,7 @@ function AppLayoutShell() {
               setOrgMenuOpen(false);
               void handleLogout();
             }}
-            className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-red-300 hover:bg-slate-800 hover:text-red-200"
+            className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--color-sidebar-muted)] hover:bg-[var(--color-sidebar-hover)] hover:text-[var(--color-sidebar-text)]"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('topbar.logout')}</span>
@@ -449,7 +449,7 @@ function AppLayoutShell() {
     <>
       {/* Row 1: Brand */}
       {collapsed ? (
-        <div className="flex flex-col items-center gap-2 border-b border-slate-800 px-2 py-3">
+        <div className="flex flex-col items-center gap-2 border-b border-[var(--color-sidebar-border)] px-2 py-3">
           <div className="relative" title={`${APP_NAME} — ${systemTooltip}`}>
             <img
               src={APP_LOGO_SRC}
@@ -461,7 +461,7 @@ function AppLayoutShell() {
             <span
               aria-hidden="true"
               className={cn(
-                'absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-slate-900',
+                'absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--color-sidebar-bg)]',
                 systemDotClass,
               )}
             />
@@ -471,7 +471,7 @@ function AppLayoutShell() {
             onClick={toggleSidebar}
             aria-label={t('nav.expandSidebar')}
             title={t('nav.expandSidebar')}
-            className="hidden cursor-pointer rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white lg:inline-flex"
+            className="hidden cursor-pointer rounded-md p-1.5 text-[var(--color-sidebar-muted)] hover:bg-[var(--color-sidebar-hover)] hover:text-[var(--color-sidebar-text)] lg:inline-flex"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -479,7 +479,7 @@ function AppLayoutShell() {
       ) : (
         <div
           className={cn(
-            'flex h-16 items-center justify-between gap-2 border-b border-slate-800 px-3.5',
+            'flex h-16 items-center justify-between gap-2 border-b border-[var(--color-sidebar-border)] px-3.5',
             onNavigate && 'pr-12',
           )}
         >
@@ -491,7 +491,7 @@ function AppLayoutShell() {
               height={32}
               className="h-8 w-8 shrink-0 rounded-lg bg-white object-contain shadow-xs ring-1 ring-white/15"
             />
-            <span className="whitespace-nowrap text-base font-bold tracking-tight text-white">
+            <span className="whitespace-nowrap text-base font-bold tracking-tight text-[var(--color-sidebar-text)]">
               {displayBrandName}
             </span>
           </div>
@@ -501,7 +501,7 @@ function AppLayoutShell() {
               onClick={toggleSidebar}
               aria-label={t('nav.collapseSidebar')}
               title={t('nav.collapseSidebar')}
-              className="hidden shrink-0 cursor-pointer rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white lg:inline-flex"
+              className="hidden shrink-0 cursor-pointer rounded-md p-1.5 text-[var(--color-sidebar-muted)] hover:bg-[var(--color-sidebar-hover)] hover:text-[var(--color-sidebar-text)] lg:inline-flex"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -524,11 +524,11 @@ function AppLayoutShell() {
               title={collapsed ? t(item.labelKey) : undefined}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-r-lg border-l-[3px] px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-400',
+                  'flex items-center gap-3 rounded-r-lg border-l-[3px] px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-focus-ring)]',
                   collapsed && 'justify-center rounded-lg border-l-0 px-2',
                   isActive
-                    ? 'border-blue-400 bg-blue-500/15 text-white'
-                    : 'border-transparent text-slate-300 hover:bg-slate-800 hover:text-white',
+                    ? 'border-[var(--color-sidebar-active-border)] bg-[var(--color-sidebar-active-bg)] text-[var(--color-sidebar-text)]'
+                    : 'border-transparent text-[var(--color-sidebar-muted)] hover:bg-[var(--color-sidebar-hover)] hover:text-[var(--color-sidebar-text)]',
                 )
               }
             >
@@ -540,13 +540,13 @@ function AppLayoutShell() {
       </nav>
 
       {/* Bottom footer: Help + System status */}
-      <div className="space-y-1 border-t border-slate-800 p-3">
+      <div className="space-y-1 border-t border-[var(--color-sidebar-border)] p-3">
         {!collapsed ? (
           <>
             <div
               role="status"
               title={systemTooltip}
-              className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-slate-200"
+              className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-[var(--color-sidebar-text)]"
             >
               <span
                 aria-hidden="true"
@@ -557,7 +557,7 @@ function AppLayoutShell() {
             <NavLink
               to="/help"
               onClick={onNavigate}
-              className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs text-[var(--color-sidebar-muted)] hover:bg-[var(--color-sidebar-hover)] hover:text-[var(--color-sidebar-text)]"
             >
               <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{t('ia.howToFind')}</span>
@@ -579,7 +579,7 @@ function AppLayoutShell() {
     <div className="flex min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
       <aside
         className={cn(
-          'hidden shrink-0 flex-col bg-slate-900 text-slate-100 transition-all duration-150 lg:flex',
+          'hidden shrink-0 flex-col bg-[var(--color-sidebar-bg)] [background-image:var(--gradient-hero)] text-[var(--color-sidebar-text)] transition-all duration-150 lg:flex',
           sidebarCollapsed ? 'w-16' : 'w-64',
         )}
       >
@@ -589,16 +589,16 @@ function AppLayoutShell() {
       {mobileMenuOpen ? (
         <div className="fixed inset-0 z-[var(--z-modal)] flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/60"
+            className="fixed inset-0 bg-black/60"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex w-72 flex-col bg-slate-900 text-slate-100 shadow-xl">
+          <aside className="relative z-10 flex w-72 flex-col bg-[var(--color-sidebar-bg)] [background-image:var(--gradient-hero)] text-[var(--color-sidebar-text)] shadow-xl">
             <button
               type="button"
               aria-label={t('nav.closeMenu')}
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute right-3 top-3 rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              className="absolute right-3 top-3 rounded-md p-1.5 text-[var(--color-sidebar-muted)] hover:bg-[var(--color-sidebar-hover)] hover:text-[var(--color-sidebar-text)]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -608,7 +608,8 @@ function AppLayoutShell() {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-[var(--z-sticky)] flex h-14 items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 px-3 backdrop-blur-sm sm:px-4 lg:px-6">
+        <div className="h-0.5 w-full [background-image:var(--gradient-accent-line)]" aria-hidden="true" />
+        <header className="sticky top-0 z-[var(--z-sticky)] flex h-14 items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-3 sm:px-4 lg:px-6">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
@@ -701,6 +702,8 @@ function AppLayoutShell() {
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
 
+            <ThemeToggle variant="cycle" className="hidden sm:inline-flex" />
+
             <NavLink
               to="/insights?tab=alerts"
               aria-label={t('topbar.notifications')}
@@ -762,24 +765,12 @@ function AppLayoutShell() {
                       </select>
                     </div>
                   ) : null}
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={toggleTheme}
-                    className="mt-1 flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      {resolvedTheme === 'dark' ? (
-                        <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                      )}
-                      <span>{t('theme.toggle')}</span>
-                    </span>
-                    <span className="text-[11px] text-[var(--color-text-subtle)]">
-                      {resolvedTheme === 'dark' ? t('theme.dark') : t('theme.light')}
-                    </span>
-                  </button>
+                  <div className="mt-1 border-b border-[var(--color-border)] px-1.5 pb-2">
+                    <div className="mb-1 px-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-subtle)]">
+                      {t('theme.selectLabel')}
+                    </div>
+                    <ThemeToggle variant="segmented" className="w-full" />
+                  </div>
                   <button
                     type="button"
                     role="menuitem"
@@ -896,8 +887,8 @@ function AppLayoutShell() {
               to="/scan"
               className={({ isActive }) =>
                 cn(
-                  'mx-auto -mt-3 flex h-12 w-12 flex-col items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-[var(--shadow-md)]',
-                  isActive && 'ring-2 ring-blue-300',
+                  'mx-auto -mt-3 flex h-12 w-12 flex-col items-center justify-center rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-foreground)] shadow-[var(--shadow-md)]',
+                  isActive && 'ring-2 ring-[var(--color-focus-ring)]',
                 )
               }
               aria-label={t('ia.scan')}

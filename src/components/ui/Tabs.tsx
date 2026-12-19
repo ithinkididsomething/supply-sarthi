@@ -61,7 +61,7 @@ export function Tabs({
           >
             <span>{tab.label}</span>
             {tab.badge !== undefined ? (
-              <span className="rounded-full bg-[var(--color-surface-muted)] px-1.5 py-0.5 text-xs text-[var(--color-text-muted)]">
+              <span className="rounded-[var(--radius-badge)] bg-[var(--color-surface-muted)] px-1.5 py-0.5 text-xs text-[var(--color-text-muted)]">
                 {tab.badge}
               </span>
             ) : null}

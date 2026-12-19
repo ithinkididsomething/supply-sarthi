@@ -699,6 +699,12 @@
     "toggle": "Toggle theme",
     "light": "Light mode",
     "dark": "Dark mode",
+    "horizon": "Horizon",
+    "lightShort": "Light",
+    "darkShort": "Dark",
+    "horizonShort": "Horizon",
+    "selectLabel": "Color theme",
+    "currentAnnouncement": "Current theme: {{theme}}. Switch to {{next}}.",
     "system": "System theme"
   },
   "commandPalette": {
@@ -1448,6 +1454,16 @@
   },
   "vehicles": {
     "capacity": "Capacity"
+  },
+  "remoteQrPrompt": {
+    "title": "Confirm linked device scan",
+    "description": "A linked device shared product {{name}} ({{sku}}). Review before adding it to your catalog.",
+    "importAction": "Import to catalog"
+  },
+  "remoteQrPrompt": {
+    "title": "Confirm linked device scan",
+    "description": "A linked device shared product {{name}} ({{sku}}). Review before adding it to your catalog.",
+    "importAction": "Import to catalog"
   },
   "remoteQrPrompt": {
     "title": "Confirm linked device scan",

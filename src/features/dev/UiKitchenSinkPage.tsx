@@ -1,7 +1,6 @@
-import { Boxes, Moon, PackageCheck, Sun, Truck } from 'lucide-react';
+import { Boxes, PackageCheck, Truck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@/app/ThemeProvider';
 import { StatusBadge } from '@/components/feedback/StatusBadge';
 import { EmptyState, ErrorState, LoadingState } from '@/components/feedback/StateViews';
 import { PageHeader } from '@/components/navigation/PageHeader';
@@ -12,13 +11,13 @@ import { Dialog, Sheet } from '@/components/ui/Dialog';
 import { Input, Select, Textarea } from '@/components/ui/Input';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { SkeletonCard, SkeletonTable } from '@/components/ui/Skeleton';
-import { TabPanel, Tabs } from '@/components/ui/Tabs';
+import { Tabs, TabPanel } from '@/components/ui/Tabs';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useToast } from '@/components/ui/Toast';
 import { Tooltip } from '@/components/ui/Tooltip';
 
 export function UiKitchenSinkPage() {
   const { t } = useTranslation();
-  const { resolvedTheme, toggleTheme } = useTheme();
   const { pushToast } = useToast();
   const [tab, setTab] = useState('all');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -29,16 +28,7 @@ export function UiKitchenSinkPage() {
       <PageHeader
         title={t('devUi.title')}
         description={t('devUi.description')}
-        actions={
-          <Button variant="secondary" onClick={toggleTheme}>
-            {resolvedTheme === 'dark' ? (
-              <Sun className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Moon className="h-4 w-4" aria-hidden="true" />
-            )}
-            {resolvedTheme === 'dark' ? t('theme.light') : t('theme.dark')}
-          </Button>
-        }
+        actions={<ThemeToggle variant="segmented" />}
       />
 
       <Card>

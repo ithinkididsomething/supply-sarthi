@@ -8,11 +8,9 @@ import {
   Globe,
   Home,
   MapPin,
-  Moon,
   QrCode,
   Radio,
   Sparkles,
-  Sun,
   Truck,
   X,
 } from 'lucide-react';
@@ -21,9 +19,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider';
 import { type HackathonPresetId, useHackathonMode } from '@/app/HackathonModeProvider';
-import { useTheme } from '@/app/ThemeProvider';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useToast } from '@/components/ui/Toast';
 import { fetchProducts, inventoryKeys } from '@/services/inventory.service';
 import { ingestSimulatedLocation, trackingKeys } from '@/services/tracking.service';
@@ -35,7 +33,6 @@ export function HackathonDock() {
   const queryClient = useQueryClient();
   const { activeOrg, activeRole, isDemoSession, setDemoRole } = useAuth();
   const orgId = activeOrg?.id ?? '';
-  const { resolvedTheme, toggleTheme } = useTheme();
   const { pushToast } = useToast();
   const { enabled, setEnabled, activePreset, setActivePreset } = useHackathonMode();
   const [minimized, setMinimized] = useState(false);
@@ -231,13 +228,7 @@ export function HackathonDock() {
                 <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('hackathon.driverTrip')}
               </Button>
-              <Button size="sm" variant="ghost" onClick={toggleTheme}>
-                {resolvedTheme === 'dark' ? (
-                  <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-              </Button>
+              <ThemeToggle variant="cycle" />
               <Button
                 size="sm"
                 variant="ghost"
