@@ -1136,6 +1136,22 @@
     "rejectedToast": "Executive rejected token {{token}}",
     "createShipmentFromToken": "Open Create Shipment"
   },
+  "logisticsFlow": {
+    "pipelineTitle": "Logistics → Manager → Executive Shipment Flow",
+    "pipelineDesc": "Logistics fills shipment forms or raises Sent / Accepted updates. Manager reviews and approves before notifying Executive.",
+    "fillShipmentForm": "Fill Shipment Form",
+    "openQueue": "Open Dispatch Queue",
+    "stage1": "1. Submitted by Logistics",
+    "stage2": "2. Manager Approved (Sent Up)",
+    "stage3": "3. Executive Informed",
+    "raiseTitle": "Raise Shipment Accepted / Sent",
+    "raiseDesc": "Log a shipment as accepted for dispatch or already sent out — routes to Manager for approval.",
+    "markAccepted": "Shipment Accepted",
+    "markSent": "Shipment Sent",
+    "awaitingManagerBadge": "Routes to Manager first",
+    "submitForManager": "Submit to Manager",
+    "raisedToast": "Raised {{token}} — sent to Manager for approval"
+  },
   "deviceLink": {
     "title": "Device Link",
     "description": "Enter a shared Sync Code on any two devices to stream detections live — works across the same account, different accounts, or Demo Mode.",

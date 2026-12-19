@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { ExecutiveApprovalsPanel } from '@/features/dashboard/ExecutiveApprovalsPanel';
+import { LogisticsWorkflowPanel } from '@/features/dashboard/LogisticsWorkflowPanel';
 import { useOrgRealtimeSync } from '@/hooks/useOrgRealtimeSync';
 import { classifyFreshness } from '@/lib/tracking/freshness';
 import { formatDateTime, formatNumber } from '@/lib/utils/formatters';
@@ -456,6 +457,8 @@ export function LogisticsStaffWorkspace() {
 
   return (
     <div className="space-y-6">
+      <LogisticsWorkflowPanel />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-1">
