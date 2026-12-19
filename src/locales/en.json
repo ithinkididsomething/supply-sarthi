@@ -1460,14 +1460,38 @@
     "description": "A linked device shared product {{name}} ({{sku}}). Review before adding it to your catalog.",
     "importAction": "Import to catalog"
   },
-  "remoteQrPrompt": {
-    "title": "Confirm linked device scan",
-    "description": "A linked device shared product {{name}} ({{sku}}). Review before adding it to your catalog.",
-    "importAction": "Import to catalog"
-  },
-  "remoteQrPrompt": {
-    "title": "Confirm linked device scan",
-    "description": "A linked device shared product {{name}} ({{sku}}). Review before adding it to your catalog.",
-    "importAction": "Import to catalog"
+  "deliveryCheckin": {
+    "title": "Delivery Location Sharing",
+    "subtitle": "Generate a temporary, consent-based GPS check-in link for the external driver. Stops automatically when stopped, expired, revoked, or delivered.",
+    "demoHint": "Location sharing links require a live Supabase connection. Exit Demo Mode to generate a real link.",
+    "generateLink": "Generate Check-in Link",
+    "regenerateLink": "Regenerate Link",
+    "revokeLink": "Revoke Link",
+    "endSession": "End Active Session",
+    "copyLink": "Copy Link",
+    "shareWhatsApp": "Share via WhatsApp",
+    "nativeShare": "Share",
+    "oneTimeLinkNote": "Copy or share this secure link now. Only its SHA-256 hash is stored in the database.",
+    "linkGenerated": "Check-in link generated",
+    "linkCopied": "Check-in link copied",
+    "linkRevoked": "Check-in link revoked",
+    "sessionEnded": "Active sharing session ended",
+    "actionError": "Unable to update location sharing link",
+    "linkStatus": "Link Status",
+    "sessionStatus": "Session Status",
+    "notStarted": "Not started",
+    "lastUpdate": "Last Update",
+    "accuracy": "GPS Accuracy",
+    "noLocationYet": "No driver location updates received yet.",
+    "shareMessage": "Please use this temporary link to share your location for delivery {{ref}}.",
+    "freshness": {
+      "live": "Live",
+      "delayed": "Delayed",
+      "stale": "Stale",
+      "sharing_stopped": "Sharing Stopped",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "completed": "Completed"
+    }
   }
 }

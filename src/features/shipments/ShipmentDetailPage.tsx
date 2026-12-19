@@ -33,6 +33,7 @@ import {
   transitionShipment,
 } from '@/services/shipment.service';
 import { fetchVehicles, vehicleKeys } from '@/services/vehicle.service';
+import { DeliveryLocationSharingPanel } from './DeliveryLocationSharingPanel';
 
 export function ShipmentDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
@@ -444,6 +445,17 @@ export function ShipmentDetailPage() {
           </ul>
         )}
       </div>
+
+      {/* Delivery Location Sharing (Consent-Based Driver Check-in) */}
+      <DeliveryLocationSharingPanel
+        orgId={orgId}
+        shipmentId={shipment.id}
+        shipmentNumber={shipment.shipment_number}
+        destinationAddress={shipment.destination_address}
+        destinationLat={shipment.destination_latitude}
+        destinationLng={shipment.destination_longitude}
+        canManage={canWrite}
+      />
 
       {/* History */}
       <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4">

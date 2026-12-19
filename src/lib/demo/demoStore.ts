@@ -45,6 +45,8 @@ export interface DemoDbTargets {
 const INSTANCE_SENDER_ID = `tab-${Math.random().toString(36).slice(2, 9)}`;
 let registeredTargets: DemoDbTargets | null = null;
 let broadcastChannel: RealtimeChannel | null = null;
+let broadcastSubscribed = false;
+let localBc: BroadcastChannel | null = null;
 let hydrated = false;
 
 const isRemoteRealtimeAvailable = Boolean(
@@ -137,7 +139,15 @@ export function persistDemoDb(slice: DemoDbSlice = 'all'): void {
   }
   window.dispatchEvent(new CustomEvent(DEMO_DB_EVENT, { detail: { slice, remote: false } }));
 
-  if (broadcastChannel) {
+  if (localBc) {
+    try {
+      localBc.postMessage(snap);
+    } catch {
+      // Ignore BroadcastChannel errors
+    }
+  }
+
+  if (broadcastChannel && broadcastSubscribed) {
     void broadcastChannel
       .send({
         type: 'broadcast',
@@ -159,25 +169,78 @@ export function resetDemoDbStorage(): void {
 }
 
 export function attachDemoDbBroadcast(onRemoteUpdate: () => void): () => void {
-  if (!isRemoteRealtimeAvailable) {
-    return () => undefined;
-  }
-  const channel = supabase.channel('demo-db-sync:global', {
-    config: { broadcast: { self: false } },
-  });
-  channel.on('broadcast', { event: 'demo-db-sync' }, (payload) => {
-    const snap = payload?.payload as DemoDbSnapshot | undefined;
-    if (snap && applyRemoteDemoDbSnapshot(snap)) {
-      onRemoteUpdate();
+  if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined' && !localBc) {
+    try {
+      localBc = new BroadcastChannel('supply-sarthi:demo-db:v3');
+      localBc.onmessage = (event: MessageEvent<DemoDbSnapshot>) => {
+        if (event.data && applyRemoteDemoDbSnapshot(event.data)) {
+          onRemoteUpdate();
+        }
+      };
+    } catch {
+      localBc = null;
     }
-  });
-  channel.subscribe();
-  broadcastChannel = channel;
+  }
+
+  if (!isRemoteRealtimeAvailable) {
+    return () => {
+      if (localBc) {
+        localBc.close();
+        localBc = null;
+      }
+    };
+  }
+
+  let disposed = false;
+  let retryTimer: number | null = null;
+  let activeChannel: RealtimeChannel | null = null;
+
+  const connect = () => {
+    if (disposed) return;
+    broadcastSubscribed = false;
+    const channel = supabase.channel('demo-db-sync:global', {
+      config: { broadcast: { self: false, ack: false } },
+    });
+    channel.on('broadcast', { event: 'demo-db-sync' }, (payload) => {
+      const snap = payload?.payload as DemoDbSnapshot | undefined;
+      if (snap && applyRemoteDemoDbSnapshot(snap)) {
+        onRemoteUpdate();
+      }
+    });
+    channel.subscribe((subStatus) => {
+      if (disposed) return;
+      if (subStatus === 'SUBSCRIBED') {
+        broadcastSubscribed = true;
+      } else if (subStatus === 'CHANNEL_ERROR' || subStatus === 'TIMED_OUT' || subStatus === 'CLOSED') {
+        broadcastSubscribed = false;
+        if (retryTimer === null && !disposed) {
+          retryTimer = window.setTimeout(() => {
+            retryTimer = null;
+            if (!disposed) {
+              void supabase.removeChannel(channel);
+              connect();
+            }
+          }, 5_000);
+        }
+      }
+    });
+    activeChannel = channel;
+    broadcastChannel = channel;
+  };
+
+  connect();
 
   return () => {
-    if (broadcastChannel === channel) {
-      broadcastChannel = null;
+    disposed = true;
+    broadcastSubscribed = false;
+    if (retryTimer !== null) window.clearTimeout(retryTimer);
+    if (activeChannel) {
+      if (broadcastChannel === activeChannel) broadcastChannel = null;
+      void supabase.removeChannel(activeChannel);
     }
-    void supabase.removeChannel(channel);
+    if (localBc) {
+      localBc.close();
+      localBc = null;
+    }
   };
 }

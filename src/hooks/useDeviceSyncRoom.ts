@@ -85,6 +85,9 @@ export function useDeviceSyncRoom(onRemoteDetection?: (entry: DetectHistoryEntry
   const [syncCode, setSyncCode] = useState<string>(() => readStoredCode());
   const [channelStatus, setChannelStatus] = useState<'connecting' | 'connected' | 'local'>('connecting');
   const [lastReceivedAt, setLastReceivedAt] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState(0);
+  const pendingQueueRef = useRef<DetectHistoryEntry[]>([]);
+  const isSubscribedRef = useRef(false);
 
   const status: SyncRoomStatus = !syncCode
     ? 'disconnected'
@@ -94,12 +97,16 @@ export function useDeviceSyncRoom(onRemoteDetection?: (entry: DetectHistoryEntry
 
   useEffect(() => {
     if (!syncCode || !isRemoteSupabaseConfigured) {
+      isSubscribedRef.current = false;
       return;
     }
 
+    let disposed = false;
+    let retryTimer: number | null = null;
+    isSubscribedRef.current = false;
     const channelName = `sync-room:${syncCode}`;
     const channel = supabase.channel(channelName, {
-      config: { broadcast: { self: false } },
+      config: { broadcast: { self: false, ack: false } },
     });
 
     channel.on('broadcast', { event: 'detection' }, (payload) => {
@@ -141,20 +148,45 @@ export function useDeviceSyncRoom(onRemoteDetection?: (entry: DetectHistoryEntry
     });
 
     channel.subscribe((subStatus) => {
+      if (disposed) return;
       if (subStatus === 'SUBSCRIBED') {
+        isSubscribedRef.current = true;
         setChannelStatus('connected');
-      } else if (subStatus === 'CHANNEL_ERROR' || subStatus === 'TIMED_OUT') {
+        // Flush any detections queued while connecting
+        const queued = pendingQueueRef.current.splice(0);
+        for (const item of queued) {
+          void channel
+            .send({
+              type: 'broadcast',
+              event: 'detection',
+              payload: { senderId: senderIdRef.current, entry: item },
+            })
+            .catch(() => undefined);
+        }
+      } else if (subStatus === 'CHANNEL_ERROR' || subStatus === 'TIMED_OUT' || subStatus === 'CLOSED') {
+        isSubscribedRef.current = false;
         setChannelStatus('local');
+        if (retryTimer === null && !disposed) {
+          retryTimer = window.setTimeout(() => {
+            if (!disposed) {
+              setChannelStatus('connecting');
+              setRetryTick((n) => n + 1);
+            }
+          }, 5_000);
+        }
       }
     });
 
     channelRef.current = channel;
 
     return () => {
+      disposed = true;
+      isSubscribedRef.current = false;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
       channelRef.current = null;
       void supabase.removeChannel(channel);
     };
-  }, [syncCode]);
+  }, [syncCode, retryTick]);
 
   const joinRoom = useCallback((rawCode: string) => {
     const normalized = normalizeSyncCode(rawCode);
@@ -182,7 +214,14 @@ export function useDeviceSyncRoom(onRemoteDetection?: (entry: DetectHistoryEntry
 
   const broadcastDetection = useCallback(async (entry: DetectHistoryEntry) => {
     const channel = channelRef.current;
-    if (!channel || !syncCode) return false;
+    if (!syncCode) return false;
+    if (!channel || !isSubscribedRef.current) {
+      // Queue up to 10 items so they flush as soon as the Realtime channel connects
+      if (pendingQueueRef.current.length < 10) {
+        pendingQueueRef.current.push(entry);
+      }
+      return false;
+    }
     try {
       const res = await channel.send({
         type: 'broadcast',
